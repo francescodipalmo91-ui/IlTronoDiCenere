@@ -5695,7 +5695,7 @@
     PROVE_DICHIARATE.cimitero = { Indagare: "cim_lapidi", Percezione: "cim_rovi" };
     /* =====================================================================
        STATI ALTERATI DEL PERSONAGGIO E BOTTEGA DI GUENDALINA (27/10 sera)
-       Gli stati restano finché non si beve l'elisir giusto o si riposa (usate.stati_pg).
+       Gli stati del personaggio vivono solo nello scontro, nel motore (js/poteri.js); gli elisir (30/11) agiscono su quelli.
        Le parti degli animali della foresta, portate a Guendalina, sbloccano un dialogo e la ricetta dell'elisir.
        ===================================================================== */
     const BOTTEGA = {
@@ -5716,27 +5716,16 @@
         svantaggio: (a, b) => `Accecato: tiri due d20 e tieni il peggiore: ${a} e ${b}.`,
         rinnovato: (n, t) => `Lo stato ${n} si rinnova: altri ${t} turni.`,
         finito: (n) => `Lo stato ${n} se ne va.`,
-        fineScontro: (n) => `Lo scontro è finito, e con lui ${n}.`,
-        protetto: (n) => `L'elisir che hai bevuto prima ti protegge: lo stato ${n} non attecchisce.`,
-        protezione: (n) => `Per tutto il prossimo scontro lo stato ${n} non potrà toccarti.`,
-        sostituita: (n) => ` La protezione da ${n} svanisce: ne regge una sola alla volta.`,
-        giaProtetto: (n) => `Sei già protetto dallo stato ${n}: meglio conservarlo.`,
-        immune: (n) => ` Per tutto lo scontro lo stato ${n} non può toccarti.`,
-        protTit: "Protezione",
-        protVoce: (n) => `${n} (prossimo scontro)`,
-        turni: (t) => `${t} ${t === 1 ? "turno" : "turni"}`,
         borsaPiena: "Nella borsa hai già due elisir contro questo stato: di più non ne porti.",
         borsaBadge: "borsa piena",
-        statiTit: "Stati",
-        riposoCura: (n) => `Il riposo scaccia ${n}.`,
         oggetti: {
           zampa_coniglio: { nome: "Zampa di coniglio", testo: "La zampa posteriore di un coniglio selvatico, morbida e ancora tiepida. Guendalina saprà che farne." },
           velluto_cervo: { nome: "Velluto di cervo", testo: "Il velluto che copre il palco di un cervo giovane, ruvido da una parte e morbido dall'altra. Guendalina saprà che farne." },
           grasso_cinghiale: { nome: "Grasso di cinghiale", testo: "Un pane di grasso bianco tagliato dal fianco di un cinghiale selvatico. Guendalina saprà che farne." },
           fiele_vipera: { nome: "Fiele di vipera", testo: "Una piccola sacca verdastra presa da una vipera dei pini. Va maneggiata con cura. Guendalina saprà che farne." },
-          balsamo: { nome: "Balsamo di grasso di cinghiale", testo: "Un balsamo denso e lucido che rinfresca la pelle. Elisir comune: cura lo stato Ustionato." },
+          balsamo: { nome: "Balsamo di grasso di cinghiale", testo: "Un balsamo denso e lucido che rinfresca la pelle. Elisir comune: cura lo stato Scottato." },
           infuso: { nome: "Infuso di velluto di cervo", testo: "Un infuso scuro e amaro che rimette in forze le braccia. Elisir comune: cura lo stato Indebolito." },
-          tintura: { nome: "Tintura di fiele", testo: "Poche gocce verdi in un'ampolla: veleno contro veleno. Elisir comune: cura lo stato Avvelenato." },
+          tintura: { nome: "Tintura di fiele", testo: "Poche gocce verdi in un'ampolla: veleno contro veleno. Elisir comune: cura lo stato Intossicato." },
           sale: { nome: "Sale di zanna di lupo", testo: "Sale grigio pestato con la polvere di una zanna di lupo, da sciogliere sotto la lingua. Elisir comune: cura lo stato Impaurito." },
           zanna_lupo: { nome: "Zanna di lupo", testo: "Una zanna gialla e ricurva, ancora sporca di terra. Guendalina saprà che farne." },
           achillea: { nome: "Achillea", testo: "Un mazzetto di fiori bianchi a ombrello, dall'odore amaro. Guendalina saprà che farne." },
@@ -5747,17 +5736,18 @@
           zanna_cenere: { nome: "Zanna di cenere", testo: "Una zanna grigia e leggera, fredda come la pietra di notte. Guendalina saprà che farne." },
           occhio_cenere: { nome: "Occhio di cenere", testo: "Una piccola sfera opaca, come un tizzone spento. Guendalina saprà che farne." },
           piuma_brace: { nome: "Piuma di brace", testo: "Una piuma nera con l'orlo ancora acceso di rosso. Guendalina saprà che farne." },
-          impiastro: { nome: "Impiastro di achillea", testo: "Una pasta verde e amara da premere sulla ferita. Elisir comune: cura il Sanguinamento." },
-          collirio: { nome: "Collirio di eufrasia", testo: "Poche gocce chiare in una fiala sottile. Elisir comune: cura lo stato Accecato." },
-          balsamo_conc: { nome: "Balsamo di brace", testo: "Elisir raro, dal grasso di una bestia di brace. Bevuto prima o durante uno scontro, ti rende immune all'Ustionato per tutto lo scontro (e ti cura, se lo sei già)." },
-          tintura_conc: { nome: "Tintura di brace", testo: "Elisir raro, dal fiele di una vipera di brace. Bevuta prima o durante uno scontro, ti rende immune all'Avvelenato per tutto lo scontro (e ti cura, se lo sei già)." },
-          infuso_conc: { nome: "Infuso di cenere", testo: "Elisir raro, dal velluto di un cervo di cenere. Bevuto prima o durante uno scontro, ti rende immune all'Indebolito per tutto lo scontro (e ti cura, se lo sei già)." },
-          sale_conc: { nome: "Sale di cenere", testo: "Elisir raro, dalla zanna di un lupo di cenere. Preso prima o durante uno scontro, ti rende immune all'Impaurito per tutto lo scontro (e ti cura, se lo sei già)." },
-          impiastro_conc: { nome: "Impiastro di brace", testo: "Elisir raro, dalla piuma di un corvo di brace. Usato prima o durante uno scontro, ti rende immune al Sanguinamento per tutto lo scontro (e ti cura, se sanguini già)." },
-          collirio_conc: { nome: "Collirio di cenere", testo: "Elisir raro, dall'occhio di un ratto di cenere. Usato prima o durante uno scontro, ti rende immune all'Accecato per tutto lo scontro (e ti cura, se lo sei già)." }
+          impiastro: { nome: "Impiastro di achillea", testo: "Una pasta verde e amara da premere sulla ferita. Elisir comune: cura lo stato Sanguinante." },
+          collirio: { nome: "Collirio di eufrasia", testo: "Poche gocce chiare in una fiala sottile. Elisir comune: cura lo stato Esposto." },
+          balsamo_conc: { nome: "Balsamo di brace", testo: "Elisir raro, dal grasso di una bestia di brace. Si beve durante lo scontro, come azione rapida: cura lo stato Scottato (anche Ustionato) e ti rende immune per 3 turni." },
+          tintura_conc: { nome: "Tintura di brace", testo: "Elisir raro, dal fiele di una vipera di brace. Si beve durante lo scontro, come azione rapida: cura lo stato Intossicato (anche Avvelenato) e ti rende immune per 3 turni." },
+          infuso_conc: { nome: "Infuso di cenere", testo: "Elisir raro, dal velluto di un cervo di cenere. Si beve durante lo scontro, come azione rapida: cura lo stato Indebolito e ti rende immune per 3 turni." },
+          sale_conc: { nome: "Sale di cenere", testo: "Elisir raro, dalla zanna di un lupo di cenere. Si beve durante lo scontro, come azione rapida: cura lo stato Impaurito e ti rende immune per 3 turni." },
+          impiastro_conc: { nome: "Impiastro di brace", testo: "Elisir raro, dalla piuma di un corvo di brace. Si beve durante lo scontro, come azione rapida: cura lo stato Sanguinante (anche Emorragia) e ti rende immune per 3 turni." },
+          collirio_conc: { nome: "Collirio di cenere", testo: "Elisir raro, dall'occhio di un ratto di cenere. Si beve durante lo scontro, come azione rapida: cura lo stato Esposto (anche Scoperto) e ti rende immune per 3 turni." }
         },
         bevi: (nome, stato) => `Bevi ${nome}: lo stato ${stato} se ne va.`,
         inutile: (stato) => `Non sei ${stato.toLowerCase()}: un elisir comune cura soltanto, meglio conservarlo.`,
+        soloScontro: (stato) => `Un elisir contro ${stato.toLowerCase()} si beve durante lo scontro, come azione rapida: adesso non servirebbe a niente.`,
         parte: (n, nome) => `Raccogli ${n > 1 ? n + " × " : ""}${nome} (nello zaino).`,
         domande: {
           grasso_cinghiale: { testo: "Ho del grasso di cinghiale, viene dal bosco.", risposta: ["Guendalina lo annusa e annuisce, quasi sorpresa. «Un cinghiale vero. Nel bosco c'è ancora qualcosa di vivo, allora.»", "«Sciolto piano con la cera, fa un balsamo per le bruciature. I cani del Signore mordono col fuoco: ve ne servirà. Me ne portate due pezzi e ve lo preparo.»"] },
@@ -5767,12 +5757,12 @@
           zanna_lupo: { testo: "Ho la zanna di un lupo.", risposta: ["Guendalina la soppesa sul palmo. «Un lupo vero, di quelli che ululano alla luna e non alla cenere. Brutta bestia, ma onesta.»", "«Pestata col sale, scaccia la paura: chi ha battuto un lupo non teme più gli ululati. Portatemene una e vi preparo il sale.»"] },
           achillea: { testo: "Ho trovato dell'achillea, nel sottobosco.", risposta: ["Guendalina annusa i fiori e chiude gli occhi. «Il Signore ne teneva sempre un mazzetto nella sella. Ferma il sangue meglio di qualunque benda.»", "«Pestata con un po' di grasso diventa un impiastro. Portatemene un mazzetto e ve lo preparo.»"] },
           eufrasia: { testo: "Ho trovato dell'eufrasia.", risposta: ["Guendalina rigira lo stelo tra le dita. «L'erba degli occhi. Mia madre la usava per chi aveva lavorato troppo vicino al fuoco.»", "«Bollita e filtrata fa un collirio: la cenere vi brucerà gli occhi meno di quanto vorrebbe. Portatemene un mazzetto.»"] },
-          grasso_brace: { testo: "Questo grasso non si raffredda mai.", risposta: ["Guendalina lo prende con un panno, senza toccarlo. «Viene da una bestia della cenere. È ancora caldo del fuoco che l'ha fatta.»", "«Sciolto da solo fa un balsamo raro: per tutto uno scontro il fuoco non vi morderà. Bevetelo prima, o quando le fiamme vi prendono.»"] },
-          fiele_brace: { testo: "Ho il fiele di una vipera di brace.", risposta: ["Guendalina lo guarda pulsare nella sacca. «Il veleno di queste bestie è fuoco. Ma il fuoco si può piegare.»", "«Diluito fa una tintura rara: per tutto uno scontro nessun veleno vi entrerà nel sangue.»"] },
-          velluto_cenere: { testo: "Ho il velluto di un cervo di cenere.", risposta: ["Guendalina lo lascia sbriciolare sul tavolo, e lo guarda ricomporsi. «Anche la cenere ricorda com'era, quando era viva.»", "«In infusione fa un elisir raro: per tutto uno scontro nessun colpo vi toglierà le forze.»"] },
-          zanna_cenere: { testo: "Ho la zanna di un lupo di cenere.", risposta: ["Guendalina la tiene lontana dal fuoco. «Fredda. Il fuoco di queste bestie non scalda, consuma.»", "«Pestata fa un sale raro: per tutto uno scontro la paura non vi troverà.»"] },
-          occhio_cenere: { testo: "Ho l'occhio di un ratto di cenere.", risposta: ["Guendalina lo osserva controluce. «Vedeva al buio, questo. Vedeva anche voi.»", "«Sciolto in acqua fa un collirio raro: per tutto uno scontro la cenere non vi accecherà.»"] },
-          piuma_brace: { testo: "Ho una piuma di corvo di brace.", risposta: ["Guendalina soffia sull'orlo rosso, e quello si ravviva. «Il fuoco di queste bestie non si spegne del tutto, mai.»", "«Bruciata e impastata fa un impiastro raro: per tutto uno scontro il sangue resterà dentro di voi.»"] }
+          grasso_brace: { testo: "Questo grasso non si raffredda mai.", risposta: ["Guendalina lo prende con un panno, senza toccarlo. «Viene da una bestia della cenere. È ancora caldo del fuoco che l'ha fatta.»", "«Sciolto da solo fa un balsamo raro: per tre turni il fuoco non vi morderà. Bevetelo in battaglia, prima o quando le fiamme vi prendono.»"] },
+          fiele_brace: { testo: "Ho il fiele di una vipera di brace.", risposta: ["Guendalina lo guarda pulsare nella sacca. «Il veleno di queste bestie è fuoco. Ma il fuoco si può piegare.»", "«Diluito fa una tintura rara: per tre turni nessun veleno vi entrerà nel sangue.»"] },
+          velluto_cenere: { testo: "Ho il velluto di un cervo di cenere.", risposta: ["Guendalina lo lascia sbriciolare sul tavolo, e lo guarda ricomporsi. «Anche la cenere ricorda com'era, quando era viva.»", "«In infusione fa un elisir raro: per tre turni nessun colpo vi toglierà le forze.»"] },
+          zanna_cenere: { testo: "Ho la zanna di un lupo di cenere.", risposta: ["Guendalina la tiene lontana dal fuoco. «Fredda. Il fuoco di queste bestie non scalda, consuma.»", "«Pestata fa un sale raro: per tre turni la paura non vi troverà.»"] },
+          occhio_cenere: { testo: "Ho l'occhio di un ratto di cenere.", risposta: ["Guendalina lo osserva controluce. «Vedeva al buio, questo. Vedeva anche voi.»", "«Sciolto in acqua fa un collirio raro: per tre turni nessun colpo troverà i vostri punti scoperti.»"] },
+          piuma_brace: { testo: "Ho una piuma di corvo di brace.", risposta: ["Guendalina soffia sull'orlo rosso, e quello si ravviva. «Il fuoco di queste bestie non si spegne del tutto, mai.»", "«Bruciata e impastata fa un impiastro raro: per tre turni il sangue resterà dentro di voi.»"] }
         },
         nuovaRicetta: (n) => `Nuova ricetta nel laboratorio di Guendalina: ${n}.`
       },
@@ -5793,19 +5783,8 @@
         svantaggio: (a, b) => `Blinded: you roll two d20 and keep the worse: ${a} and ${b}.`,
         rinnovato: (n, t) => `The ${n} condition is renewed: ${t} more turns.`,
         finito: (n) => `The ${n} condition fades.`,
-        fineScontro: (n) => `The fight is over, and so is ${n}.`,
-        protetto: (n) => `The elixir you drank earlier protects you: ${n} does not take hold.`,
-        protezione: (n) => `For the whole next fight, ${n} cannot touch you.`,
-        sostituita: (n) => ` Your protection from ${n} fades: only one holds at a time.`,
-        giaProtetto: (n) => `You are already protected from ${n}: better keep it.`,
-        immune: (n) => ` For the whole fight, ${n} cannot touch you.`,
-        protTit: "Protection",
-        protVoce: (n) => `${n} (next fight)`,
-        turni: (t) => `${t} ${t === 1 ? "turn" : "turns"}`,
         borsaPiena: "You already carry two elixirs against this condition: you cannot carry more.",
         borsaBadge: "bag full",
-        statiTit: "Conditions",
-        riposoCura: (n) => `Rest drives away: ${n}.`,
         oggetti: {
           zampa_coniglio: { nome: "Rabbit's foot", testo: "The hind foot of a wild rabbit, soft and still warm. Guendalina will know what to do with it." },
           velluto_cervo: { nome: "Stag velvet", testo: "The velvet covering a young stag's antlers, rough on one side and soft on the other. Guendalina will know what to do with it." },
@@ -5825,16 +5804,17 @@
           occhio_cenere: { nome: "Ash eye", testo: "A small, dull sphere, like a spent ember. Guendalina will know what to do with it." },
           piuma_brace: { nome: "Ember feather", testo: "A black feather whose edge still glows red. Guendalina will know what to do with it." },
           impiastro: { nome: "Yarrow poultice", testo: "A bitter green paste to press on the wound. Common elixir: cures Bleeding." },
-          collirio: { nome: "Eyebright drops", testo: "A few clear drops in a thin vial. Common elixir: cures Blinded." },
-          balsamo_conc: { nome: "Ember balm", testo: "Rare elixir, from the fat of an ember beast. Taken before or during a fight, it makes you immune to Burned for the whole fight (and cures you, if you already are)." },
-          tintura_conc: { nome: "Ember tincture", testo: "Rare elixir, from the gall of an ember viper. Taken before or during a fight, it makes you immune to Poisoned for the whole fight (and cures you, if you already are)." },
-          infuso_conc: { nome: "Ash infusion", testo: "Rare elixir, from the velvet of an ash stag. Taken before or during a fight, it makes you immune to Weakened for the whole fight (and cures you, if you already are)." },
-          sale_conc: { nome: "Ash salt", testo: "Rare elixir, from the fang of an ash wolf. Taken before or during a fight, it makes you immune to Frightened for the whole fight (and cures you, if you already are)." },
-          impiastro_conc: { nome: "Ember poultice", testo: "Rare elixir, from the feather of an ember crow. Used before or during a fight, it makes you immune to Bleeding for the whole fight (and cures you, if you already bleed)." },
-          collirio_conc: { nome: "Ash drops", testo: "Rare elixir, from the eye of an ash rat. Used before or during a fight, it makes you immune to Blinded for the whole fight (and cures you, if you already are)." }
+          collirio: { nome: "Eyebright drops", testo: "A few clear drops in a thin vial. Common elixir: cures Exposed." },
+          balsamo_conc: { nome: "Ember balm", testo: "Rare elixir, from the fat of an ember beast. Drunk during a fight, as a quick action: it cures the Scorched state (and Burned) and makes you immune for 3 turns." },
+          tintura_conc: { nome: "Ember tincture", testo: "Rare elixir, from the gall of an ember viper. Drunk during a fight, as a quick action: it cures the Intoxicated state (and Poisoned) and makes you immune for 3 turns." },
+          infuso_conc: { nome: "Ash infusion", testo: "Rare elixir, from the velvet of an ash stag. Drunk during a fight, as a quick action: it cures the Weakened state and makes you immune for 3 turns." },
+          sale_conc: { nome: "Ash salt", testo: "Rare elixir, from the fang of an ash wolf. Drunk during a fight, as a quick action: it cures the Frightened state and makes you immune for 3 turns." },
+          impiastro_conc: { nome: "Ember poultice", testo: "Rare elixir, from the feather of an ember crow. Drunk during a fight, as a quick action: it cures the Bleeding state (and Haemorrhage) and makes you immune for 3 turns." },
+          collirio_conc: { nome: "Ash drops", testo: "Rare elixir, from the eye of an ash rat. Drunk during a fight, as a quick action: it cures the Exposed state (and Uncovered) and makes you immune for 3 turns." }
         },
         bevi: (nome, stato) => `You take ${nome}: the ${stato} condition fades.`,
         inutile: (stato) => `You are not ${stato.toLowerCase()}: a common elixir only cures, better keep it.`,
+        soloScontro: (stato) => `An elixir against ${stato.toLowerCase()} is drunk during a fight, as a quick action: it would do nothing now.`,
         parte: (n, nome) => `You gather ${n > 1 ? n + " × " : ""}${nome} (in your backpack).`,
         domande: {
           grasso_cinghiale: { testo: "I have some boar fat, from the wood.", risposta: ["Guendalina sniffs it and nods, almost surprised. “A real boar. So there is still something alive in the wood.”", "“Melted slowly with wax, it makes a balm for burns. The Master's hounds bite with fire: you will need it. Bring me two pieces and I will make it for you.”"] },
@@ -5844,12 +5824,12 @@
           zanna_lupo: { testo: "I have a wolf's fang.", risposta: ["Guendalina weighs it in her palm. “A real wolf, the kind that howls at the moon and not at the ash. An ugly beast, but an honest one.”", "“Ground with salt, it drives fear away: whoever has beaten a wolf no longer fears howling. Bring me one and I will make you the salt.”"] },
           achillea: { testo: "I found some yarrow in the undergrowth.", risposta: ["Guendalina smells the flowers and closes her eyes. “The Master always kept a bunch in his saddle. It stops blood better than any bandage.”", "“Ground with a little fat it becomes a poultice. Bring me a bunch and I will make it for you.”"] },
           eufrasia: { testo: "I found some eyebright.", risposta: ["Guendalina turns the stem between her fingers. “The herb of the eyes. My mother used it for those who had worked too close to the fire.”", "“Boiled and strained it makes drops: the ash will burn your eyes less than it would like. Bring me a bunch.”"] },
-          grasso_brace: { testo: "This fat never cools.", risposta: ["Guendalina takes it with a cloth, without touching it. “It comes from a beast of ash. It is still warm from the fire that made it.”", "“Melted on its own it makes a rare balm: for a whole fight the fire will not bite you. Take it before, or when the flames catch you.”"] },
-          fiele_brace: { testo: "I have the gall of an ember viper.", risposta: ["Guendalina watches it throb in the sac. “The venom of these beasts is fire. But fire can be bent.”", "“Diluted it makes a rare tincture: for a whole fight no venom will get into your blood.”"] },
-          velluto_cenere: { testo: "I have the velvet of an ash stag.", risposta: ["Guendalina lets it crumble on the table, and watches it knit back together. “Even ash remembers what it was when it was alive.”", "“Steeped it makes a rare elixir: for a whole fight no blow will drain your strength.”"] },
-          zanna_cenere: { testo: "I have the fang of an ash wolf.", risposta: ["Guendalina keeps it away from the fire. “Cold. The fire of these beasts does not warm, it consumes.”", "“Ground it makes a rare salt: for a whole fight fear will not find you.”"] },
-          occhio_cenere: { testo: "I have the eye of an ash rat.", risposta: ["Guendalina studies it against the light. “It could see in the dark, this one. It could see you too.”", "“Dissolved in water it makes rare drops: for a whole fight the ash will not blind you.”"] },
-          piuma_brace: { testo: "I have the feather of an ember crow.", risposta: ["Guendalina blows on the red edge, and it flares. “The fire of these beasts never dies out completely.”", "“Burned and kneaded it makes a rare poultice: for a whole fight your blood will stay inside you.”"] }
+          grasso_brace: { testo: "This fat never cools.", risposta: ["Guendalina takes it with a cloth, without touching it. “It comes from a beast of ash. It is still warm from the fire that made it.”", "“Melted on its own it makes a rare balm: for three turns the fire will not bite you. Take it in battle, before or when the flames catch you.”"] },
+          fiele_brace: { testo: "I have the gall of an ember viper.", risposta: ["Guendalina watches it throb in the sac. “The venom of these beasts is fire. But fire can be bent.”", "“Diluted it makes a rare tincture: for three turns no venom will get into your blood.”"] },
+          velluto_cenere: { testo: "I have the velvet of an ash stag.", risposta: ["Guendalina lets it crumble on the table, and watches it knit back together. “Even ash remembers what it was when it was alive.”", "“Steeped it makes a rare elixir: for three turns no blow will drain your strength.”"] },
+          zanna_cenere: { testo: "I have the fang of an ash wolf.", risposta: ["Guendalina keeps it away from the fire. “Cold. The fire of these beasts does not warm, it consumes.”", "“Ground it makes a rare salt: for three turns fear will not find you.”"] },
+          occhio_cenere: { testo: "I have the eye of an ash rat.", risposta: ["Guendalina studies it against the light. “It could see in the dark, this one. It could see you too.”", "“Dissolved in water it makes rare drops: for three turns no blow will find you exposed.”"] },
+          piuma_brace: { testo: "I have the feather of an ember crow.", risposta: ["Guendalina blows on the red edge, and it flares. “The fire of these beasts never dies out completely.”", "“Burned and kneaded it makes a rare poultice: for three turns your blood will stay inside you.”"] }
         },
         nuovaRicetta: (n) => `New recipe in Guendalina's workshop: ${n}.`
       }
@@ -5876,19 +5856,9 @@
     /* tipo di borsa di un effetto: l'elisir ha il suo stato, le tre pozioni il proprio effetto; il resto (acqua benedetta, razioni, torce) non ha tetto */
     const chiaveBorsa = (ef) => { const st = statoElisir(ef); return st ? "e:" + st : (ef === "pozCura" || ef === "pozMana" || ef === "serenita") ? "p:" + ef : null; };
     const nellaBorsa = (k) => zaino.filter(x => chiaveBorsa(effettoDi(x)) === k).reduce((n, x) => n + (Number(x.usi) || 1), 0);
-    const statiPg = () => (usate && usate.stati_pg) || {};
-    const haStato = (k) => Number(statiPg()[k]) > 0;
-    const protezionePg = () => (usate && usate.protezione) || null; /* { stato, conc }: un solo elisir di protezione attivo */
-    function togliStatoPg(k) { const s = { ...statiPg() }; delete s[k]; usate.stati_pg = s; if (usate.stati_dado) { const d = { ...usate.stati_dado }; delete d[k]; usate.stati_dado = d; } salvaUsate(); disegnaVitali(); }
+    /* 30/11: gli elisir agiscono sugli stati del motore nuovo (famiglia lieve/grave): si bevono solo nello scontro, come azione rapida */
+    const FAMIGLIA_ELISIR = { ustione: "scottato", debole: "indebolito", veleno: "intossicato", paura: "impaurito", sangue: "sanguinante", cieco: "esposto" };
     const malusStatoProva = () => 0; /* 28/10: Avvelenato non toglie più 2 a prove e tiri salvezza, fa 1d4 a turno */
-    /* fine dello scontro: gli stati se ne vanno e la protezione del raro si consuma (29/10) */
-    function fineScontroStati() {
-      const st = Object.keys(statiPg()).filter(haStato);
-      if (st.length) sist(BT.fineScontro(st.map(k => BT.stati[k].nome).join(", ")));
-      usate.stati_pg = {}; usate.stati_dado = {};
-      usate.protezione = null;
-      salvaUsate(); disegnaVitali();
-    }
     const P1 = P1_TUTTI[LINGUA] || P1_TUTTI.it;
     for (const id in P1.luoghi) LUOGHI[id] = { fisso: P1.luoghi[id] }; /* primo piano */
     const STANZE = {};
@@ -6664,8 +6634,6 @@
       riga(vit, U.puntiSalute, testoSalute(), "salute");
       riga(vit, U.puntiMentali, testoMentali(), "mentali");
       riga(vit, U.classeArmatura, String(caAttuale()));
-      { const st = Object.keys(statiPg()).filter(haStato); if (st.length) riga(vit, BT.statiTit, st.map(k => `${BT.stati[k].nome} (${BT.turni(Number(statiPg()[k]))})`).join(", "), "stati"); } /* stati alterati: turni rimasti (28/10) */
-      { const pr = protezionePg(); if (pr && BT.stati[pr.stato]) riga(vit, BT.protTit, BT.protVoce(BT.stati[pr.stato].nome), "stati"); } /* elisir di protezione attivo */
       const magia = true;
       if (magia) sep("sep-spazio");
       if (risorsaPg()) riga(vit, nomeRisorsa(), `${risorsaAttuale()} / ${risorsaPg().max}`, "risorsa"); /* punti furia o punti natura */
@@ -6848,7 +6816,6 @@
           if (NEMICI[scontro.id] && NEMICI[scontro.id].boss) logEv("guardiano", { nemico: scontro.id, esito, luogo, giorno: Number(usate.giorno) || 1, livello: livelloPg() });
         }
       } catch (e) {}
-      fineScontroStati(); /* 28/10: tutti gli stati finiscono con lo scontro */
       if (!scontro || !scontro.sid) return;
       const T = SCONTRO_TIT[LINGUA] || SCONTRO_TIT.it, sid = scontro.sid;
       const titolo = T.tit(CB.nomeLungo, scontro.round || 0, T[esito] || esito);
@@ -7400,7 +7367,7 @@
        Restituisce null se non c'è niente da recuperare. */
     function curaRiposo(conDigiuno) {
       const ris = risorsaPg();
-      const pieno = !(pg.dannoFisico > 0) && !(pg.dannoMentale > 0) && !(pg.risorsaUsata > 0 && ris) && !Object.keys(statiPg()).length; /* con uno stato alterato si può sempre riposare */
+      const pieno = !(pg.dannoFisico > 0) && !(pg.dannoMentale > 0) && !(pg.risorsaUsata > 0 && ris); 
       const ricarica = ((pg.giornalieriUsati || []).length > 0 || (pg.classe === "Forestiero" && livelloPg() >= 5 && (Number(pg.elisir) || 0) < 2)); /* 15/11: Infuso al livello 5, massimo 2 */ /* 08/11: si riposa anche per i giornalieri e l'Infuso */
       if (pieno && !livelliPronti() && !ricarica) return null; /* 01/11: con un livello in attesa si può riposare anche al pieno */
       let scorta = razioni();
@@ -7417,7 +7384,6 @@
         pg.dannoMentale = Math.min(maxMentali(), pg.dannoMentale || 0);
         righe.push(R.logorio(usate.logorio, maxMentali()));
       }
-      if (Object.keys(statiPg()).filter(haStato).length) { righe.push(BT.riposoCura(Object.keys(statiPg()).filter(haStato).map(k => BT.stati[k].nome).join(", "))); } usate.stati_pg = {}; usate.stati_dado = {}; usate.protezione = null; /* il riposo scaccia gli stati e la protezione dei concentrati */
       for (const id in LUOGHI) if (usate[id] === "ko" && provaRipetibileDopoRiposo(id, LUOGHI[id])) delete usate[id]; /* il riposo sblocca le prove fallite */
       if (!usate.guendalinaAssente) { /* Guendalina cucina per il nuovo giorno */
         const prima = scorta; scorta = Math.min(RAZIONI_MAX, scorta + RAZIONI_AL_GIORNO);
@@ -9979,22 +9945,17 @@
         const d = tira(6) + liv; pg.risorsaUsata = Math.max(0, (pg.risorsaUsata || 0) - d);
         return { ok: B.pozMana(nome, d, prima, liv, risorsaAttuale()) };
       }
-      if (/^(cura|conc)_/.test(ef)) { /* 29/10: il comune cura lo stato attivo; il raro, prima o durante lo scontro, rende immuni per tutto lo scontro */
-        const k = statoElisir(ef), S = BT.stati[k], raro = /^conc_/.test(ef);
-        if (!raro) {
-          if (!haStato(k)) return { no: BT.inutile(S.nome) };
-          togliStatoPg(k); return { ok: BT.bevi(nome, S.nome) };
-        }
-        if (scontro) {
-          if (scontro.immuniPg && scontro.immuniPg[k]) return { no: BT.giaProtetto(S.nome) };
-          const cura = haStato(k); if (cura) togliStatoPg(k);
-          scontro.immuniPg = { ...(scontro.immuniPg || {}), [k]: true }; disegnaVitali();
-          return { ok: (cura ? BT.bevi(nome, S.nome) : "") + BT.immune(S.nome) };
-        }
-        const pr = protezionePg();
-        if (pr && pr.stato === k) return { no: BT.giaProtetto(S.nome) };
-        usate.protezione = { stato: k }; salvaUsate(); disegnaVitali();
-        return { ok: BT.protezione(S.nome) + (pr && BT.stati[pr.stato] ? BT.sostituita(BT.stati[pr.stato].nome) : "") };
+      if (/^(cura|conc)_/.test(ef)) { /* 30/11: sul motore nuovo; azione rapida nello scontro. Il comune cura lo stato lieve, il raro cura tutto e dà 3 turni di immunità */
+        const fam = FAMIGLIA_ELISIR[statoElisir(ef)], raro = /^conc_/.test(ef), nomeFam = MotP.nomeStato(fam, 1);
+        if (!scontro || !scontro.N) return { no: BT.soloScontro(nomeFam) };
+        const M = scontro.N;
+        if (!raro && !MotP.ha(M.pg, fam)) return { no: BT.inutile(nomeFam) };
+        primaDelMotore();
+        M.pg.borsa = { [fam]: { comune: raro ? 0 : 1, raro: raro ? 1 : 0 } };
+        const r = MotS.beviElisirStato(M.pg, fam, raro);
+        delete M.pg.borsa;
+        if (!r.ok) return { no: MotR.racconta(r.eventi[0])[0] };
+        return { eventi: r.eventi };
       }
       if (ef === "borsa") { /* Borsa dei veleni: 1d4 + livello punti natura, solo per lo Sciamano */
         const ris = risorsaPg();
@@ -11764,6 +11725,7 @@
       if (!r || r.no) return sist(r ? r.no : CB.nessunaPozione);
       it.usi -= 1; if (it.usi <= 0 && !ricaricabile(it)) zaino = zaino.filter(x => x !== it);
       aggiornaEquip(); modificato();
+      if (r.eventi) { segnaTurno(nomeOg(it)); narraMotore(r.eventi); sincronizzaMotore(); barraScontro(); return; } /* elisir di stato: azione rapida, il turno continua */
       aggiungi({ tipo: "narra", box: "mia", righe: [r.ok] });
       segnaTurno(nomeOg(it));
       fineAzionePgScontro();

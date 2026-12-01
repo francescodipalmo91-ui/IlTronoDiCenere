@@ -156,11 +156,11 @@
     eq(SP.sceltaValida("Accolito", "ossa", ["lancia_d_ossa", "spine_d_ossa", "spirito_d_ossa", "prigione_d_ossa"], 1).ok, true);
     vero(!SP.SPEC.Accolito.purificatore && !SP.POTERI.colpo_consacrato, "il Purificatore non c'è più");
   });
-  caso("Tutte le classi: 8 specializzazioni, ognuna 3 + 3 + 2 + 3 poteri, tutti nel catalogo", () => {
+  caso("Tutte le classi: 8 specializzazioni, ognuna 3 + 3 + 2 + 3 poteri (Sciamano, struttura 3-3-3 dal 01/12: 3 + 3 + 2 + 1), tutti nel catalogo", () => {
     let n = 0;
-    Object.values(SP.SPEC).forEach(cl => Object.keys(cl).filter(k => k !== "classe").forEach(k => {
+    Object.entries(SP.SPEC).forEach(([cn, cl]) => Object.keys(cl).filter(k => k !== "classe").forEach(k => {
       const x = cl[k]; n++;
-      eq([x.volonta.length, x.scontro.length, x.giornalieri.length, Object.keys(x.fissi).length], [3, 3, 2, 3], x.nome);
+      eq([x.volonta.length, x.scontro.length, x.giornalieri.length, Object.keys(x.fissi).length], [3, 3, 2, cn === "Forestiero" ? 1 : 3], x.nome);
       SP.tuttiDi(x).forEach(id => vero(SP.POTERI[id], "manca " + id));
     }));
     eq(n, 8);

@@ -36,6 +36,7 @@
     colpo_di_nodo: ["Il nodo del legno batte sul bersaglio", "Il nodo del legno fende il vuoto"], radice_inchiodante: ["Una radice inchioda il bersaglio al suolo", "La radice scatta a vuoto"],
     pugno_di_quercia: ["Il pugno di quercia cala con tutto il suo peso", "Il pugno di quercia si pianta nel terreno"], foresta_che_avanza: ["La foresta si getta addosso al bersaglio", "I rami si chiudono sul vuoto"],
     puntura_di_mandragora: ["L'ago di mandragora affonda nella carne", "L'ago sfiora il bersaglio senza pungerlo"], tappeto_di_micelio: ["Il micelio si avvolge attorno al bersaglio", "Il micelio si ritrae dal bersaglio"],
+    boleto_schiacciante: ["Un boleto enorme si abbatte sul bersaglio", "Il boleto cade a pochi passi dal bersaglio"], schianto_della_quercia: ["Il tronco si schianta sul bersaglio", "Il tronco affonda nella terra, lontano dal bersaglio"],
     spore_del_morbo: ["Una nube di spore investe il bersaglio", "Le spore si perdono nell'aria"], colpo_poderoso: ["Il colpo arriva pieno, con tutta la forza", "Il colpo fende l'aria"],
     colpo_di_mestiere: ["Un colpo preciso, da mestierante", "Il colpo non trova varco"], colpo_di_forza: ["La realtà si incrina sotto il colpo", "La forza si scarica nel nulla"] };
   const F_TIPO = { contundente: ["Il colpo arriva pieno", "Il colpo non prende il bersaglio"], taglio: ["La lama affonda", "La lama taglia l'aria"], perforante: ["La punta trova il bersaglio", "La punta passa a un soffio"],

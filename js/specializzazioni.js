@@ -52,26 +52,28 @@
 
     /* ================= SCIAMANO (Agilità) ================= */
     /* ---- Funghi (offensiva, ex Spore): il veleno ---- */
-    puntura_di_mandragora: V("Puntura di mandragora", "offesa", "Dado dell'arma (o del focus, se più alto) + Agilità, applica Intossicato."),
-    tappeto_di_micelio: V("Tappeto di micelio", "controllo", "Solo il dado dell'arma (o del focus, se più alto), applica Indebolito; se il bersaglio è Intossicato, il veleno dura 1 turno in più."),
-    pelle_di_micelio: V("Pelle di micelio", "difesa", "+2 CA fino al tuo turno; chi ti colpisce diventa Intossicato."),
-    spore_del_morbo: P("Spore del morbo", "scontro", "Attacco con un dado di danno in più, aggrava il veleno."),
+    puntura_di_mandragora: V("Puntura di mandragora", "offesa", "Dado dell'arma (o del focus, se più alto) + Agilità, applica Intossicato per 2 turni."),
+    tappeto_di_micelio: V("Tappeto di micelio", "controllo", "Solo il dado dell'arma (o del focus, se più alto), applica Intossicato per 2 turni; se il bersaglio è già Intossicato, il veleno dura 1 turno in più."),
+    boleto_schiacciante: V("Boleto schiacciante", "offesa", "Un dado di danno in più (arma o focus, se più alto) + Agilità; non applica stati."),
+    pelle_di_micelio: P("Pelle di micelio", "scontro", "Per 3 turni +2 CA; chi ti colpisce diventa Intossicato."),
+    spore_del_morbo: P("Spore del morbo", "scontro", "Senza tiro per colpire e senza danno: aggrava il veleno e lo riporta alla durata piena."),
     muffa_che_dilaga: P("Muffa che dilaga", "scontro", "Per 3 turni ogni tuo colpo a segno applica Intossicato e allunga di 1 turno il veleno in corso."),
     esalazione: P("Esalazione", "scontro", "Senza tiro per colpire: TS Vigore → Indebolito e Stordito (sui boss Indebolito); applica Intossicato in ogni caso."),
     cisti_parassita: P("Cisti parassita", "scontro", "Trappola: al prossimo attacco del nemico, aggrava il veleno e gli fa subito un turno di veleno."),
-    cuore_di_tossina: P("Cuore di tossina", "giornaliero", "Aggrava il veleno, poi il bersaglio subisce subito tutti i turni che gli restano; il veleno riparte da capo, grave. Con Pestilenza: tanti turni quanti ne sono passati dal suo inizio, massimo 5."),
+    cuore_di_tossina: P("Cuore di tossina", "giornaliero", "Aggrava il veleno, poi il bersaglio subisce subito tutti i turni che gli restano; il veleno riparte da capo, grave. "),
     sciame_putrido: P("Sciame putrido", "giornaliero", "Per i tuoi 3 turni successivi, all'inizio del turno uno sciame fa 1d6 senza tiro per colpire e applica il veleno (o lo aggrava)."),
     pestilenza: P("Pestilenza", "giornaliero", "Per lo scontro il veleno sul bersaglio non scade."),
     marea_di_putrefazione: P("Marea di putrefazione", "giornaliero", "Aggrava il veleno; per 3 turni fa il doppio dei dadi (4 turni se il bersaglio è Vacillante)."),
     /* ---- Legno (difensiva, nuova): contundente e scudi di PF; pool = 5 + k × livello (k: 1 a volontà, 2 per scontro, 3 giornaliero) ---- */
     colpo_di_nodo: V("Colpo di nodo", "offesa", "Dado dell'arma (o del focus, se più alto) + Agilità, contundente; applica Stordito."),
-    radice_inchiodante: V("Radice inchiodante", "controllo", "Solo il dado dell'arma (o del focus, se più alto), contundente; applica Indebolito; se il bersaglio è Commosso, dura 1 turno in più."),
-    corteccia_viva: V("Corteccia viva", "difesa", "Scudo di 5 + livello PF fino al tuo turno; se assorbe per intero un colpo, chi ti ha colpito è Indebolito."),
-    pugno_di_quercia: P("Pugno di quercia", "scontro", "Attacco con un dado di danno in più, contundente; aggrava lo stato contundente."),
-    radici_avvolgenti: P("Radici avvolgenti", "scontro", "Costa l'azione: scudo di 5 + 2 × livello PF per 3 turni e +2 CA; il nemico è Indebolito."),
-    ghianda_esplosiva: P("Ghianda esplosiva", "scontro", "Trappola: al prossimo attacco del nemico scoppia, 1d6 senza tiro per colpire e aggrava lo stato contundente."),
+    radice_inchiodante: V("Radice inchiodante", "controllo", "Solo il dado dell'arma (o del focus, se più alto), contundente; applica Indebolito per 2 turni; se il bersaglio è Commosso, dura 1 turno in più."),
+    pugno_di_quercia: V("Pugno di quercia", "offesa", "Un dado di danno in più (arma o focus, se più alto) + Agilità, contundente; non applica stati."),
+    corteccia_viva: P("Corteccia viva", "scontro", "Scudo di 5 + 2 × livello PF per 3 turni; se assorbe per intero un colpo, chi ti ha colpito è Indebolito."),
+    radici_avvolgenti: P("Radici avvolgenti", "scontro", "Per 3 turni +2 CA; il nemico è Indebolito."),
+    ghianda_esplosiva: P("Ghianda esplosiva", "scontro", "Trappola, senza danno: al prossimo attacco del nemico aggrava lo stato contundente."),
     corteccia_nuova: P("Corteccia nuova", "scontro", "Costa l'azione: lo scudo attivo torna al massimo (o nasce quello a volontà); il nemico che ti ha colpito per ultimo è Indebolito."),
     corazza_di_quercia: P("Corazza di quercia", "giornaliero", "Aggrava lo stato contundente; scudo di 5 + 3 × livello PF e +2 CA per tutto lo scontro."),
+    schianto_della_quercia: P("Schianto della quercia", "giornaliero", "Attacco con tre dadi di danno in più, contundente; aggrava lo stato contundente."),
     pioggia_di_rami: P("Pioggia di rami", "giornaliero", "Per i tuoi 3 turni successivi, all'inizio del turno 1d6 senza tiro per colpire, applica o aggrava lo stato contundente."),
     radice_madre: P("Radice madre", "giornaliero", "Per lo scontro Scorza viva recupera 4 PF invece di 2."),
     foresta_che_avanza: P("Foresta che avanza", "giornaliero", "Attacco con due dadi di danno in più, aggrava lo stato contundente; per 3 turni lo scudo torna al massimo a ogni tuo turno."),
@@ -153,6 +155,8 @@
       4: { id: "la_soglia_di_casa", nome: "La soglia di casa", testo: "Una volta per scontro il colpo che ti renderebbe Vacillante fa metà danno, e per 2 turni +2 CA." } } }
   };
   const LIV_VIA = 2;
+  /* Poteri usciti dal catalogo il 01/12/2026 (Sciamano, struttura 3-3-3): restano nel motore come riserva per oggetti, set e pergamene, ancora da riscrivere */
+  const RISERVA = ["muffa_che_dilaga", "cisti_parassita", "pestilenza", "corteccia_nuova", "corazza_di_quercia", "radice_madre"];
 
   const S = (nome, ruolo, descr, volonta, scontro, giornalieri, fissi, regola) => ({ nome, ruolo, descr, volonta, scontro, giornalieri, fissi, ...(regola ? { regola } : {}) });
   const SPEC = {
@@ -168,11 +172,11 @@
     Forestiero: {
       classe: { privilegi: { 1: "radici_profonde", 3: "legame_sottobosco", 5: "bevi_elisir" } },
       funghi: S("Funghi", "offensiva", "Il veleno che uccide: logoramento puro, il veleno diventa danno.",
-        ["puntura_di_mandragora", "tappeto_di_micelio", "pelle_di_micelio"], ["spore_del_morbo", "muffa_che_dilaga", "esalazione"], ["cuore_di_tossina", "sciame_putrido"],
-        { giornaliero: "pestilenza", scontro: "cisti_parassita", finale: "marea_di_putrefazione" }),
+        ["puntura_di_mandragora", "tappeto_di_micelio", "boleto_schiacciante"], ["pelle_di_micelio", "esalazione", "spore_del_morbo"], ["cuore_di_tossina", "sciame_putrido"],
+        { finale: "marea_di_putrefazione" }),
       legno: S("Legno", "difensiva", "La corteccia che assorbe e il contundente del legno; niente cure.",
-        ["colpo_di_nodo", "radice_inchiodante", "corteccia_viva"], ["pugno_di_quercia", "radici_avvolgenti", "ghianda_esplosiva"], ["corazza_di_quercia", "pioggia_di_rami"],
-        { giornaliero: "radice_madre", scontro: "corteccia_nuova", finale: "foresta_che_avanza" },
+        ["colpo_di_nodo", "radice_inchiodante", "pugno_di_quercia"], ["corteccia_viva", "radici_avvolgenti", "ghianda_esplosiva"], ["schianto_della_quercia", "pioggia_di_rami"],
+        { finale: "foresta_che_avanza" },
         "Scudi di PF: il danno riduce prima lo scudo, poi la salute; un solo scudo alla volta. Scorza viva: lo scudo che dura più turni recupera 2 PF all'inizio del tuo turno.")
     },
     Sapiente: {
@@ -241,8 +245,8 @@
       return [...Array.from({ length: voltaV }, () => ({ livello: 1, tipo: "volonta", opzioni: v })),
         { livello: 1, tipo: "scontro", opzioni: [...s.scontro] }, { livello: 1, tipo: "giornaliero", opzioni: [...s.giornalieri] }];
     }
-    if (liv === 3) return [{ livello: 3, tipo: "scontro", opzioni: resto(s.scontro) }, { livello: 3, tipo: "giornaliero", opzioni: [...resto(s.giornalieri), s.fissi.giornaliero] }];
-    if (liv === 4) return [{ livello: 4, tipo: "scontro", opzioni: [...resto(s.scontro), s.fissi.scontro] }];
+    if (liv === 3) return [{ livello: 3, tipo: "scontro", opzioni: resto(s.scontro) }, { livello: 3, tipo: "giornaliero", opzioni: [...resto(s.giornalieri), s.fissi.giornaliero].filter(Boolean) }];
+    if (liv === 4) return [{ livello: 4, tipo: "scontro", opzioni: [...resto(s.scontro), s.fissi.scontro].filter(Boolean) }];
     return [];
   }
   /* rigioca le scelte livello per livello: valida se a ogni scelta c'è esattamente un potere tra le opzioni di quel momento.
@@ -288,11 +292,11 @@
     if (SPEC[classe] && id === SPEC[classe].classe.privilegi[5]) return LIV.finale;
     return 1;
   }
-  const tuttiDi = (s) => [...s.volonta, ...s.scontro, ...s.giornalieri, s.fissi.giornaliero, s.fissi.scontro, s.fissi.finale];
+  const tuttiDi = (s) => [...s.volonta, ...s.scontro, ...s.giornalieri, s.fissi.giornaliero, s.fissi.scontro, s.fissi.finale].filter(Boolean);
   /* chiave della classe di una specializzazione */
   const classeDi = (spec) => { const k = ALIAS[spec] || spec; return Object.keys(SPEC).find(c => SPEC[c][k]) || null; };
 
-  const API = { POTERI, SPEC, TRATTI, VIE, ALIAS, SCALA, LIV, specDi, classeDi, opzioniLivello, sceltaValida, terzoVolonta, poteriAlLivello, trattiAlLivello, viaAlLivello, tuttiDi, livelloDi };
+  const API = { POTERI, RISERVA, SPEC, TRATTI, VIE, ALIAS, SCALA, LIV, specDi, classeDi, opzioniLivello, sceltaValida, terzoVolonta, poteriAlLivello, trattiAlLivello, viaAlLivello, tuttiDi, livelloDi };
   root.SPECIALIZZAZIONI = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);

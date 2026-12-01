@@ -232,6 +232,7 @@
       usati.add(cl.classe.privilegi[5]);
       Object.keys(cl).filter(k => k !== "classe").forEach(k => SP.tuttiDi(cl[k]).forEach(id => usati.add(id)));
     });
+    SP.RISERVA.forEach(id => usati.add(id)); /* usciti dal catalogo dello Sciamano il 01/12: riserva per oggetti e pergamene */
     usati.add("ultimo_colpo"); /* potere di pergamena (Lascito di Dafne): non appartiene a una specializzazione */
     usati.forEach(id => {
       const g = guerriero({ elisir: 1, placche: 1, copie: 1, ...(id === "ultimo_colpo" ? { poteri: undefined } : {}) });

@@ -82,6 +82,8 @@
      ASSUNZIONE 15/11: vale per gli stati da 3 turni (non allunga Stordito né Impaurito) */
   const durataDi = (att, k) => ((att.tratti || []).includes("legame_sottobosco") && P.durataBase(k) === P.DURATA ? 4 : undefined);
   const durataPiena = (att, k) => durataDi(att, k) || P.durataBase(k);
+  /* poteri a volontà dello Sciamano (01/12): lo stato lieve dura 2 turni (4 con Legame del sottobosco) */
+  const durataVol = (att, k) => durataDi(att, k) || 2;
 
   /* ---------- L'attacco ----------
      o: { piuDadi, soloDado, doppiDadi, autoCrit, bonusDanno, tipo, critDa, nome, contrattacco }
@@ -257,10 +259,9 @@
       E.push(...statoSu(dif, att, "aggrava", ctx, "intossicato"));
       const t = P.tick(att, "intossicato", ctx.tira); if (t) E.push(t);
     }
-    if (dif.buff.ghianda && att.pv > 0) { /* Ghianda esplosiva: 1d6 senza tiro per colpire e aggrava lo stato contundente */
-      delete dif.buff.ghianda; const x = ctx.tira(6), e = { k: "trappola", id: "ghianda_esplosiva", tiri: [x] };
-      E.push(e, ...danneggia(att, x, "contundente", e, ctx));
-      if (att.pv > 0) E.push(...statoSu(dif, att, "aggrava", ctx, "stordito"));
+    if (dif.buff.ghianda && att.pv > 0) { /* Ghianda esplosiva (dal 01/12 senza danno): aggrava lo stato contundente */
+      delete dif.buff.ghianda; E.push({ k: "trappola", id: "ghianda_esplosiva" });
+      E.push(...statoSu(dif, att, "aggrava", ctx, "stordito"));
     }
     return E;
   }
@@ -695,13 +696,16 @@
         break;
 
       /* ---- Sciamano dei Funghi: il tipo di danno è il veleno (gli incantatori tengono il tipo dei poteri, 11/11) ---- */
-      case "puntura_di_mandragora": r = atk({ ...IS, tipo: "veleno" }); if (r.ok && vivo()) stato("applica", "intossicato"); break;
-      case "tappeto_di_micelio":
+      case "puntura_di_mandragora": r = atk({ ...IS, tipo: "veleno" }); if (r.ok && vivo()) stato("applica", "intossicato", { turni: durataVol(att, "intossicato") }); break;
+      case "tappeto_di_micelio": {
+        const gia = P.ha(dif, "intossicato");
         r = atk({ ...IS, soloDado: true, tipo: "veleno" });
-        if (r.ok && vivo()) { stato("applica", "indebolito"); if (P.ha(dif, "intossicato")) E.push(P.allunga(dif, "intossicato", 1)); }
+        if (r.ok && vivo()) { stato("applica", "intossicato", { turni: durataVol(att, "intossicato") }); if (gia && P.ha(dif, "intossicato")) E.push(P.allunga(dif, "intossicato", 1)); }
         break;
-      case "pelle_di_micelio": E.push(buff(att, "pelle", { ca: 2, finoAlTurno: true })); break;
-      case "spore_del_morbo": r = atk({ ...IS, piuDadi: 1, tipo: "veleno" }); if (r.ok && vivo()) stato("aggrava", "intossicato"); break;
+      }
+      case "boleto_schiacciante": atk({ ...IS, piuDadi: 1, tipo: "veleno" }); break;
+      case "pelle_di_micelio": E.push(buff(att, "pelle", { ca: 2, turni: 3 })); break;
+      case "spore_del_morbo": stato("aggrava", "intossicato"); break; /* niente danno: aggrava e riporta il veleno alla durata piena */
       case "muffa_che_dilaga": E.push(buff(att, "muffa", { turni: 4 })); break; /* i tuoi 3 turni successivi */
       case "esalazione": /* senza tiro per colpire: un TS Vigore → Indebolito e Stordito (sui boss Indebolito); Intossicato in ogni caso */
         stato("applica", "indebolito"); stato("applica", "stordito");
@@ -729,11 +733,11 @@
       case "colpo_di_nodo": r = atk({ ...IS, tipo: "contundente" }); if (r.ok && vivo()) stato("applica", "stordito"); break;
       case "radice_inchiodante":
         r = atk({ ...IS, soloDado: true, tipo: "contundente" });
-        if (r.ok && vivo()) { const com = P.grave(dif, "stordito"); stato("applica", "indebolito"); if (com && P.ha(dif, "indebolito")) E.push(P.allunga(dif, "indebolito", 1)); }
+        if (r.ok && vivo()) { const com = P.grave(dif, "stordito"); stato("applica", "indebolito", { turni: durataVol(att, "indebolito") }); if (com && P.ha(dif, "indebolito")) E.push(P.allunga(dif, "indebolito", 1)); }
         break;
-      case "corteccia_viva": scudo(1); break;                                               /* fino al tuo turno */
-      case "pugno_di_quercia": r = atk({ ...IS, piuDadi: 1, tipo: "contundente" }); if (r.ok && vivo()) stato("aggrava", "stordito"); break;
-      case "radici_avvolgenti": scudo(2, { turni: 3 }); E.push(buff(att, "radici", { ca: 2, turni: 3 })); stato("applica", "indebolito"); break;
+      case "pugno_di_quercia": atk({ ...IS, piuDadi: 1, tipo: "contundente" }); break;     /* a volontà dal 01/12: nessuno stato */
+      case "corteccia_viva": scudo(2, { turni: 3 }); break;                                /* per scontro dal 01/12: 3 turni */
+      case "radici_avvolgenti": E.push(buff(att, "radici", { ca: 2, turni: 3 })); stato("applica", "indebolito"); break;
       case "ghianda_esplosiva": E.push(buff(att, "ghianda", {})); break;
       case "corteccia_nuova": {
         const s0 = P.scudoAttivo(att);
@@ -743,6 +747,7 @@
         break;
       }
       case "corazza_di_quercia": stato("aggrava", "stordito"); scudo(3, { scontro: true, sostituisci: true }); E.push(buff(att, "corazza", { ca: 2, turni: 999 })); break;
+      case "schianto_della_quercia": r = atk({ ...IS, piuDadi: 3, tipo: "contundente" }); if (r.ok && vivo()) stato("aggrava", "stordito"); break;
       case "pioggia_di_rami": E.push(buff(att, "rami", { cariche: 3 })); break;
       case "radice_madre": E.push(buff(att, "radiceMadre", { turni: 999 })); break;
       case "foresta_che_avanza": r = atk({ ...IS, piuDadi: 2, tipo: "contundente" }); if (r.ok && vivo()) stato("aggrava", "stordito"); E.push(buff(att, "foresta", { cariche: 3 })); break;

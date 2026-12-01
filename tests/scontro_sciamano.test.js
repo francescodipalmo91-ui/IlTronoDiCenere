@@ -24,6 +24,20 @@
   const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg || "atteso"}: ${JSON.stringify(b)}, ottenuto ${JSON.stringify(a)}`); };
   const vero = (x, msg) => { if (!x) throw new Error(msg || "atteso vero"); };
 
+  /* ===== Focus dello Sciamano (01/12): il focus offensivo dà il suo dado e il suo bonus ai poteri ===== */
+  caso("Focus normale: Colpo di nodo tira il d8 del focus (più alto del d6 della mazza) + Agilità + bonus del focus", () => {
+    const s = sciamano({ spec: "legno", poteri: ["colpo_di_nodo"], focus: { dado: 8, bonus: 1 } }), n = nemico(), c = ctx([10, 8, 5]);
+    S.usa(s, n, "colpo_di_nodo", c); eq(n.pv, 20 - (8 + 3 + 1)); fine(c); /* 8 sul dado: impossibile su d6, quindi il dado è davvero un d8 */
+  });
+  caso("Focus a scudo (d6): nessun dado in più, il danno resta quello della mazza", () => {
+    const s = sciamano({ spec: "legno", poteri: ["colpo_di_nodo"], focus: { dado: 6, bonus: 0 } }), n = nemico(), c = ctx([10, 6, 5]);
+    S.usa(s, n, "colpo_di_nodo", c); eq(n.pv, 20 - (6 + 3)); fine(c);
+  });
+  caso("Funghi: Puntura di mandragora con focus normale tira il d8", () => {
+    const s = sciamano({ poteri: ["puntura_di_mandragora"], focus: { dado: 8, bonus: 0 } }), n = nemico(), c = ctx([10, 8, 5]);
+    S.usa(s, n, "puntura_di_mandragora", c); eq(n.pv, 20 - (8 + 3)); fine(c);
+  });
+
   /* ===== In comune e tratti ===== */
   caso("Puntura di mandragora: dado + Agilità, applica Intossicato (3 turni)", () => {
     const s = sciamano(), n = nemico(), c = ctx([10, 4, 5]); S.usa(s, n, "puntura_di_mandragora", c);

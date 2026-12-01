@@ -162,6 +162,10 @@
     .medaglione.off, .eff-dur.off { --c: var(--cap); }
     .medaglione.mal, .eff-dur.mal { --c: var(--dlg); }
     .eff-dur { --c: var(--accent); }
+    .eff-lista { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; align-items: center; margin: 0.25rem 0; }
+    .eff-chip { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; }
+    .scheda dl dd .eff-lista { justify-content: flex-end; }
+    .medaglione.grave { border-width: 2px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bg) 70%, transparent), 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); } /* stato grave: bordo doppio e alone */
     .scheda dl dt.eff-nome { display: flex; align-items: center; gap: 0.55rem; }
     .scheda dl dd.eff-dur { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; white-space: nowrap; font-size: 0.9rem; color: var(--muted); }
     .eff-dur .rombi { display: inline-flex; gap: 0.25rem; }
@@ -181,6 +185,8 @@
     .scheda dt.addestrata { color: var(--text); font-weight: 600; }
     #completa > summary { display: none; }
     #zaino .oggetto, #sgabuzzino .oggetto { margin: 0.45rem 0; font-size: 0.97rem; }
+    #zaino .zaino-gruppo { margin: 0.5rem 0; }
+    #zaino .zaino-gruppo > summary { cursor: pointer; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 0.25rem 0; border-bottom: 1px solid var(--line); }
     #zaino .testa, #sgabuzzino .testa { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
     /* pulsanti-nome, schede di testo e mini-pulsanti della scheda: una regola sola per tutte le sezioni */
     #zaino .nome-btn, #sgabuzzino .nome-btn, #equip .nome-btn, #tecniche .nome-btn, #incantesimi .nome-btn, .missione .nome-btn { font: inherit; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline dotted var(--muted); text-underline-offset: 0.25rem; }
@@ -237,6 +243,7 @@
     #finestraRegole iframe { width: 100%; height: 100%; border: 0; display: block; }
     #finestraRegole .chiudi { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 1; font: inherit; font-size: 1.1rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; }
     #home:hover { border-color: var(--accent); }
+    .temp { color: var(--riposo-num); font-weight: 600; } /* 01/12: valori temporanei (scudi di PF, CA, mente) nel giallo del camino */
     #home:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     #diario {
       flex: 1; overflow-y: auto; min-height: 0;
@@ -6711,13 +6718,54 @@
       aura: { tono: "dif", d: `<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M7 12h10" opacity=".6"/>` },
       rinascita: { tono: "dif", d: `<path d="M12 21v-8M12 13c-3.5 0-5.5-2-5.5-5 3.5 0 5.5 2 5.5 5zM12 13c3.5 0 5.5-2 5.5-5-3.5 0-5.5 2-5.5 5z"/><path d="M8 21h8" opacity=".7"/>` },
       bulbo: { tono: "off", d: `<path d="M12 4c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path d="M12 19v2M9 21h6" opacity=".7"/>` },
-      impaurito: { tono: "mal", d: `<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><ellipse cx="12" cy="15.5" rx="2" ry="2.4"/>` }
+      impaurito: { tono: "mal", d: `<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><ellipse cx="12" cy="15.5" rx="2" ry="2.4"/>` },
+      /* 01/12: gli stati del motore nuovo che non avevano ancora un simbolo */
+      scottato: { tono: "mal", d: `<path d="M12 3c1 3.5 4.5 5 4.5 9a4.5 4.5 0 0 1-9 0c0-2 1-3.2 2-4.2.3 1.6 1 2.4 2 2.7-.6-2.5-.2-5.2.5-7.5z"/>` },
+      maledetto: { tono: "mal", d: `<path d="M16 3.5A8.5 8.5 0 1 0 20.5 14 7 7 0 0 1 16 3.5z"/><path d="M8.5 10.5l3 3M11.5 10.5l-3 3" opacity=".8"/>` },
+      svuotato: { tono: "mal", d: `<circle cx="12" cy="12" r="8" stroke-dasharray="3 2.4"/><circle cx="12" cy="12" r="2.2"/>` },
+      gelo: { tono: "mal", d: `<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M9.5 4.8L12 7l2.5-2.2M9.5 19.2L12 17l2.5 2.2" opacity=".7"/>` }
     };
-    function medaglione(k) {
+    function medaglione(k, tono, grave) {
       const ic = ICONE_EFF[k], m = document.createElement("span");
-      m.className = "medaglione " + ic.tono; m.setAttribute("aria-hidden", "true");
+      m.className = "medaglione " + (tono || ic.tono) + (grave ? " grave" : ""); m.setAttribute("aria-hidden", "true");
       Sicuro.html(m, `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ic.d}</svg>`);
       return m;
+    }
+
+    /* 01/12: gli effetti del motore nuovo (stati, buff, scudo di PF) con il medaglione di prima; i valori temporanei nel giallo del camino */
+    const ICONA_STATO = { sanguinante: "sanguina", scottato: "scottato", intossicato: "avvelenato", stordito: "frastornato", esposto: "esposto", indebolito: "debole",
+      impaurito: "impaurito", furente: "furore", maledizione: "maledetto", vuoto: "svuotato", gelo: "gelo" };
+    function effettiCreatura(c, soloStati) {
+      const lista = document.createElement("div"); lista.className = "eff-lista";
+      const chip = (icona, tono, grave, nome, turni, tempo) => {
+        const e = document.createElement("span"); e.className = "eff-chip"; e.append(medaglione(icona, tono, grave));
+        const t = document.createElement("span"); t.className = tempo ? "temp" : ""; t.textContent = nome; e.append(t);
+        if (turni != null) {
+          const d = document.createElement("span"); d.className = "eff-dur " + tono; d.setAttribute("aria-hidden", "true");
+          if (turni >= 99) d.textContent = "∞";
+          else { const r = document.createElement("span"); r.className = "rombi"; for (let i = 0; i < Math.min(turni, 5); i++) { const q = document.createElement("i"); q.className = "su"; r.append(q); } d.append(r); }
+          e.title = `${nome}: ${turni >= 99 ? "fino a fine scontro" : turni === 1 ? "ultimo turno" : turni + " turni"}`; e.append(d);
+        }
+        lista.append(e);
+      };
+      Object.keys(c.stati || {}).filter(k => MotP.ha(c, k)).forEach(k => {
+        const x = c.stati[k]; chip(ICONA_STATO[k] || "debole", "mal", x.liv >= 2, MotP.nomeStato(k, x.liv), x.turni);
+      });
+      if (soloStati) return lista;
+      const sc = MotP.scudoAttivo(c);
+      if (sc) chip("scudo", "dif", false, `Scudo ${sc.pf}/${sc.max} PF`, sc.turni && sc.turni < 99 ? sc.turni : null, true);
+      Object.keys(c.buff || {}).forEach(id => {
+        const x = c.buff[id]; if (!x) return;
+        const nome = (MotR.NOMI_BUFF[id] || id) + (x.ca ? ` (${x.ca > 0 ? "+" : "−"}${Math.abs(x.ca)} CA)` : "") + (x.cariche ? ` ×${x.cariche}` : "");
+        chip(x.ca > 0 ? "guardia" : "potenza", x.ca > 0 ? "dif" : "off", false, nome, x.finoAlTurno || x.cariche ? null : x.turni, !!x.ca);
+      });
+      return lista;
+    }
+    /* la CA con la parte temporanea in giallo: «12 +2» */
+    function testoCA(c, el) {
+      const tot = MotS.ca(c), base = Number(c.caBase) || 10, d = tot - base;
+      el.append(document.createTextNode(String(base)));
+      if (d) { const t = document.createElement("span"); t.className = "temp"; t.textContent = ` ${d > 0 ? "+" : "−"}${Math.abs(d)}`; el.append(t); }
     }
 
     /* Tendina degli incantesimi: capacità di classe, incantesimi preparati, posti liberi e via di prestigio */
@@ -6848,7 +6896,7 @@
         const det = document.createElement("details");
         det.className = "voce giocatore" + (v.dlg ? " t-dlg" : "") + (v.turno ? " t-turno" : ""); det.open = true;
         if (v.sid) det.dataset.sid = v.sid;
-        const sm = document.createElement("summary"); sm.textContent = (v.righe || []).join(" ");
+        const sm = document.createElement("summary"); sm.textContent = (v.righe || []).join(" ").replace(/[⟦⟧]/g, "");
         const corpo = document.createElement("div"); corpo.className = "corpo";
         det.append(sm, corpo);
         const chiuso = v.sid && usate.scontri_chiusi && usate.scontri_chiusi[v.sid];
@@ -6878,7 +6926,7 @@
         if (v.stanza === "sala_ballo" && !v.imgFissa) statoSalaBallo(img);
         if (v.stanza === "sala_caccia" && !v.imgFissa) statoSalaCaccia(img);
       }
-      const p = (t, c) => { const e = document.createElement("p"); e.textContent = t; if (c) e.className = c; el.append(e); };
+      const p = (t, c) => { const e = document.createElement("p"); riempiTemp(e, t); if (c) e.className = c; el.append(e); };
       if (v.tipo === "prova") {
         p(v.titolo, "prova-titolo");
         if (v.azione) p(v.azione, "prova-azione");
@@ -9365,6 +9413,15 @@
     let fuoriTendina = false;
     let vistaFissa = false; /* si libera alla mossa successiva del giocatore */
     const clic = (fn) => () => { vistaFissa = false; fuoriTendina = true; try { fn(); } finally { fuoriTendina = false; } };
+    /* 01/12: nel racconto dello scontro i valori temporanei (scudi di PF, CA, mente) arrivano tra ⟦ ⟧ e si scrivono nel giallo del camino */
+    function riempiTemp(el, t) {
+      const s = String(t);
+      if (!/[⟦⟧]/.test(s)) { el.textContent = s; return; }
+      s.split(/(⟦[^⟧]*⟧)/).forEach(x => {
+        if (x.startsWith("⟦")) { const sp = document.createElement("span"); sp.className = "temp"; sp.textContent = x.slice(1, -1); el.append(sp); }
+        else if (x) el.append(document.createTextNode(x));
+      });
+    }
     function aggiungi(v) {
       if (!v.stanza) v.stanza = luogo;
       try { /* 20/11: log delle prove: il riquadro «prova» (abilità, CD) e poi il suo esito */
@@ -9584,6 +9641,17 @@
     const campiArma = (o) => ({ nome: o.nome, bonus: o.bonus || 0, alias: o.alias || [], desc: o.desc, danno: o.danno, tipoDanno: o.tipoDanno, mani: o.mani });
     const nuovoId = () => "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const aperti = new Set(); /* descrizioni aperte nello zaino: restano aperte quando la lista si ridisegna */
+    /* 01/12: lo zaino in quattro gruppi. Equipaggiamento (armi, scudi, armature, reliquie da indossare), Componenti (erbe e materiali),
+       Consumabili (pozioni, elisir, razioni), Strumenti e oggetti (tutto il resto: dotazione, reperti, chiavi, note) */
+    const gruppiZaino = () => [["equip", Lingua.t({ it: "Equipaggiamento", en: "Equipment" })], ["comp", Lingua.t({ it: "Componenti", en: "Components" })],
+      ["cons", Lingua.t({ it: "Consumabili", en: "Consumables" })], ["str", Lingua.t({ it: "Strumenti e oggetti", en: "Tools and items" })]];
+    const gruppiChiusi = new Set();
+    function gruppoZaino(it) {
+      if (["arma", "armatura", "scudo", "reliquia"].includes(it.tipo)) return "equip";
+      if (it.tipo === "materiale") return "comp";
+      if (it.tipo === "consumabile" || it.effetto || /^(Pozione|Ampolla|Razion|Elisir|Acqua benedetta|Siero)/i.test(it.nome || "") || /^(razioni|elisir|pozione)/i.test(it.id || "")) return "cons";
+      return "str";
+    }
 
     /* Voce dell'equipaggiamento: il nome si apre e mostra le caratteristiche (niente descrizione) */
     function voceEquip(dl, etichetta, nome, sommario, chiave) {
@@ -9646,6 +9714,13 @@
         const p = document.createElement("p"); p.className = "vuoto"; p.textContent = U.zainoVuoto; box.append(p);
         return;
       }
+      const corpo = {}, dettagli = {};
+      gruppiZaino().forEach(([k]) => {
+        const d = document.createElement("details"); d.className = "zaino-gruppo"; d.open = !gruppiChiusi.has(k);
+        d.append(document.createElement("summary"), corpo[k] = document.createElement("div"));
+        d.addEventListener("toggle", () => { if (d.open) gruppiChiusi.delete(k); else gruppiChiusi.add(k); });
+        dettagli[k] = d;
+      });
       zaino.forEach(it => {
         const nome = nomeOg(it) + (it.usi != null ? ` ×${it.usi}` : it.qta != null ? ` ×${it.qta}` : "");
         const og = document.createElement("div"); og.className = "oggetto";
@@ -9694,7 +9769,11 @@
         if (az.children.length) testa.append(az);
         og.append(testa);
         if (testo) og.append(testo);
-        box.append(og);
+        corpo[gruppoZaino(it)].append(og);
+      });
+      gruppiZaino().forEach(([k, nomeG]) => {
+        const n = corpo[k].children.length; if (!n) return;
+        dettagli[k].firstChild.textContent = `${nomeG} (${n})`; box.append(dettagli[k]);
       });
       aggiornaSgabuzzino();
     }
@@ -12109,9 +12188,11 @@
       }
       if (scontro.riserva) { const r0 = document.createElement("p"); r0.className = "nota"; r0.textContent = DFT().staccoNota(scontro.staccoTurni || 0); box.append(r0); }
       const st = document.createElement("div"); st.className = "pot-gruppo"; st.style.marginTop = "0.3rem";
-      const stati = Object.keys(M.pg.stati || {}).filter(k => MotP.ha(M.pg, k)).map(k => `${MotP.nomeStato(k, M.pg.stati[k].liv)} ${M.pg.stati[k].turni}`);
-      const extra = [M.pg.copie ? `Copie ${M.pg.copie}` : "", M.pg.placche ? `Placche ${M.pg.placche}` : "", M.pg.classe === "Forestiero" && M.pg.liv >= 5 ? `Elisir ${M.pg.elisir || 0}` : "", MotP.scudoAttivo(M.pg) ? `Scudo ${M.pg.scudoPF.pf}/${M.pg.scudoPF.max} PF` : ""].filter(Boolean);
-      st.textContent = `Su di te: ${stati.length ? stati.join(", ") : "nessuno stato"}${extra.length ? " · " + extra.join(" · ") : ""} · CA ${MotS.ca(M.pg)}`;
+      const extra = [M.pg.copie ? `Copie ${M.pg.copie}` : "", M.pg.placche ? `Placche ${M.pg.placche}` : "", M.pg.classe === "Forestiero" && M.pg.liv >= 5 ? `Elisir ${M.pg.elisir || 0}` : ""].filter(Boolean);
+      const el0 = effettiCreatura(M.pg), tit0 = document.createElement("span"); tit0.textContent = "Su di te: ";
+      st.append(tit0);
+      if (el0.children.length) st.append(el0); else st.append(document.createTextNode("nessun effetto"));
+      const coda = document.createElement("span"); coda.append(document.createTextNode(`${extra.length ? extra.join(" · ") + " · " : ""}CA `)); testoCA(M.pg, coda); st.append(coda);
       box.append(st);
       b.append(box);
       disegnaNemico(); disegnaVitali();
@@ -12121,9 +12202,8 @@
       const E = n.N.nem, vit = $n("vitaliNem"), st = $n("statNem"), at = $n("attNem"), sp = $n("specNem");
       vit.replaceChildren(); st.replaceChildren(); at.replaceChildren(); sp.replaceChildren();
       riga(vit, CB.salute, `${Math.max(0, E.pv)} / ${E.pvMax}${MotP.vacillante(E) ? " · Vacillante" : ""}`);
-      riga(vit, CB.ca, String(MotS.ca(E)));
-      const stati = Object.keys(E.stati || {}).filter(k => MotP.ha(E, k)).map(k => `${MotP.nomeStato(k, E.stati[k].liv)} ${E.stati[k].turni >= 99 ? "∞" : E.stati[k].turni}`);
-      riga(vit, "Stati", stati.length ? stati.join(", ") : "nessuno");
+      riga(vit, CB.ca, ""); testoCA(E, vit.lastChild);
+      riga(vit, "Stati", ""); { const dd = vit.lastChild, ef = effettiCreatura(E); if (ef.children.length) dd.append(ef); else dd.textContent = "nessuno"; }
       $n("titStatNem").textContent = "Caratteristiche"; $n("titAttNem").textContent = "A volontà"; $n("titSpecNem").textContent = "Per scontro";
       const dl = document.createElement("dl");
       riga(dl, "Livello", String(E.liv)); riga(dl, "Attacco", `+${E.modAtt}`); riga(dl, "Danno", `${E.arma.n}d${E.arma.dado}${E.modDanno ? " + " + E.modDanno : ""}`);

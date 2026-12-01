@@ -52,8 +52,8 @@
 
     /* ================= SCIAMANO (Agilità) ================= */
     /* ---- Funghi (offensiva, ex Spore): il veleno ---- */
-    puntura_di_mandragora: V("Puntura di mandragora", "offesa", "Dado dell'arma + Agilità, applica Intossicato."),
-    tappeto_di_micelio: V("Tappeto di micelio", "controllo", "Solo il dado dell'arma, applica Indebolito; se il bersaglio è Intossicato, il veleno dura 1 turno in più."),
+    puntura_di_mandragora: V("Puntura di mandragora", "offesa", "Dado dell'arma (o del focus, se più alto) + Agilità, applica Intossicato."),
+    tappeto_di_micelio: V("Tappeto di micelio", "controllo", "Solo il dado dell'arma (o del focus, se più alto), applica Indebolito; se il bersaglio è Intossicato, il veleno dura 1 turno in più."),
     pelle_di_micelio: V("Pelle di micelio", "difesa", "+2 CA fino al tuo turno; chi ti colpisce diventa Intossicato."),
     spore_del_morbo: P("Spore del morbo", "scontro", "Attacco con un dado di danno in più, aggrava il veleno."),
     muffa_che_dilaga: P("Muffa che dilaga", "scontro", "Per 3 turni ogni tuo colpo a segno applica Intossicato e allunga di 1 turno il veleno in corso."),
@@ -64,8 +64,8 @@
     pestilenza: P("Pestilenza", "giornaliero", "Per lo scontro il veleno sul bersaglio non scade."),
     marea_di_putrefazione: P("Marea di putrefazione", "giornaliero", "Aggrava il veleno; per 3 turni fa il doppio dei dadi (4 turni se il bersaglio è Vacillante)."),
     /* ---- Legno (difensiva, nuova): contundente e scudi di PF; pool = 5 + k × livello (k: 1 a volontà, 2 per scontro, 3 giornaliero) ---- */
-    colpo_di_nodo: V("Colpo di nodo", "offesa", "Dado dell'arma + Agilità, contundente; applica Stordito."),
-    radice_inchiodante: V("Radice inchiodante", "controllo", "Solo il dado dell'arma, contundente; applica Indebolito; se il bersaglio è Commosso, dura 1 turno in più."),
+    colpo_di_nodo: V("Colpo di nodo", "offesa", "Dado dell'arma (o del focus, se più alto) + Agilità, contundente; applica Stordito."),
+    radice_inchiodante: V("Radice inchiodante", "controllo", "Solo il dado dell'arma (o del focus, se più alto), contundente; applica Indebolito; se il bersaglio è Commosso, dura 1 turno in più."),
     corteccia_viva: V("Corteccia viva", "difesa", "Scudo di 5 + livello PF fino al tuo turno; se assorbe per intero un colpo, chi ti ha colpito è Indebolito."),
     pugno_di_quercia: P("Pugno di quercia", "scontro", "Attacco con un dado di danno in più, contundente; aggrava lo stato contundente."),
     radici_avvolgenti: P("Radici avvolgenti", "scontro", "Costa l'azione: scudo di 5 + 2 × livello PF per 3 turni e +2 CA; il nemico è Indebolito."),

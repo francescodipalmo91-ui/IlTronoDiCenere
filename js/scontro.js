@@ -113,7 +113,7 @@
     const slancio = !auto && !o.contrattacco && att.slancio ? 1 : 0; if (slancio) att.slancio = false;
     const bc = Number(o.bonusColpire) || 0; /* vuoti: Colpo alle spalle (+2), Furia cieca (secondo −2) */
     let tot = auto ? null : d + mAtt(att, o) + slancio + bc - P.malusColpire(att) - malusBarr - malusSguardo;
-    const soglia = Math.min(o.critDa || 20, o.focus ? 20 : critBaseArma(att), P.sogliaCritContro(dif));
+    const soglia = Math.min(o.critDa || 20, o.focus && !o.mischia ? 20 : critBaseArma(att), P.sogliaCritContro(dif));
     /* Voce del sangue (set di cenere, 4 pezzi, carica): il primo tiro per colpire mancato si rilancia */
     if (!auto && !o.contrattacco && att.cariche && att.cariche.voce && d < soglia && tot <= ca(dif)) {
       delete att.cariche.voce; const prima = d; d = tiraD20(); tot = d + mAtt(att, o) + slancio + bc - P.malusColpire(att) - malusBarr - malusSguardo;
@@ -274,7 +274,7 @@
   }
   function reazioneColpito(att, dif, ctx, o) {
     const E = [];
-    if (dif.buff.ceneri && !(o && o.focus)) E.push(...statoSu(dif, att, "applica", ctx, "scottato")); /* Ceneri sul pelo: chi lo colpisce in mischia */
+    if (dif.buff.ceneri && !(o && o.focus && !o.mischia)) E.push(...statoSu(dif, att, "applica", ctx, "scottato")); /* Ceneri sul pelo: chi lo colpisce in mischia */
     dif.colpitoUltimo = true;
     /* Amuleto della veglia (carica): il prossimo nemico che ti colpisce subisce 1d6 + livello */
     if (dif.cariche && dif.cariche.amuleto && att.pv > 0) { delete dif.cariche.amuleto; const x = ctx.tira(6), e = { k: "amuletoVeglia", tiri: [x] }; E.push(e, ...danneggia(att, x + (dif.liv || 1), null, e, ctx)); }
@@ -630,6 +630,7 @@
     const vivo = () => dif.pv > 0;
     const vac = P.vacillante(dif);
     const I = { focus: true }; /* poteri degli incantatori: dado dell'arma (o del focus, se più alto) e tipo del potere */
+    const IS = { focus: true, mischia: true }; /* Sciamano (01/12): dado e bonus del focus come gli incantatori, ma colpisce in mischia: Ceneri sul pelo e critico dell'arma valgono ancora */
     let r;
     switch (id) {
       /* ---- privilegi del livello 5 ---- */
@@ -694,13 +695,13 @@
         break;
 
       /* ---- Sciamano dei Funghi: il tipo di danno è il veleno (gli incantatori tengono il tipo dei poteri, 11/11) ---- */
-      case "puntura_di_mandragora": r = atk({ tipo: "veleno" }); if (r.ok && vivo()) stato("applica", "intossicato"); break;
+      case "puntura_di_mandragora": r = atk({ ...IS, tipo: "veleno" }); if (r.ok && vivo()) stato("applica", "intossicato"); break;
       case "tappeto_di_micelio":
-        r = atk({ soloDado: true, tipo: "veleno" });
+        r = atk({ ...IS, soloDado: true, tipo: "veleno" });
         if (r.ok && vivo()) { stato("applica", "indebolito"); if (P.ha(dif, "intossicato")) E.push(P.allunga(dif, "intossicato", 1)); }
         break;
       case "pelle_di_micelio": E.push(buff(att, "pelle", { ca: 2, finoAlTurno: true })); break;
-      case "spore_del_morbo": r = atk({ piuDadi: 1, tipo: "veleno" }); if (r.ok && vivo()) stato("aggrava", "intossicato"); break;
+      case "spore_del_morbo": r = atk({ ...IS, piuDadi: 1, tipo: "veleno" }); if (r.ok && vivo()) stato("aggrava", "intossicato"); break;
       case "muffa_che_dilaga": E.push(buff(att, "muffa", { turni: 4 })); break; /* i tuoi 3 turni successivi */
       case "esalazione": /* senza tiro per colpire: un TS Vigore → Indebolito e Stordito (sui boss Indebolito); Intossicato in ogni caso */
         stato("applica", "indebolito"); stato("applica", "stordito");
@@ -725,13 +726,13 @@
         break;
 
       /* ---- Sciamano del Legno: contundente (Stordito / Commosso) e scudi di PF ---- */
-      case "colpo_di_nodo": r = atk({ tipo: "contundente" }); if (r.ok && vivo()) stato("applica", "stordito"); break;
+      case "colpo_di_nodo": r = atk({ ...IS, tipo: "contundente" }); if (r.ok && vivo()) stato("applica", "stordito"); break;
       case "radice_inchiodante":
-        r = atk({ soloDado: true, tipo: "contundente" });
+        r = atk({ ...IS, soloDado: true, tipo: "contundente" });
         if (r.ok && vivo()) { const com = P.grave(dif, "stordito"); stato("applica", "indebolito"); if (com && P.ha(dif, "indebolito")) E.push(P.allunga(dif, "indebolito", 1)); }
         break;
       case "corteccia_viva": scudo(1); break;                                               /* fino al tuo turno */
-      case "pugno_di_quercia": r = atk({ piuDadi: 1, tipo: "contundente" }); if (r.ok && vivo()) stato("aggrava", "stordito"); break;
+      case "pugno_di_quercia": r = atk({ ...IS, piuDadi: 1, tipo: "contundente" }); if (r.ok && vivo()) stato("aggrava", "stordito"); break;
       case "radici_avvolgenti": scudo(2, { turni: 3 }); E.push(buff(att, "radici", { ca: 2, turni: 3 })); stato("applica", "indebolito"); break;
       case "ghianda_esplosiva": E.push(buff(att, "ghianda", {})); break;
       case "corteccia_nuova": {
@@ -744,7 +745,7 @@
       case "corazza_di_quercia": stato("aggrava", "stordito"); scudo(3, { scontro: true, sostituisci: true }); E.push(buff(att, "corazza", { ca: 2, turni: 999 })); break;
       case "pioggia_di_rami": E.push(buff(att, "rami", { cariche: 3 })); break;
       case "radice_madre": E.push(buff(att, "radiceMadre", { turni: 999 })); break;
-      case "foresta_che_avanza": r = atk({ piuDadi: 2, tipo: "contundente" }); if (r.ok && vivo()) stato("aggrava", "stordito"); E.push(buff(att, "foresta", { cariche: 3 })); break;
+      case "foresta_che_avanza": r = atk({ ...IS, piuDadi: 2, tipo: "contundente" }); if (r.ok && vivo()) stato("aggrava", "stordito"); E.push(buff(att, "foresta", { cariche: 3 })); break;
 
       /* ---- Arcanista della Realtà: forza, Esposto / Scoperto, Frattura (+2) ---- */
       case "colpo_di_forza": r = atk({ ...I, tipo: "forza" }); if (r.ok && vivo()) stato("applica", "esposto"); break;

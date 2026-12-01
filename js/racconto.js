@@ -17,9 +17,40 @@
     schiva: "«L'ho già vista» (schiva con 17+)", guardiaBoss: "Guardia", scovata: "Scovata" };
   const ICONA = { attacco: "🗡️ ", carica: "🗡️ ", difesa: "🛡️ " }; /* 15/11: la spada caricata vibra nella pagina (classe ico-carica) */
   const lato = (nome) => (nome === "Tu" ? "pg" : "nem");
-  const dadiTesto = (t, m) => (t && t.length ? ` (${t.join(" + ")}${m ? (m > 0 ? " + " : " − ") + Math.abs(m) : ""})` : "");
+  /* 01/12: i valori temporanei (scudi di PF, CA, mente) si marcano con ⟦ ⟧: il gioco li scrive nel giallo del camino (.temp), la sala di prova li toglie */
+  const T = (x) => "⟦" + x + "⟧";
+  const pulisci = (t) => String(t).replace(/[⟦⟧]/g, "");
+  const dadiTesto = (t, m, dado) => (t && t.length ? ` (${dado ? "d" + dado + ": " : ""}${t.join(" + ")}${m ? (m > 0 ? " + " : " − ") + Math.abs(m) : ""})` : "");
   const turni = (n) => (n >= 99 ? "fino a fine scontro" : n === 1 ? "1 turno" : `${n} turni`);
-  const danno = (e) => `${e.danno} ${e.danno === 1 ? "danno" : "danni"}${e.tipo ? " di " + (NOMI_DANNO[e.tipo] || e.tipo) : ""}${e.lordo != null && e.lordo !== e.danno ? ` (da ${e.lordo})` : ""}${e.res ? ` [${RES[e.res]}]` : ""}${e.odore ? ` — Odore di Casa −${e.odore}` : ""}`;
+  const dn = (n) => `${n} ${n === 1 ? "danno" : "danni"}`;
+  const tipoD = (e) => (e.tipo ? " di " + (NOMI_DANNO[e.tipo] || e.tipo) : "");
+  const danno = (e) => {
+    const ass = Number(e.assorbito) || 0, lordo = e.lordo != null ? e.lordo : e.danno + ass;
+    const corpo = ass > 0 /* 01/12: lo scudo di PF si vede: quanto era il colpo, quanto lo scudo, quanto passa */
+      ? (e.danno > 0 ? `${dn(lordo)}${tipoD(e)}: ${T(ass + " assorbiti dallo scudo")}, ${e.danno} ${e.su === "Tu" ? "ti feriscono" : "passano"}` : `${dn(lordo)}${tipoD(e)}, ${T("tutti assorbiti dallo scudo")}`)
+      : `${dn(e.danno)}${tipoD(e)}${e.lordo != null && e.lordo !== e.danno ? ` (da ${e.lordo})` : ""}`;
+    return `${corpo}${e.res ? ` [${RES[e.res]}]` : ""}${e.odore ? ` — Odore di Casa −${e.odore}` : ""}`;
+  };
+  /* frase breve di scena per ogni attacco (01/12): per potere, poi per famiglia di colpo, poi per tipo di danno */
+  const F_PG = {
+    colpo_di_nodo: ["Il nodo del legno batte sul bersaglio", "Il nodo del legno fende il vuoto"], radice_inchiodante: ["Una radice inchioda il bersaglio al suolo", "La radice scatta a vuoto"],
+    pugno_di_quercia: ["Il pugno di quercia cala con tutto il suo peso", "Il pugno di quercia si pianta nel terreno"], foresta_che_avanza: ["La foresta si getta addosso al bersaglio", "I rami si chiudono sul vuoto"],
+    puntura_di_mandragora: ["L'ago di mandragora affonda nella carne", "L'ago sfiora il bersaglio senza pungerlo"], tappeto_di_micelio: ["Il micelio si avvolge attorno al bersaglio", "Il micelio si ritrae dal bersaglio"],
+    spore_del_morbo: ["Una nube di spore investe il bersaglio", "Le spore si perdono nell'aria"], colpo_poderoso: ["Il colpo arriva pieno, con tutta la forza", "Il colpo fende l'aria"],
+    colpo_di_mestiere: ["Un colpo preciso, da mestierante", "Il colpo non trova varco"], colpo_di_forza: ["La realtà si incrina sotto il colpo", "La forza si scarica nel nulla"] };
+  const F_TIPO = { contundente: ["Il colpo arriva pieno", "Il colpo non prende il bersaglio"], taglio: ["La lama affonda", "La lama taglia l'aria"], perforante: ["La punta trova il bersaglio", "La punta passa a un soffio"],
+    veleno: ["Il veleno entra in circolo", "Il veleno non attecchisce"], forza: ["Un'onda di forza lo schianta", "L'onda si disperde"], psichico: ["Una scheggia di pensiero lo trafigge", "La mente del bersaglio resiste"],
+    sangue: ["Il sangue risponde al tuo richiamo", "Il richiamo non trova bersaglio"], ossa: ["L'osso si pianta nella carne", "L'osso scivola via"], fuoco: ["La fiamma lo investe", "La fiamma si spegne a vuoto"] };
+  const F_NEM = [[/morso|zann|azzann|morsa|presa/, [" affonda le zanne", " chiude le fauci sul vuoto"]], [/becc|picchiata/, [" piomba col becco", " manca il bersaglio per un soffio"]],
+    [/carica|spallata|incornata|scrollata|furia/, [" ti piomba addosso", " ti sfiora, travolto dal proprio slancio"]], [/soffio|brace|vampa|nube|tempesta|gelo/, [" ti investe", " ti sfiora senza prenderti"]],
+    [/laccio|tagliola|buca/, [" ti afferra", " non riesce a trattenerti"]], [/freccia|arco|raffica|tiro|pioggia/, [" scocca e ti raggiunge", " scocca ma il colpo si perde"]] ];
+  const fraseAttacco = (e) => {
+    if (e.d == null) return "";
+    const i = e.ok ? 0 : 1;
+    if (e.da === "Tu") return (F_PG[e.nome] || F_TIPO[e.tipo] || ["Il colpo va a segno", "Il colpo fallisce"])[i];
+    const f = F_NEM.find(([re]) => re.test(e.nome || ""));
+    return `${e.da}${(f ? f[1] : [" ti colpisce", " ti manca"])[i]}`;
+  };
   const a = (nome) => (nome === "Tu" ? "a te" : `a ${nome}`);
   function racconta(e) {
     const su = e.su, sul = su === "Tu" ? "Sei" : `${su} è`;
@@ -30,9 +61,10 @@
         const chi = e.da === "Tu" ? "Tu" : e.da, pre = e.contrattacco ? "Contrattacco: " : "";
         if (e.d == null) return [`${pre}${chi} → colpo sicuro e critico: ${danno(e)}${dadiTesto(e.tiri, e.mod)}.`, lato(e.da)];
         const esito = e.ok ? (e.crit ? "CRITICO" : "colpisce") : "manca";
-        const note = [e.annullato ? "annullato da Ritorsione" : "", e.copie ? `colpisce una Copia (ne restano ${e.copie.restano})` : "", e.placca ? `una placca assorbe ${e.placca.riduce}` : "", e.assorbito ? `lo scudo assorbe ${e.assorbito}` : "", e.mantello ? "il Mantello del Penitente dimezza" : "", e.maglia ? "la Maglia della Veglia toglie 4" : "", e.ignoraRes ? "resistenza spezzata" : "", e.eredita ? "Eredità del sepolcro dimezza" : "", e.soglia ? "La soglia di casa dimezza" : "",
+        const frase = fraseAttacco(e);
+        const note = [e.annullato ? "annullato da Ritorsione" : "", e.copie ? `colpisce una Copia (ne restano ${e.copie.restano})` : "", e.placca ? `una placca assorbe ${e.placca.riduce}` : "", e.mantello ? "il Mantello del Penitente dimezza" : "", e.maglia ? "la Maglia della Veglia toglie 4" : "", e.ignoraRes ? "resistenza spezzata" : "", e.eredita ? "Eredità del sepolcro dimezza" : "", e.soglia ? "La soglia di casa dimezza" : "",
           e.marchio ? `marchio +${e.marchio}` : "", e.radici ? `radici +${e.radici}` : "", e.extra ? `+${e.extra}` : "", e.frattura ? "Frattura +2" : "", e.furente ? "Furente +2" : "", e.furia ? "Furia +2" : ""].filter(Boolean).join(", ");
-        return [`${pre}${chi} → d20 ${e.d} = ${e.tot} contro CA ${e.ca}: ${esito}${e.ok && !e.annullato ? `, ${danno(e)}${dadiTesto(e.tiri, e.mod)}` : ""}${note ? ` — ${note}` : ""}.`, lato(e.da)];
+        return [`${pre}${frase ? frase + ". " : chi + " → "}d20 ${e.d} = ${e.tot} contro CA ${e.ca}: ${esito}${e.ok && !e.annullato ? `, ${danno(e)}${dadiTesto(e.tiri, e.mod, e.dado)}` : ""}${note ? ` — ${note}` : ""}.`, lato(e.da)];
       }
       case "ts": if (e.auto) return [`${su === "Tu" ? "Il tuo" : "Di " + su + ", il"} tiro salvezza riesce da solo (${e.auto}).`, "bene"];
         return [`${su === "Tu" ? "Il tuo" : "Di " + su + ", il"} tiro salvezza su ${e.attr}: d20 ${e.d} + ${e.m} = ${e.tot} contro CD ${e.cd} → ${e.ok ? "resiste" : "fallisce"}.`, "sis"];
@@ -44,19 +76,19 @@
       case "tick": return [`${su === "Tu" ? "Subisci" : su + " subisce"} ${e.nome}: ${danno(e)}${dadiTesto(e.tiri)}.`, su === "Tu" ? "nem" : "bene"];
       case "perdeAzione": return [`${(e.chi || e.su) === "Tu" ? "Sei stordito: perdi il turno" : (e.chi || e.su) + " è stordito e perde il turno"}.`, "sis"];
       case "scade": return [`${su === "Tu" ? "Su di te" : "Su " + su} finisce ${e.nome}.`, "sis"];
-      case "buff": return [`Effetto attivo: ${NOMI_BUFF[e.id] || e.id}${e.ca ? ` (${e.ca > 0 ? "+" : "−"}${Math.abs(e.ca)} CA)` : ""}.`, "sis"];
+      case "buff": return [`Effetto attivo: ${NOMI_BUFF[e.id] || e.id}${e.ca ? ` (${T((e.ca > 0 ? "+" : "−") + Math.abs(e.ca) + " CA")})` : ""}.`, "sis"];
       case "cura": case "pozzo": case "ultimoServizio": case "elisir": case "pozione":
         return [`${e.chi === "Tu" ? "Ti curi" : e.chi + " si cura"} di ${e.n}${{ pozzo: " (Pozzo arcano)", ultimoServizio: " (Ultimo servizio: resti in piedi)", elisir: " (elisir)", pozione: " (pozione)" }[e.k] || ""}${dadiTesto(e.tiri)}${e.ridotta ? (e.ridotta === "condannato" ? " — Condannato: niente cure" : " — Maledetto: cura dimezzata") : ""}.`, "bene"];
       case "vacillante": return [`${e.chi === "Tu" ? "Sei Vacillante" : e.chi + " è Vacillante"}!`, "esito " + (e.chi === "Tu" ? "nem" : "bene")];
       case "abbattuto": return [`${e.chi === "Tu" ? "Cadi" : e.chi + " cade"}.`, "esito " + (e.chi === "Tu" ? "nem" : "bene")];
       case "dannoFisso": return [`${e.su} subisce ${danno(e)}${dadiTesto([...(e.tiri || []), ...(e.tiriPiu || [])], e.mod)}${e.frattura ? ", Frattura +2" : ""}, senza tiro per colpire.`, lato(e.su === "Tu" ? "x" : "Tu")];
       case "colpoGratuito": return [`Colpo gratuito${e.nome === "senza_scampo" ? " (Senza scampo)" : ""}: ${e.su} subisce ${danno(e)}${dadiTesto(e.tiri)}.`, e.su === "Tu" ? "nem" : "bene"];
-      case "scudo": return [`Scudo di ${SP.POTERI[e.nome] ? SP.POTERI[e.nome].nome : e.nome}: ${e.pf} PF.`, "pg"];
+      case "scudo": return [`Scudo di ${SP.POTERI[e.nome] ? SP.POTERI[e.nome].nome : e.nome}: ${T(e.pf + " PF")}.`, "pg"];
       case "scudoRifiutato": return [`Hai già uno scudo attivo: uno alla volta.`, "sis"];
-      case "assorbe": return [`Lo scudo assorbe ${e.n} (restano ${e.resta} PF).`, "sis"];
+      case "assorbe": return [`Lo scudo assorbe ${T(e.n)} (restano ${T(e.resta + " PF")}).`, "sis"];
       case "scudoFinito": return [`Lo scudo di corteccia si sfalda.`, "sis"];
-      case "scorzaViva": return [`Scorza viva: lo scudo recupera ${e.n} (${e.pf} PF).`, "bene"];
-      case "scudoPieno": return [`Lo scudo torna al massimo (${e.pf} PF).`, "bene"];
+      case "scorzaViva": return [`Scorza viva: lo scudo recupera ${T(e.n)} (${T(e.pf + " PF")}).`, "bene"];
+      case "scudoPieno": return [`Lo scudo torna al massimo (${T(e.pf + " PF")}).`, "bene"];
       case "cortecciaRegge": return [`La corteccia regge il colpo intero.`, "bene"];
       case "spento": return [`${e.su === "Tu" ? "Si spegne il tuo potere" : e.su + " perde"} ${SP.POTERI[e.potere] ? SP.POTERI[e.potere].nome : e.potere} fino a fine scontro.`, e.su === "Tu" ? "nem esito" : "bene"];
       case "rapida": return [`Azione rapida.`, "sis"];
@@ -131,7 +163,7 @@
     }
   }
 
-  const API = { racconta, RES, NOMI_DANNO, NOMI_BUFF, turni };
+  const API = { racconta, pulisci, RES, NOMI_DANNO, NOMI_BUFF, turni };
   root.Racconto = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);

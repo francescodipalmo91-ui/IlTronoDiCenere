@@ -780,7 +780,7 @@
     else p.textContent = testo;
     $("registro").append(p); $("registro").scrollTop = 1e9;
   }
-  const racconta = (e) => window.Racconto.racconta(e);
+  const racconta = (e) => { const r = window.Racconto.racconta(e); return [window.Racconto.pulisci(r[0]), r[1]]; };
   const scrivi = (eventi) => (eventi || []).forEach(e => { if (!e) return; const [t, c] = racconta(e); log(t, c); });
 
   /* ---------- log degli scontri su file (formato v2 per il motore nuovo) ----------

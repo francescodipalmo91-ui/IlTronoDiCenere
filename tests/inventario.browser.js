@@ -57,7 +57,7 @@ caso("Inventario: in Casa armi e consumabili hanno Posa e Getta; gli oggetti di 
   const { page, errori, chiudi } = await apri(b, PG(), PARTITA());
   const z = await bottoni(page, "#zaino");
   const per = (n) => z.find(o => o.testo.includes(n)).azioni;
-  eq(per("Pugnale"), ["Equipaggia", "Posa", "Getta"]);
+  eq(per("Pugnale"), ["Equipaggia", "Mano secondaria", "Posa", "Getta"]);
   vero(per("Siero").includes("Posa") && per("Siero").includes("Getta"), "il siero si può posare e buttare");
   eq(per("Diario del figlio").filter(a => a === "Posa" || a === "Getta"), [], "un oggetto di storia non si butta né si posa");
   eq(errori, [], "errori in console"); await chiudi();
@@ -80,7 +80,7 @@ caso("Inventario: getta chiede conferma al primo clic e non si recupera", async 
   await apriRiquadri(page);
   await clicca(page, "#zaino", "Pugnale", "Getta");
   vero((await zainoIds(page)).includes("pugnale1"), "il primo clic non butta");
-  eq((await bottoni(page, "#zaino")).find(o => o.testo.includes("Pugnale")).azioni, ["Equipaggia", "Posa", "Sicuro?"]);
+  eq((await bottoni(page, "#zaino")).find(o => o.testo.includes("Pugnale")).azioni, ["Equipaggia", "Mano secondaria", "Posa", "Sicuro?"]);
   await clicca(page, "#zaino", "Pugnale", "Sicuro?");
   eq((await zainoIds(page)).includes("pugnale1"), false, "il secondo clic butta");
   eq(await sgab(page), [], "non finisce nello sgabuzzino");
@@ -91,7 +91,7 @@ caso("Inventario: fuori dalla Casa (foresta) niente sgabuzzino né Posa; Getta r
   const { page, errori, chiudi } = await apri(b, PG(), PARTITA({ luogo: "foresta", diario: [] }));
   eq(await page.isVisible("#sgabuzzinoBox"), false);
   const z = await bottoni(page, "#zaino");
-  eq(z.find(o => o.testo.includes("Pugnale")).azioni, ["Equipaggia", "Getta"]);
+  eq(z.find(o => o.testo.includes("Pugnale")).azioni, ["Equipaggia", "Mano secondaria", "Getta"]);
   await page.evaluate(() => posaSgabuzzino("pugnale1")); /* anche chiamata a mano non fa nulla */
   eq(await sgab(page), []);
   eq(errori, [], "errori in console"); await chiudi();

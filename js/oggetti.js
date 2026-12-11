@@ -14,10 +14,10 @@
   const A = (nome, o) => ({ nome, ...o });
   /* armi: dado, tipo, bonus, mani; potere: { id, tipo: "scontro" | "giornaliero" } */
   const ARMI = {
-    due_pugnali: A("Due pugnali", { dado: 6, tipo: "taglio", bonus: 1, rarita: "Non comune", da: "Ettore" }),
+    due_pugnali: A("Due pugnali", { dado: 6, tipo: "taglio", bonus: 1, rarita: "Non comune", doppia: true, da: "Ettore" }),
     maglio_da_cava: A("Maglio da cava", { dado: 8, tipo: "contundente", bonus: 1, dueMani: true, rarita: "Non comune", da: "Bruto delle cave" }),
     stiletto_rituale: A("Stiletto rituale", { dado: 6, tipo: "perforante", bonus: 1, rarita: "Non comune", da: "Ladra dei portali" }),
-    due_lame: A("Due lame", { dado: 6, tipo: "taglio", bonus: 2, rarita: "Raro", da: "Lama gemella", potere: { id: "danza_delle_lame", tipo: "scontro" } }),
+    due_lame: A("Due lame", { dado: 6, tipo: "taglio", bonus: 2, rarita: "Raro", doppia: true, da: "Lama gemella", potere: { id: "danza_delle_lame", tipo: "scontro" } }),
     giuramento_del_rettore: A("Giuramento del Rettore", { dado: 8, tipo: "contundente", bonus: 2, dueMani: true, rarita: "Raro", da: "Enea",
       facce: [{ nome: "maglio", tipo: "contundente" }, { nome: "ascia", tipo: "taglio" }], potere: { id: "colpo_del_giuramento", tipo: "scontro" } }),
     flagello_chiodato: A("Flagello chiodato", { dado: 6, tipo: "perforante", bonus: 2, rarita: "Raro", da: "Penitente flagellante", potere: { id: "punta_nella_piaga", tipo: "scontro" } }),

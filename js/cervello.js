@@ -186,7 +186,13 @@
     return { scelta: r, eventi: x.eventi || [] };
   }
 
-  const API = { scegli, situazione, REGOLE, sceltaRapida, rapida };
+  /* colpo con la mano secondaria: se la rapida è ancora libera e non sta per servire alla Raffica */
+  function secondaria(p, n, id, ctx) {
+    if (id === "raffica" || n.pv <= 0 || n.nascosta || !P.puoAgire(p) || !S.puoSecondaria(p)) return [];
+    return S.colpoSecondario(p, n, ctx).eventi;
+  }
+
+  const API = { scegli, situazione, REGOLE, sceltaRapida, rapida, secondaria };
   root.Cervello = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);

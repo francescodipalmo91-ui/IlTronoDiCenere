@@ -195,6 +195,8 @@
         <div class="campo"><b class="sotto">Mano secondaria</b>
           <label><input type="radio" name="mano2" value="niente"> niente</label>
           <label><input type="radio" name="mano2" value="scudo"> scudo (+1 CA)</label>
+          <label><input type="radio" name="mano2" value="arma"> seconda arma (colpo rapido)</label>
+          <select id="armaMano2" aria-label="Arma nella mano secondaria"></select>
           <span id="focusRiga"><label><input type="radio" name="mano2" value="focus"> focus</label>
             <select id="focusTipo" aria-label="Oggetto focus"><option value="focus_comune">comune +0</option><option value="focus_rinforzato">Focus rinforzato +1</option><option value="sfera_armillare">Sfera armillare +2 (Raro)</option><option value="verga_di_cenere">Verga di cenere +3 (Leggendario)</option><option value="focus_del_penitente">Focus del Penitente +2 (set)</option><option value="focus_del_pellegrino">Focus del Pellegrino +2 (set)</option></select>
             <select id="focusForma" aria-label="Forma del focus"><option value="normale">forma normale</option><option value="scudo">forma scudo (un dado sotto, +1 CA)</option></select></span>
@@ -361,6 +363,7 @@
     });
   }
   riempiArmi($("arma")); riempiArmi($("arma2"), true);
+  ARMI.forEach((a, i) => { if (!a.dueMani && !a.speciale && !a.eFocus) $("armaMano2").add(new Option(nomeBreve(a), i)); });
   /* equipaggiamento: un menu per posto (due anelli) */
   const POSTI = [["armatura", "Armatura"], ["scudo", "Scudo"], ["elmo", "Elmo"], ["guanti", "Guanti"], ["stivali", "Stivali"], ["mantello", "Mantello"], ["amuleto", "Amuleto"], ["cintura", "Cintura"], ["anello", "Anello 1"], ["anello", "Anello 2"]];
   $("equip").innerHTML = POSTI.map(([posto, nome], i) => {
@@ -378,14 +381,16 @@
     const scudoEq = document.querySelector('.eqSlot[data-posto="scudo"]').value;
     const fFocus = document.querySelector('input[name=mano2][value=focus]'), fScudo = document.querySelector('input[name=mano2][value=scudo]');
     fFocus.disabled = !inc || !!a.dueMani; fScudo.disabled = !!a.dueMani;
+    const fArma = document.querySelector('input[name=mano2][value=arma]'), marziale = classe === "Soldato" || classe === "Forestiero";
+    fArma.disabled = !marziale || !!a.dueMani || !!(a.speciale && OG.arma(a.speciale).doppia);
     $("focusRiga").title = inc ? "" : "Il Guerriero non usa il focus";
     let m = document.querySelector("input[name=mano2]:checked"); if (!m || m.disabled) { document.querySelector("input[name=mano2][value=niente]").checked = true; m = document.querySelector("input[name=mano2]:checked"); }
     if (scudoEq && !a.dueMani) { fScudo.checked = true; m = fScudo; }
-    $("focusForma").disabled = m.value !== "focus"; $("focusTipo").disabled = m.value !== "focus";
+    $("focusForma").disabled = m.value !== "focus"; $("focusTipo").disabled = m.value !== "focus"; $("armaMano2").disabled = m.value !== "arma";
     $("scudo").checked = m.value === "scudo" || (m.value === "focus" && $("focusForma").value === "scudo");
     $("bonusRiga").hidden = !!a.speciale;
     $("armaInfo").innerHTML = testoArma(a, +$("armaBonus").value);
-    $("manoInfo").innerHTML = a.dueMani ? (a.eFocus ? "Due mani: il bastone fa già da focus." : "Arma a due mani: niente scudo né focus.")
+    $("manoInfo").innerHTML = m.value === "arma" ? "Due armi: nel tuo turno l'azione rapida può essere un colpo con questa (solo il dado, senza caratteristica né stato)." : a.dueMani ? (a.eFocus ? "Due mani: il bastone fa già da focus." : "Arma a due mani: niente scudo né focus.")
       : m.value === "scudo" ? `Scudo: ${scudoEq ? OG.EQUIP[scudoEq].nome + " (dall'equipaggiamento)" : "scudo base +1 CA"}; con <i>In guardia</i> +4 CA.`
       : m.value === "focus" ? (() => { const f = OG.focus($("focusTipo").value, $("focusForma").value); return `${f.nome}, ${f.forma === "scudo" ? "forma scudo" : "forma normale"}: i poteri degli incantatori tirano d${f.dado} se l'arma è più bassa e sommano +${f.bonus}${f.ca ? "; +" + f.ca + " CA, nessun malus di Agilità" : ""}.${f.potere ? ` <span class="pot">${f.potere.tipo === "scontro" ? "Per scontro" : "Giornaliero"}: ${OG.POTERI_ARMA[f.potere.id].nome}</span> — ${OG.POTERI_ARMA[f.potere.id].testo}` : ""}`; })() : inc ? "Mano libera: niente scudo né amplificazione del focus." : "Mano libera.";
     const a2 = $("arma2").value !== "" ? ARMI[+$("arma2").value] : null;
@@ -393,7 +398,7 @@
     const eq = equipScelto().map(id => OG.EQUIP[id]);
     $("equipInfo").innerHTML = eq.length ? eq.map(e => `<div><b>${e.nome}</b> — ${testoEquip(e) || "nessun potere"}</div>`).join("") : "Nessun oggetto con poteri. CA dall'armatura della classe.";
   }
-  document.querySelectorAll("input[name=mano2], .eqSlot, #armaBonus, #focusTipo, #focusForma").forEach(x => x.addEventListener("change", aggiornaArmi));
+  document.querySelectorAll("input[name=mano2], #armaMano2, .eqSlot, #armaBonus, #focusTipo, #focusForma").forEach(x => x.addEventListener("change", aggiornaArmi));
   Object.entries(N.NEMICI).filter(([k]) => k !== "mastino_di_dafne").forEach(([k, n]) => $("nemico").add(new Option(`${n.nome} (liv. ${n.liv}${n.elite ? ", élite" : ""})`, k)));
   Object.entries(N.BOSS).forEach(([k, n]) => $("nemico").add(new Option(`${n.nome} (liv. ${n.liv}, ${k === "sovrano" ? "sovrano" : "guardiano"})`, k)));
   /* vuoti degli agguati (fascia × archetipo) e le otto cacce (22/11, vuoti.md) */
@@ -533,21 +538,22 @@
     if (!v.ok) { $("creaNota").textContent = "Scelte non valide: " + v.motivo; return null; }
     $("creaNota").textContent = "";
     const prog = progressione(classe, razza, liv, $("puntiSu").value || R.ATTR_CLASSE[classe]);
-    const pr = { ...PR.pg(CLASSI[classe].preset, liv, razza), vig: prog.c.Vigore, agi: prog.c["Agilità"], men: prog.c.Mente, spi: prog.c.Spirito, pv: prog.pv }, arma = ARMI[+$("arma").value], scudo = $("scudo").checked && !arma.dueMani;
+    const pr = { ...PR.pg(CLASSI[classe].preset, liv, razza), vig: prog.c.Vigore, agi: prog.c["Agilità"], men: prog.c.Mente, spi: prog.c.Spirito, pv: prog.pv }, arma = ARMI[+$("arma").value], doppia = !!(arma.speciale && OG.arma(arma.speciale).doppia), scudo = $("scudo").checked && !arma.dueMani && !doppia;
     const conBonus = (a, extra) => (a.speciale ? OG.arma(a.speciale) : { dado: a.dado, tipo: a.tipo, bonus: extra || 0, nome: a.nome.replace(/ \(.*$/, ""), ...(a.dueMani ? { dueMani: true } : {}), ...(a.eFocus ? { eFocus: true } : {}) });
     const a1 = conBonus(arma, +$("armaBonus").value || 0), a2 = $("arma2").value !== "" ? conBonus(ARMI[+$("arma2").value], 0) : null;
     /* focus: solo incantatori, in mano secondaria (lo scudo lo esclude); il bastone è arma e focus */
     const mano2 = (document.querySelector("input[name=mano2]:checked") || {}).value;
-    const focus = classe !== "Soldato" && mano2 === "focus" && !arma.dueMani ? OG.focus($("focusTipo").value, $("focusForma").value) : null;
+    const secondaria = mano2 === "arma" && !arma.dueMani && !doppia && (classe === "Soldato" || classe === "Forestiero") ? conBonus(ARMI[+$("armaMano2").value], 0) : null;
+    const focus = classe !== "Soldato" && mano2 === "focus" && !arma.dueMani && !doppia ? OG.focus($("focusTipo").value, $("focusForma").value) : null;
     const eqIds = equipScelto(), armEq = eqIds.map(id => OG.EQUIP[id]).find(e => e.slot === "armatura"), scudoEq = eqIds.some(id => OG.EQUIP[id].slot === "scudo") && scudo;
     const caratt = { Vigore: pr.vig, "Agilità": pr.agi, Mente: pr.men, Spirito: pr.spi };
     const m = Object.fromEntries(Object.entries(caratt).map(([k, x]) => [k, mod(x)]));
     /* CA: l'armatura dell'equipaggiamento sostituisce quella della classe (il suo +2 lo aggiunge Oggetti.indossa); uno scudo dell'equipaggiamento sostituisce quello base */
-    const set = setScelto(), manoLibera = set.carne >= 4 && !arma.dueMani; /* mano libera del set di carne: scudo o focus, +2 CA (sostituisce la mano secondaria) */
+    const set = setScelto(), manoLibera = set.carne >= 4 && !arma.dueMani && !secondaria && !doppia; /* mano libera del set di carne: scudo o focus, +2 CA (sostituisce la mano secondaria) */
     const ca = PR.ca(armEq ? armEq.armatura : PR.PG[CLASSI[classe].preset].armatura, pr.agi, scudo && !scudoEq && !manoLibera) + (manoLibera ? 2 : 0);
     const p = {
       nome: "Tu", classe, spec, liv, razza, caratt, mod: m, modClasse: m[R.ATTR_CLASSE[classe]], pv: pr.pv, pvMax: pr.pv, caBase: ca,
-      arma: a1, armi: a2 ? [a1, a2] : [a1], scudo, focus, via: liv >= 2 ? $("via").value || null : null,
+      arma: a1, armi: a2 ? [a1, a2] : [a1], scudo, focus, secondaria, via: liv >= 2 ? $("via").value || null : null,
       poteri: [...SP.poteriAlLivello(classe, spec, scelti, liv), ...($("lascito").checked ? ["ultimo_colpo"] : [])], tratti: SP.trattiAlLivello(classe, liv), stati: {},
       elisir: classe === "Forestiero" && liv >= 5 ? 2 : 0, pozioni: Math.max(0, +$("pozioni").value || 0), progressione: prog.righe,
       set, borsa: borsaScelta()
@@ -653,7 +659,7 @@
     const box = $("poteri"), det = $("dettaglioPg"); box.innerHTML = "";
     const costoSV = pg ? Math.ceil(pg.pvMax / 10) : 0, inScontro = pg && !finito && pg.pv > 0;
     $("opzioni").innerHTML = (pg && pg.spec === "sangue" ? `<label title="Sopra il 50% della salute, una volta per turno: il 10% della salute massima per un dado in più. Da Vacillante il dado è gratis."><input type="checkbox" id="sangueVersato"> Sangue versato (${costoSV} salute, +1 dado)</label>` : "")
-      + (pg ? `<div class="gruppoAz"><b>Azione rapida (una per turno)</b>${pg.armi.length > 1 ? ` <button type="button" class="mini" id="cambiaArma" ${inScontro && S.rapidaLibera(pg) ? "" : "disabled"}>Cambia arma → ${pg.armi.find(a => a !== pg.arma).nome}</button>` : ""}
+      + (pg ? `<div class="gruppoAz"><b>Azione rapida (una per turno)</b>${S.armaSecondaria(pg) ? ` <button type="button" class="mini" id="colpo2" ${inScontro && nem && S.puoSecondaria(pg) ? "" : "disabled"}>Colpo con la mano secondaria</button>` : ""}${pg.armi.length > 1 ? ` <button type="button" class="mini" id="cambiaArma" ${inScontro && S.rapidaLibera(pg) ? "" : "disabled"}>Cambia arma → ${pg.armi.find(a => a !== pg.arma).nome}</button>` : ""}
         <button type="button" class="mini" id="beviPozione" ${inScontro && S.rapidaLibera(pg) && pg.pozioni > 0 ? "" : "disabled"} title="PROVVISORIO: cura 1/4 della salute massima">Bevi pozione (${pg.pozioni || 0})</button>
         ${S.FAMIGLIE_ELISIR.filter(f => pg.borsa && pg.borsa[f] && ((pg.borsa[f].raro || 0) + (pg.borsa[f].comune || 0)) > 0).map(f => { const q = pg.borsa[f], raro = q.raro > 0;
           return `<button type="button" class="mini elisirBtn" data-fam="${f}" data-raro="${raro ? 1 : ""}" ${inScontro && S.rapidaLibera(pg) && P.ha(pg, f) ? "" : "disabled"} title="${raro ? "Raro: cura lieve e grave, 3 turni di immunità" : "Comune: cura solo il lieve"}">Elisir ${P.nomeStato(f, 1)} (${raro ? q.raro + " rari" : q.comune + " comuni"})</button>`; }).join(" ")}
@@ -682,6 +688,7 @@
       b.addEventListener("click", () => { const E = N.cercaDafne(nem, bonusPercezione(), ctx); scrivi(E); gestisciEvoca(E); fineTuo(); });
       $("opzioni").append(" ", b);
     }
+    if ($("colpo2")) $("colpo2").addEventListener("click", () => { scrivi(S.colpoSecondario(pg, nem, ctx).eventi); if (controllaFine()) return ridisegna(); if (pg.standardSpesa) return fineTuo(); ridisegna(); });
     if ($("cambiaArma")) $("cambiaArma").addEventListener("click", () => { const i = pg.armi.findIndex(a => a !== pg.arma); scrivi(S.cambiaArma(pg, i).eventi); ridisegna(); });
     document.querySelectorAll(".elisirBtn").forEach(b => b.addEventListener("click", () => { scrivi(S.beviElisirStato(pg, b.dataset.fam, !!b.dataset.raro).eventi); ridisegna(); }));
     document.querySelectorAll(".setBtn").forEach(b => b.addEventListener("click", () => { scrivi(S.usaSet(pg, b.dataset.id, nem).eventi); ridisegna(); }));
@@ -945,7 +952,7 @@
         if (p.pv > 0 && n.pv > 0) window.Cervello.rapida(p, n, t); /* azione rapida del cervello: pozione, elisir di stato, poteri di set */
         if (p.pv > 0 && n.pv > 0 && P.puoAgire(p)) {
           if (n.nascosta) evoca(N.cercaDafne(n, ((p.mod && p.mod.Mente) || 0) + p.liv, ctx)); /* Dafne nascosta: il bot la cerca */
-          else S.usa(p, n, scegliBot(p, n, t).id, ctx, { sangueVersato: p.pv > p.pvMax * 0.75 });
+          else { const id = scegliBot(p, n, t).id; window.Cervello.secondaria(p, n, id, ctx); if (n.pv > 0) S.usa(p, n, id, ctx, { sangueVersato: p.pv > p.pvMax * 0.75 }); }
         }
         if (p.pv > 0 && n.pv > 0 && !n.nascosta && p.buff.raffica && S.rapidaLibera(p) && P.puoAgire(p)) { /* Raffica: il colpo rapido */
           const k = S.statoArma(p), x = k && !P.ha(n, k) && !(n.immuni || []).includes(k) && S.disponibile(p, "colpo_di_mestiere").ok ? "colpo_di_mestiere" : "colpo_poderoso";
@@ -1019,7 +1026,7 @@
     else {
       const { id, perche } = scegliBot(pg, nem, turno);
       if (!id) { log("🤖 Nessun potere disponibile: passa il turno.", "sis bot"); fineTuo(); }
-      else { selPg = id; log(`🤖 Sceglie ${SP.POTERI[id].nome} (${{ volonta: "a volontà", scontro: "per scontro", giornaliero: "giornaliero" }[SP.POTERI[id].tipo]}): ${perche}.`, "sis bot"); turnoPg(id); }
+      else { selPg = id; const E2 = window.Cervello.secondaria(pg, nem, id, ctx); if (E2.length) { log("🤖 Azione rapida: colpo con la mano secondaria.", "sis bot"); scrivi(E2); if (controllaFine()) { ridisegna(); return pianifica(); } } log(`🤖 Sceglie ${SP.POTERI[id].nome} (${{ volonta: "a volontà", scontro: "per scontro", giornaliero: "giornaliero" }[SP.POTERI[id].tipo]}): ${perche}.`, "sis bot"); turnoPg(id); }
     }
     ridisegna(); pianifica();
   }

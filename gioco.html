@@ -6563,6 +6563,7 @@
       if (arma.danno == null && arma.nome === eqIniz.arma && eqIniz.armaDanno) arma.danno = eqIniz.armaDanno;
       if (arma.mani == null && arma.nome === eqIniz.arma && eqIniz.armaMani) { arma.mani = eqIniz.armaMani; arma.tipoDanno = eqIniz.armaTipoDanno; }
       if (salvata && salvata.mano && typeof salvata.mano === "object" && salvata.mano.nome) mano = rinomina(salvata.mano);
+      else if (!(salvata && "mano" in salvata) && eqIniz.arma2) mano = { id: "arma2", tipo: "arma", nome: eqIniz.arma2.nome, danno: eqIniz.arma2.danno, tipoDanno: eqIniz.arma2.tipo, mani: 1, bonus: 0, alias: [] }; /* 09/12: creato con due armi */
       if (salvata && "scudo" in salvata) scudo = (salvata.scudo && typeof salvata.scudo === "object") ? salvata.scudo : null;
       else if (eqIniz.scudo) scudo = { id: "scudo", tipo: "scudo", nome: eqIniz.scudo.nome || "Scudo", ca: Number(eqIniz.scudo.ca) || 1, malus: Number(eqIniz.scudo.malus) || 0,
         ...(eqIniz.scudo.focus ? { focus: { dado: Number(eqIniz.scudo.focus.dado) || 6, bonus: Number(eqIniz.scudo.focus.bonus) || 0 } } : {}) }; /* 19/11: il focus in forma scudo */
@@ -8735,7 +8736,7 @@
       if (Math.random() < P.nc) lista.push(oggettoNonComune());
       const presi = [], lasciati = []; /* 22/11: 8 posti di scorta e al massimo due armi; il resto resta sul corpo */
       lista.forEach(o => {
-        const armi = ((arma && arma.nome !== "—") ? 1 : 0) + zaino.filter(x => x.tipo === "arma").length;
+        const armi = armiConSe();
         if (postiScorta() >= POSTI_SCORTA || (o.tipo === "arma" && armi >= 2)) return lasciati.push(o);
         zaino.push({ id: nuovoId(), ...o }); presi.push(o);
       });
@@ -9639,6 +9640,15 @@
     const impugnabile = (it) => !!(it && (it.impugnabile || it.nome === "Torcia"));
     const duemani = () => !!(arma && arma.nome !== "—" && maniArma(arma) === 2);
     const campiArma = (o) => ({ nome: o.nome, bonus: o.bonus || 0, alias: o.alias || [], desc: o.desc, danno: o.danno, tipoDanno: o.tipoDanno, mani: o.mani });
+    /* 09/12: due armi a una mano (Guerriero e Sciamano): la seconda sta nella mano secondaria (`mano`) */
+    const armaInMano2 = () => (mano && mano.tipo === "arma" ? mano : null);
+    const armiConSe = () => ((arma && arma.nome !== "—") ? 1 : 0) + (armaInMano2() ? 1 : 0) + zaino.filter(x => x.tipo === "arma").length;
+    const puoImpugnareSecondaria = (o) => (pg.classe === "Soldato" || pg.classe === "Forestiero") && maniArma(o) === 1 && !!(arma && arma.nome !== "—") && !duemani();
+    const secondariaPg = () => {
+      const s = armaInMano2(); if (!s || !puoImpugnareSecondaria(s)) return null;
+      const d = /d(\d+)/.exec(s.danno || "");
+      return { dado: d ? Number(d[1]) : 6, tipo: TIPI_ARMA_MOT[s.tipoDanno] || "contundente", bonus: Number(s.bonus) || 0, nome: nomeOg(s) };
+    };
     const nuovoId = () => "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const aperti = new Set(); /* descrizioni aperte nello zaino: restano aperte quando la lista si ridisegna */
     /* 01/12: lo zaino in quattro gruppi. Equipaggiamento (armi, scudi, armature, reliquie da indossare), Componenti (erbe e materiali),
@@ -9654,6 +9664,7 @@
     }
 
     /* Voce dell'equipaggiamento: il nome si apre e mostra le caratteristiche (niente descrizione) */
+    const testoSecondaria = (o) => Lingua.t({ it: `Colpo rapido: ${o.danno || "1d6"}${o.bonus ? " + " + o.bonus : ""}, senza caratteristica né stato`, en: `Quick strike: ${o.danno || "1d6"}${o.bonus ? " + " + o.bonus : ""}, no attribute, no condition` });
     function voceEquip(dl, etichetta, nome, sommario, chiave) {
       const dt = document.createElement("dt"); dt.textContent = etichetta;
       const dd = document.createElement("dd");
@@ -9689,6 +9700,7 @@
       if (duemani()) voceEquip(dl, U.manoSecondaria, "—"); /* l'arma a due mani è già in mano primaria */
       else if (scudo) voceEquip(dl, U.manoSecondaria, nomeOg(scudo), [U.caBonus(Number(scudo.ca) || 0), Number(scudo.malus) ? U.malusAg(Number(scudo.malus)) : U.noMalus], "scudo");
       else if (!mano && eq.focus && eq.focus.forma === "normale" && pg.classe !== "Soldato") voceEquip(dl, U.manoSecondaria, N("oggetti", eq.focus.nome), [`d${Number(eq.focus.dado) || 8}`, Lingua.t({ it: "focus", en: "focus" })], "scudo"); /* 19/11 */
+      else if (armaInMano2()) voceEquip(dl, U.manoSecondaria, nomeOg(mano), [testoSecondaria(mano), dettaglioArma(mano)].filter(Boolean), "mano");
       else voceEquip(dl, U.manoSecondaria, mano ? nomeOg(mano) + (mano.usi != null ? ` ×${mano.usi}` : "") : "—", "", "mano");
       /* 3. armatura (dettagli a scomparsa) */
       const malus = malusArmaturaIndossata();
@@ -9755,7 +9767,7 @@
           const b = document.createElement("button"); b.type = "button"; b.className = "mini"; b.textContent = etichetta;
           b.addEventListener("click", fn); az.append(b);
         };
-        if (it.tipo === "arma") bottone(U.equipaggia, clic(() => equipaggia(it.id)));
+        if (it.tipo === "arma") { bottone(U.equipaggia, clic(() => equipaggia(it.id))); if (puoImpugnareSecondaria(it) && !scontro) bottone(U.manoSecondaria, clic(() => impugnaSecondaria(it.id))); }
         else if (it.tipo === "scudo") bottone(U.equipaggia, clic(() => imbracciaScudo(it.id)));
         else if (it.tipo === "armatura") bottone(A.ui.indossa, clic(() => indossa(it.id)));
         else if (it.id === "anello_vespera") bottone(anelloAlDito() ? A2.anello.togliBtn : A.ui.indossa, clic(() => anelloAlDito() ? togliAnello() : indossaAnello()));
@@ -9828,7 +9840,7 @@
       const it = s[k], pila = pilaDi(it), n = nomeOg(it);
       if (TIPI_SCORTA.has(it.tipo)) {
         if (postiScorta() >= POSTI_SCORTA) return sist(U.zainoPieno);
-        if (it.tipo === "arma" && ((arma && arma.nome !== "—") ? 1 : 0) + zaino.filter(x => x.tipo === "arma").length >= 2) return sist(U.dueArmi);
+        if (it.tipo === "arma" && armiConSe() >= 2) return sist(U.dueArmi);
         zaino.push(s.splice(k, 1)[0]);
         aggiornaZaino(); modificato(); return sist(U.ripreso(n));
       }
@@ -9978,6 +9990,17 @@
       zaino.push(scudo); scudo = null;
       aggiornaEquip();
       sist(U.riponiScudo(n));
+    }
+
+    /* Seconda arma nella mano secondaria: via lo scudo e l'oggetto impugnato */
+    function impugnaSecondaria(id) {
+      const it = zaino.find(x => x.id === id);
+      if (!it || !puoImpugnareSecondaria(it)) return;
+      zaino = zaino.filter(x => x !== it);
+      const extra = via_scudo() + via_mano();
+      mano = { id: it.id, tipo: "arma", ...campiArma(it) };
+      aggiornaEquip();
+      sist(U.equipaggi(nomeOg(mano)) + extra);
     }
 
     /* Oggetti da tenere in mano (la torcia): vanno nella mano secondaria */
@@ -12039,6 +12062,7 @@
        se non c'è uno scudo. Personaggi creati prima del 20/11 (senza focus salvato): il focus implicito d8, come prima. */
     function focusPg() {
       if (pg.classe === "Soldato") return null;
+      if (armaInMano2() || (eqPg().arma2 && !eqPg().focus)) return null; /* 09/12: due armi, niente focus */
       if (scudo) return scudo.focus ? { dado: Number(scudo.focus.dado) || 6, bonus: Number(scudo.focus.bonus) || 0 } : null;
       const f = eqPg().focus;
       if (f && f.forma === "scudo") return null;
@@ -12052,7 +12076,7 @@
       return MotS.preparaScontro({
         nome: "Tu", classe: pg.classe, spec: MotSP.ALIAS[pg.spec] || pg.spec, liv, mod: m, modClasse: modAttaccoPg(), pv: pvPg(), pvMax: pvMaxPg(),
         caBase: Number(caAttuale()) || 10, arma: { dado: dadoArmaPg(false), tipo, bonus: bonusArmaPg(), ...(arma && Number(arma.mani) === 2 ? { dueMani: true } : {}), ...(arma && /^Bastone/.test(arma.nome || "") ? { eFocus: true } : {}) }, scudo: !!(scudo && !scudo.focus), /* 15/11: due mani tolgono il focus, tranne il bastone; 19/11: il focus scudo non è uno scudo per In guardia */
-        focus: focusPg(), via, /* focus solo degli incantatori, in mano secondaria (19/11: un oggetto, due forme) */
+        focus: focusPg(), secondaria: secondariaPg(), via, /* focus solo degli incantatori, in mano secondaria (19/11: un oggetto, due forme) */
         poteri: MotSP.poteriAlLivello(pg.classe, pg.spec, pg.scelte || [], liv), tratti: MotSP.trattiAlLivello(pg.classe, liv), stati: {},
         usati: { scontro: {}, giorno: Object.fromEntries((pg.giornalieriUsati || []).map(k => [k, true])) }, elisir: Number(pg.elisir) || 0
       });
@@ -12108,6 +12132,15 @@
       if (r.continua && scontro.pv > 0 && pvPg() > 0) { barraScontro(); return; }
       fineAzioneNuovo();
     }
+    function usaSecondaria() {
+      if (!scontro || !scontro.tuoTurno || !scontro.N) return;
+      const M = scontro.N; if (!MotS.puoSecondaria(M.pg)) return;
+      primaDelMotore();
+      const r = MotS.colpoSecondario(M.pg, M.nem, { tira });
+      segnaTurno(LINGUA === "en" ? "Off hand" : "Mano secondaria"); narraMotore(r.eventi); sincronizzaMotore(); scuotiNemico();
+      if (scontro.pv <= 0 || pvPg() <= 0 || M.pg.standardSpesa) return fineAzioneNuovo();
+      barraScontro();
+    }
     function fineAzioneNuovo() {
       const M = scontro.N;
       scontro.tuoTurno = false;
@@ -12160,7 +12193,7 @@
       if (!M || !scontro.tuoTurno) { b.hidden = true; b.replaceChildren(); disegnaNemico(); disegnaVitali(); return; }
       b.hidden = false; b.replaceChildren();
       const box = document.createElement("div"); box.className = "pot-barra";
-      const disp = (id) => MotS.disponibile(M.pg, id), motivi = { giaUsatoScontro: "già usato in questo scontro", giaUsatoGiorno: "già usato oggi: riposa", impaurito: "sei Impaurito: solo a volontà", senzaElisir: "niente elisir", senzaCopie: "nessuna Copia", senzaPlacche: "nessuna placca" };
+      const disp = (id) => MotS.disponibile(M.pg, id), motivi = { giaUsatoScontro: "già usato in questo scontro", giaUsatoGiorno: "già usato oggi: riposa", impaurito: "sei Impaurito: solo a volontà", senzaElisir: "niente elisir", senzaCopie: "nessuna Copia", senzaPlacche: "nessuna placca", standardUsata: "azione standard già spesa: resta il colpo di Raffica" };
       if (!scontro.potSel || !M.pg.poteri.includes(scontro.potSel) || !disp(scontro.potSel).ok) scontro.potSel = M.pg.poteri.find(id => disp(id).ok) || M.pg.poteri[0];
       [["volonta", "A volontà"], ["scontro", "Per scontro"], ["giornaliero", "Giornalieri"]].forEach(([tipo, titolo]) => {
         const ids = M.pg.poteri.filter(id => MotSP.POTERI[id].tipo === tipo); if (!ids.length) return;
@@ -12183,6 +12216,11 @@
       const u = document.createElement("button"); u.type = "button"; u.textContent = "Usa " + P0.nome; u.disabled = !d.ok;
       u.addEventListener("click", () => usaPotereNuovo(scontro.potSel));
       det.append(document.createElement("br"), u); box.append(det);
+      if (MotS.armaSecondaria(M.pg)) { /* 09/12: colpo con la mano secondaria, azione rapida */
+        const s2 = document.createElement("button"); s2.type = "button"; s2.className = "pot-btn"; s2.id = "colpoSecondario";
+        s2.textContent = LINGUA === "en" ? "Off-hand strike (quick action)" : "Colpo con la mano secondaria (azione rapida)";
+        s2.disabled = !MotS.puoSecondaria(M.pg) || !!M.nem.nascosta; s2.addEventListener("click", usaSecondaria); box.append(s2);
+      }
       if (M.nem.nascosta) { /* 22/11: Dafne nascosta tra i pini: cercarla è l'azione del turno */
         const c = document.createElement("button"); c.type = "button"; c.className = "pot-btn"; c.textContent = DFT().cerca;
         c.addEventListener("click", cercaDafneNuovo); box.prepend(c);

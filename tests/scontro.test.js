@@ -117,6 +117,21 @@
     S.usa(g, n, "in_guardia", c); eq(S.ca(g), 20);
     S.attacco(n, g, {}, c); eq([n.pv, g.prossimiDadi], [20, 1]); fine(c);
   });
+  caso("Mano secondaria: azione rapida, solo il dado, niente caratteristica né stato; una volta per turno", () => {
+    const g = guerriero({ secondaria: { dado: 6, tipo: "taglio" }, tratti: ["furia"], pv: 10 }), n = nemico(), c = ctx([10, 4]);
+    vero(S.puoSecondaria(g)); vero(S.colpoSecondario(g, n, c).ok); eq(n.pv, 16, "niente Vigore, niente Furia"); vero(!P.ha(n, "sanguinante")); fine(c);
+    eq(S.colpoSecondario(g, n, ctx([])).ok, false); eq(g.arma.tipo, "taglio");
+    const c2 = ctx([10, 4]); S.usa(g, n, "colpo_poderoso", c2); eq(n.pv, 7, "l'azione standard resta: 4 + 3 + 2 di Furia"); fine(c2);
+    S.inizioTurno(g, n, ctx([])); vero(S.puoSecondaria(g), "torna al turno dopo");
+  });
+  caso("Mano secondaria: non con lo scudo né durante la Raffica; il perforante critica con 19; il dado in più aspetta un potere", () => {
+    vero(!S.puoSecondaria(guerriero({ scudo: true, secondaria: { dado: 6, tipo: "taglio" } })));
+    vero(!S.puoSecondaria(guerriero()), "una sola arma");
+    const r = guerriero({ secondaria: { dado: 6, tipo: "taglio" } }); S.usa(r, nemico(), "raffica", ctx([]), { auto: true }); vero(!S.puoSecondaria(r));
+    const g = guerriero({ secondaria: { dado: 6, tipo: "perforante" }, prossimiDadi: 1 }), n = nemico(), c = ctx([19, 2, 2]);
+    S.colpoSecondario(g, n, c); eq([n.pv, g.prossimiDadi], [16, 1]); fine(c);
+    vero(S.puoSecondaria(guerriero({ arma: { dado: 6, tipo: "taglio", bonus: 2, doppia: true } })), "Due lame");
+  });
   caso("Sfida: senza tiro né TS, 1d6, Indebolito 2 turni e un dado in più al prossimo attacco", () => {
     const g = guerriero(), n = nemico(), c = ctx([4]); S.usa(g, n, "sfida", c);
     eq([n.pv, n.stati.indebolito.turni, g.prossimiDadi], [16, 2, 1]); fine(c);

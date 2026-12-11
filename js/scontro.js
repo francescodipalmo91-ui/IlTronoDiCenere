@@ -138,16 +138,17 @@
     const piena = att.buff.piena && !o.contrattacco ? 1 : 0; /* Sangue in piena: un dado in più */
     const dado = o.dado || (o.focus ? dadoIncanto(att) : (att.arma && att.arma.dado) || 4);
     const nBase = o.n || (o.focus ? 1 : (att.arma && att.arma.n) || 1);
-    const base = nBase * (o.doppiDadi ? 2 : 1) + (o.piuDadi || 0) + (att.prossimiDadi || 0) + piena + studio;
-    if (att.prossimiDadi) { ev.dadiBaluardo = att.prossimiDadi; att.prossimiDadi = 0; }
+    const baluardo = o.secondaria ? 0 : att.prossimiDadi || 0; /* il dado in più aspetta un potere, non va al colpo secondario */
+    const base = nBase * (o.doppiDadi ? 2 : 1) + (o.piuDadi || 0) + baluardo + piena + studio;
+    if (baluardo) { ev.dadiBaluardo = att.prossimiDadi; att.prossimiDadi = 0; }
     const nd = base * (ev.crit ? 2 : 1), tiri = tiraDadi(ctx, nd, dado);
     let lordo = somma(tiri) + (o.soloDado ? 0 : mDanno(att, o)) + (o.bonusDanno || 0);
     ev.mod = (o.soloDado ? 0 : mDanno(att, o)) + (o.bonusDanno || 0); /* 15/11: nel registro i dadi e il bonus, così il conto si legge */
     if (o.dadoExtra) { const x = ctx.tira(o.dadoExtra); lordo += x; ev.extra = x; } /* es. Dardo fantasma: +1d4 con una Copia, solo se colpisce */
     if (att.buff.preda && !o.secondaria) { const x = ctx.tira(6); lordo += x; ev.preda = x; }           /* Marchio della preda (per scontro) */
     if (dif.marchio && att.marchia) { const x = ctx.tira(4); lordo += x; ev.marchio = x; }                /* Marchio della preda */
-    if ((att.tratti || []).includes("furia") && P.vacillante(att)) { lordo += 2; ev.furia = 2; }        /* Furia: da Vacillante +2 */
-    if ((att.tratti || []).includes("radici_profonde") && haStato(dif)) { const x = ctx.tira(4); lordo += x; ev.radici = x; } /* Radici profonde: qualsiasi stato (11/11) */
+    if (!o.secondaria && (att.tratti || []).includes("furia") && P.vacillante(att)) { lordo += 2; ev.furia = 2; }        /* Furia: da Vacillante +2 */
+    if (!o.secondaria && (att.tratti || []).includes("radici_profonde") && haStato(dif)) { const x = ctx.tira(4); lordo += x; ev.radici = x; } /* Radici profonde: qualsiasi stato (11/11) */
     if (P.ha(att, "furente")) { lordo += 2; ev.furente = 2; }
     const grido = Object.values(att.buff || {}).reduce((t, x) => t + (Number(x.danni) || 0), 0); if (grido && !o.soloDado) { lordo += grido; ev.grido = grido; } /* Grido del valoroso */
     if (!o.contrattacco && pezziClasse(att, "pellegrino") >= 2 && haStato(dif)) { lordo += 1; ev.pellegrino = 1; }        /* Passo del pellegrino */                                           /* Furente (sovrano): +2 danni */
@@ -297,7 +298,7 @@
     Object.keys(b.buff).forEach(k => { const x = b.buff[k]; if (x.finoAlTurno || (x.turni > 0 && --x.turni === 0)) delete b.buff[k]; });
     if (!b.buff.veglia && b.bonusTsBase != null) { b.bonusTs = b.bonusTsBase; delete b.bonusTsBase; }
     if (avv) { pronto(avv); avv.colpitoUltimo = false; avv.dannoSubitoTurno = 0; avv.pozzoUsato = false; }
-    b.sangueVersatoTurno = false; b.rapidaUsata = false; b.standardSpesa = false;
+    b.sangueVersatoTurno = false; b.rapidaUsata = false; b.standardSpesa = false; b.secondariaUsata = false;
     if (b.rapidaPersa) { b.rapidaUsata = true; b.rapidaPersa = false; } /* Buca del trappolista: perdi l'azione rapida di questo turno */
     if (b.slancioProssimo) { b.slancio = true; b.slancioProssimo = false; }  /* Slancio: vale dal turno successivo */
     b.riduciTick = pezziClasse(b, "penitente") >= 2 ? 1 : 0;              /* Carne domata */
@@ -368,7 +369,7 @@
   }
   /* fine scontro: tornano i poteri per scontro, spariscono effetti e stati; il riposo ricarica i giornalieri */
   function fineScontro(b) { pronto(b); b.usati.scontro = {}; b.buff = {}; b.stati = {}; b.prossimiDadi = 0; b.marchio = false; b.marchia = false; b.immStordito = 0; b.nonCarica = 0; b.pronto = null;
-    b.scudoPF = null; b.spenti = {}; b.espostoPerenne = false; b.rapidaUsata = false; b.standardSpesa = false; b.velenoPerenne = false;
+    b.scudoPF = null; b.spenti = {}; b.espostoPerenne = false; b.rapidaUsata = false; b.standardSpesa = false; b.secondariaUsata = false; b.velenoPerenne = false;
     b.cariche = {}; b.cinturoneUsato = false; b.segnoAttivo = false;
     b.slancio = false; b.slancioProssimo = false; b.lampo = false; b.lampoAttivo = false; b.radice = false; b.riduciTick = 0;
     if (b.immuniTemp) { for (const k of Object.keys(b.immuniTemp)) if (!(b.immuniEquip || []).includes(k)) b.immuni = (b.immuni || []).filter(x => x !== k); b.immuniTemp = {}; }
@@ -514,6 +515,26 @@
       }
     }
     return { eventi: E };
+  }
+  /* Colpo con la mano secondaria (09/12): due armi a una mano, niente scudo né focus. Azione rapida: d20 normale, solo il dado
+     dell'arma secondaria (più il suo bonus), niente caratteristica né stato. Non è un potere: i passivi «dei tuoi attacchi» non valgono.
+     b.secondaria = { dado, tipo, bonus, nome }; un'arma «doppia» (Due pugnali, Due lame) vale per entrambe le mani. */
+  const armaSecondaria = (b) => (b.scudo || b.focus || (b.arma && b.arma.dueMani) ? null : b.secondaria || (b.arma && b.arma.doppia ? b.arma : null));
+  /* mai insieme a Raffica: al massimo due attacchi per turno */
+  const puoSecondaria = (b) => !!armaSecondaria(b) && !(b.buff && b.buff.raffica) && !b.secondariaUsata && rapidaLibera(b);
+  function colpoSecondario(att, dif, ctx) {
+    pronto(att); pronto(dif);
+    const s = armaSecondaria(att);
+    if (!s) return { ok: false, eventi: [{ k: "senzaSecondaria" }] };
+    if (att.buff.raffica) return { ok: false, eventi: [{ k: "secondariaRaffica" }] };
+    if (att.secondariaUsata) return { ok: false, eventi: [{ k: "rapidaUsata", cosa: "manoSecondaria" }] };
+    const r = usaRapida(att, "manoSecondaria"); if (!r.ok) return r;
+    att.secondariaUsata = true;
+    const primaria = att.arma;
+    att.arma = { dado: s.dado || 6, tipo: s.tipo, bonus: s.bonus || 0, nome: s.nome };
+    try { r.eventi.push(...attacco(att, dif, { nome: "mano_secondaria", dado: s.dado || 6, n: 1, soloDado: true, secondaria: true, bonusDanno: s.bonus || 0 }, ctx).eventi); }
+    finally { att.arma = primaria; }
+    return r;
   }
   /* cambiare arma: b.armi = [arma, arma] (il Giuramento del Rettore conta come una) */
   function cambiaArma(b, i) {
@@ -878,7 +899,7 @@
   /* Infuso (Sciamano, privilegio del livello 5, al riposo): un elisir di salute, massimo 2 portati */
   function preparaInfuso(b) { b.elisir = Math.min(2, (b.elisir || 0) + 1); return b.elisir; }
 
-  const API = { conRaffica, STATO_ARMA, statoArma, ca, attacco, usa, disponibile, inizioTurno, fineTurno, fineScontro, riposo, preparaInfuso, preparaScontro, offesaDi, statoSu, danneggia, fonteDi,
+  const API = { colpoSecondario, puoSecondaria, armaSecondaria, conRaffica, STATO_ARMA, statoArma, ca, attacco, usa, disponibile, inizioTurno, fineTurno, fineScontro, riposo, preparaInfuso, preparaScontro, offesaDi, statoSu, danneggia, fonteDi,
     usaRapida, rapidaLibera, cambiaArma, cambiaFaccia, beviPozione, colpoGratuito, spegni, cura, dadoIncanto,
     attaccoBase, disponibileArma, potereArma, usaOggetto, disponibileOggetto, primoPasso, haPrimoPasso, FAMIGLIE_ELISIR, beviElisirStato, POTERI_SET, disponibileSet, usaSet };
   root.Scontro = API;

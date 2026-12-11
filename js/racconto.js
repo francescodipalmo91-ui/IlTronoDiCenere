@@ -38,7 +38,8 @@
     puntura_di_mandragora: ["L'ago di mandragora affonda nella carne", "L'ago sfiora il bersaglio senza pungerlo"], tappeto_di_micelio: ["Il micelio si avvolge attorno al bersaglio", "Il micelio si ritrae dal bersaglio"],
     boleto_schiacciante: ["Un boleto enorme si abbatte sul bersaglio", "Il boleto cade a pochi passi dal bersaglio"], schianto_della_quercia: ["Il tronco si schianta sul bersaglio", "Il tronco affonda nella terra, lontano dal bersaglio"],
     spore_del_morbo: ["Una nube di spore investe il bersaglio", "Le spore si perdono nell'aria"], colpo_poderoso: ["Il colpo arriva pieno, con tutta la forza", "Il colpo fende l'aria"],
-    colpo_di_mestiere: ["Un colpo preciso, da mestierante", "Il colpo non trova varco"], colpo_di_forza: ["La realtà si incrina sotto il colpo", "La forza si scarica nel nulla"] };
+    colpo_di_mestiere: ["Un colpo preciso, da mestierante", "Il colpo non trova varco"], colpo_di_forza: ["La realtà si incrina sotto il colpo", "La forza si scarica nel nulla"],
+    mano_secondaria: ["La mano secondaria trova il varco", "La mano secondaria colpisce l'aria"] };
   const F_TIPO = { contundente: ["Il colpo arriva pieno", "Il colpo non prende il bersaglio"], taglio: ["La lama affonda", "La lama taglia l'aria"], perforante: ["La punta trova il bersaglio", "La punta passa a un soffio"],
     veleno: ["Il veleno entra in circolo", "Il veleno non attecchisce"], forza: ["Un'onda di forza lo schianta", "L'onda si disperde"], psichico: ["Una scheggia di pensiero lo trafigge", "La mente del bersaglio resiste"],
     sangue: ["Il sangue risponde al tuo richiamo", "Il richiamo non trova bersaglio"], ossa: ["L'osso si pianta nella carne", "L'osso scivola via"], fuoco: ["La fiamma lo investe", "La fiamma si spegne a vuoto"] };
@@ -103,6 +104,8 @@
         fede_incrollabile: "Fede incrollabile: fino al tuo prossimo turno +3 ai TS contro gli stati.", radice_che_resta: "Radice che resta: il prossimo stato che applichi in questo turno dura 1 turno in più." }[e.id] || e.id, "buono"];
       case "voceDelSangue": return [`Voce del sangue: ${e.prima} si rilancia → ${e.d}.`, "buono"];
       case "ultimaGuardia": return [`Ultima Guardia: ${e.chi} si rialza con ${e.pv} di salute!`, "buono"];
+      case "senzaSecondaria": return [`Per il colpo con la mano secondaria servono due armi a una mano.`, "sis"];
+      case "secondariaRaffica": return [`Durante la Raffica l'azione rapida è un attacco con un potere.`, "sis"];
       case "rapidaUsata": return [`Hai già usato l'azione rapida in questo turno.`, "sis"];
       case "arma": return [`Impugni ${e.nome}${e.senzaFocus ? " (a due mani: niente focus)" : ""}.`, "pg"];
       case "puntoDiRottura": return [`Punto di rottura: l'Esposto non scadrà.`, "pg"];

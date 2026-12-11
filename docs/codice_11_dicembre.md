@@ -12,7 +12,8 @@ Le decisioni dal 07 all'11/12 sono ora nel codice (commit locali, **non ancora s
 
 ## 2. Scelte di Claude da confermare
 - Chi aveva già oggetti nello sgabuzzino continua ad averlo.
-- Il d6 di Sfida è danno neutro; Furia, Radici profonde e preda non valgono per la mano secondaria.
+- **Confermato l'11/12:** il d6 di Sfida è danno neutro.
+- Furia, Radici profonde e preda non valgono per la mano secondaria.
 - 📖 Battute di Guendalina sullo sgabuzzino provvisorie.
 
 ## 3. Errore nelle misure

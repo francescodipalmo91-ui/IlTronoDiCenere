@@ -37,7 +37,7 @@
     ferita_riaperta: P("Ferita riaperta", "giornaliero", "Attacco con 2 dadi in più per ogni turno che resta allo stato dell'arma, poi lo stato finisce."),
     assalto_implacabile: P("Assalto implacabile", "giornaliero", "Due attacchi: il primo applica lo stato dell'arma, il secondo lo aggrava."),
     colpo_del_boia: P("Colpo del boia", "giornaliero", "Doppio dei dadi; critico automatico se il bersaglio è Vacillante."),
-    marchio_della_preda: P("Marchio della preda", "scontro", "Per 3 turni +1d6 a tutti i tuoi attacchi."),
+    marchio_della_preda: P("Marchio della preda", "scontro", "Per 3 turni +1d6 a tutti i tuoi attacchi (non il colpo con la mano secondaria)."),
     resa_dei_conti: P("Resa dei conti", "giornaliero", "Tre attacchi; se il bersaglio è Vacillante, sono tutti critici."),
     /* ---- Paladino (difensiva, ex Difensore / Sentinella) ---- */
     sfida: V("Sfida", "controllo", "Senza tiro per colpire e senza TS: 1d6 di danno, il nemico è Indebolito per 2 turni e il tuo prossimo attacco ha un dado di danno in più."),
@@ -137,9 +137,9 @@
 
   /* privilegi di classe passivi (livelli 1 e 3); quello del livello 5 è un potere (POTERI) */
   const TRATTI = {
-    furia: { nome: "Furia", testo: "Da Vacillante i tuoi attacchi fanno +2 danni." },
+    furia: { nome: "Furia", testo: "Da Vacillante i tuoi attacchi fanno +2 danni (non il colpo con la mano secondaria)." },
     mente_incrollabile: { nome: "Mente incrollabile", testo: "Una volta al giorno annulli il danno mentale di una prova fallita." },
-    radici_profonde: { nome: "Radici profonde", testo: "Se il bersaglio ha uno stato, i tuoi attacchi fanno +1d4." },
+    radici_profonde: { nome: "Radici profonde", testo: "Se il bersaglio ha uno stato, i tuoi attacchi fanno +1d4 (non il colpo con la mano secondaria)." },
     legame_sottobosco: { nome: "Legame del sottobosco", testo: "Gli stati che applichi durano 4 turni; +1 erba quando raccogli." },
     ultima_scintilla: { nome: "Ultima scintilla", testo: "Una volta per scontro, quando diventi Vacillante, recuperi un potere per scontro già usato." },
     pozzo_arcano: { nome: "Pozzo arcano", testo: "La prima volta per turno nemico che vieni colpito recuperi 1 salute (2 dal livello 4)." },

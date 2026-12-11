@@ -82,6 +82,17 @@ caso("Cacce comuni: serve il livello applicato della finestra; se è maturato Al
   eq(errori, [], "errori in console"); await chiudi();
 });
 
+caso("Bacheca: mostra il blocco delle cacce e il livello richiesto, senza bottone per accettare", async (b) => {
+  const { page, errori, chiudi } = await apri(b, "gioco.html", PG(), sala(1, { fermaglio: "bronzo" }));
+  await page.evaluate(() => bachecaCacce());
+  await page.waitForTimeout(1500);
+  const r = await page.evaluate(() => { const d = document.getElementById("diario"); return { t: d.textContent, bott: [...d.querySelectorAll(".bach-riga button")].length }; });
+  vero(r.t.includes("Completa prima le due cacce del fermaglio"), "blocco dell'argento");
+  vero(r.t.includes("Aldo non ti ritiene pronto (livello 2)"), "livello delle cacce comuni");
+  eq(r.bott, 0, "nessun bottone al livello 1");
+  eq(errori, [], "errori in console"); await chiudi();
+});
+
 caso("Guardiano risparmiato: l'avviso dice di tornare da Aldo, una volta sola; senza riposo rimanda a Guendalina; il riscatto va nei log", async (b) => {
   const { page, errori, chiudi } = await apri(b, "gioco.html", PG(), sala(1, { riposo: "", ettore: "risparmiato", fermaglio: "" }));
   await page.evaluate(() => { bannerGuardiano("ettore"); bannerGuardiano("ettore"); });

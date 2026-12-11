@@ -1,12 +1,12 @@
 /* Misure del bilanciamento sul motore nuovo (22/11/2026): usa la simulazione della sala di prova (prova.html, js/cervello.js).
-   Per ogni specializzazione e boss: % di vittorie al livello del boss (sovrano contro il livello 5), pezzi di set della storia
+   Per ogni specializzazione e boss: % di vittorie al livello che il giocatore ha davvero (23/11: un livello sotto il boss, da 1 contro Ettore a 5 contro il sovrano), pezzi di set della storia
    per il nemico scelto (casella predefinita), resto dei valori predefiniti della sala.
    Uso: python3 -m http.server 8765 --bind 127.0.0.1, poi  N=400 node strumenti/misure_prova.js
-   Arma comune +1 / +2 / +3 / +3 dal livello 2 al 5, via di Guendalina dal livello 2 (VIA=aldo per l'altra), 2 elisir rari per famiglia, 2 pozioni.
+   Arma +0 / +1 / +2 / +3 / +3 dal livello 1 al 5, via di Guendalina dal livello 2 (VIA=aldo per l'altra), 2 elisir rari per famiglia, 2 pozioni.
    Opzioni: PORT, CHROME (percorso di Chrome), SET_CLASSE=1 (aggiunge i 3 pezzi del set di classe), SOLO=berserker,ossa, BOSS=ettore,atena */
 const { chromium } = require("playwright");
 const N = Number(process.env.N || 400);
-const BOSS = (process.env.BOSS || "ettore:2,enea:3,dafne:4,atena:5,sovrano:5").split(",").map(x => x.split(":")).map(([id, liv]) => ({ id, liv: liv || { ettore: 2, enea: 3, dafne: 4, atena: 5, sovrano: 5 }[id] }));
+const BOSS = (process.env.BOSS || "ettore:1,enea:2,dafne:3,atena:4,sovrano:5").split(",").map(x => x.split(":")).map(([id, liv]) => ({ id, liv: liv || { ettore: 1, enea: 2, dafne: 3, atena: 4, sovrano: 5 }[id] }));
 const SET = { Soldato: [["guanti", "guanti_del_valoroso"], ["stivali", "stivali_del_valoroso"], ["cintura", "cintura_del_valoroso"]],
   Sapiente: [["guanti", "guanti_del_sapiente"], ["elmo", "cappello_del_sapiente"], ["armatura", "tunica_del_sapiente"]],
   Accolito: [["mantello", "mantello_del_penitente"]], Forestiero: [["anello", "anello_del_pellegrino"], ["amuleto", "collana_del_pellegrino"]] };

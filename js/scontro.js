@@ -272,7 +272,7 @@
     const E = [];
     if (dif.buff.riflessi) { dif.copie = Math.min(COPIE_MAX, (dif.copie || 0) + 1); E.push({ k: "copia", tot: dif.copie }); } /* Riflessi */
     if (dif.buff.campo && att.pv > 0) { const x = ctx.tira(4), e = { k: "campoDiPeso", tiri: [x] }; E.push(e, ...danneggia(att, x, "forza", e, ctx)); } /* Campo di peso */
-    if (dif.buff.guardiaFeroce || dif.buff.inGuardia) { dif.prossimiDadi = Math.max(dif.prossimiDadi || 0, 1); E.push({ k: "aperturaGuardia" }); }
+    if ((dif.buff.guardiaFeroce || dif.buff.inGuardia) && !(dif.prossimiDadi >= 1)) { dif.prossimiDadi = 1; E.push({ k: "aperturaGuardia" }); }
     return E;
   }
   function reazioneColpito(att, dif, ctx, o) {

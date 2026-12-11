@@ -8457,7 +8457,7 @@
         const stelle = e("span", "stelle rosse"); for (let k = 0; k <= i; k++) stelle.append(e("span", "stella" + (noto ? "" : " spenta"), "✶"));
         const testo = e("div", "bach-testo");
         testo.append(e("b", "", `${B.gradi[g]} — ${noto ? G.nome : "???"}`), e("small", "", noto ? G.luogo : B.ignoto));
-        const stato = e("span", "bach-stato", st === "completata" ? B.completata : st === "pronta" ? B.pronta : st === "livello" ? B.livello(LIVELLO_CACCIA[g]) : st === "cacce" ? B.primaCacce : B.bloccata);
+        const stato = e("span", "bach-stato", st === "completata" ? B.completata : st === "pronta" ? B.pronta : st === "livello" ? testoNonPronto(LIVELLO_CACCIA[g]) : st === "cacce" ? B.primaCacce : B.bloccata);
         riga.append(stelle, testo, stato);
         if (g === "argento" && st === "pronta" && !usate.q5) { /* 22/11: la caccia d'argento (Enea) */
           const bt = e("button", "si", ENT().accetta); bt.type = "button"; bt.style.gridColumn = "2";
@@ -11878,7 +11878,7 @@
       if (!r || r.no) return sist(r ? r.no : CB.nessunaPozione);
       it.usi -= 1; if (it.usi <= 0 && !ricaricabile(it)) zaino = zaino.filter(x => x !== it);
       aggiornaEquip(); modificato();
-      if (r.eventi) { segnaTurno(nomeOg(it)); narraMotore(r.eventi); sincronizzaMotore(); barraScontro(); return; } /* elisir di stato: azione rapida, il turno continua */
+      if (r.eventi) { segnaTurno(nomeOg(it)); narraMotore(r.eventi); sincronizzaMotore(); if (scontro.N && scontro.N.pg.standardSpesa && !MotS.rapidaLibera(scontro.N.pg)) return fineAzioneNuovo(); barraScontro(); return; } /* elisir di stato: azione rapida, il turno continua (se non resta nulla da fare, finisce) */
       aggiungi({ tipo: "narra", box: "mia", righe: [r.ok] });
       segnaTurno(nomeOg(it));
       fineAzionePgScontro();

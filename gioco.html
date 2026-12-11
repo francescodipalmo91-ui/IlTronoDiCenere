@@ -12102,9 +12102,10 @@
       const M = scontro.N, P0 = MotSP.POTERI[id], d = MotS.disponibile(M.pg, id);
       if (!d.ok) return sist(`Non puoi usare ${P0 ? P0.nome : id} adesso.`);
       primaDelMotore();
-      const sv = document.getElementById("sangueVersato"), r = MotS.usa(M.pg, M.nem, id, { tira }, { sangueVersato: !!(sv && sv.checked) });
+      const sv = document.getElementById("sangueVersato"), r = MotS.usa(M.pg, M.nem, id, { tira }, { sangueVersato: !!(sv && sv.checked), auto: true });
       segnaTurno(P0.nome); narraMotore(r.eventi); sincronizzaMotore(); scuotiNemico();
-      if (P0.rapida) { barraScontro(); return; } /* 15/11: azione rapida (elisir): il turno continua */
+      /* azione rapida (elisir) o Raffica: il turno continua, salvo che lo scontro sia già deciso */
+      if (r.continua && scontro.pv > 0 && pvPg() > 0) { barraScontro(); return; }
       fineAzioneNuovo();
     }
     function fineAzioneNuovo() {

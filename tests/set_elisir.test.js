@@ -39,11 +39,11 @@
     const c = ctx([2, 15, 4]); const r = S.attacco(g, n, {}, c); vero(r.ok); eq(ev(r, "voceDelSangue").length, 1); fine(c);
     const c2 = ctx([2]); vero(!S.attacco(g, n, {}, c2).ok, "una sola volta"); fine(c2);
   });
-  caso("Clausole del set di cenere sul sovrano: 2 pezzi sangue/psichico resistenti, 4 anche taglio/perforante/ossa neutri, 5 armatura azzerata", () => {
+  caso("Clausole del set di cenere sul sovrano: 2 pezzi sangue resistente e psichico neutro, 4 anche taglio/perforante/ossa neutri, 5 armatura azzerata", () => {
     eq([N.crea("sovrano").res.sangue, N.crea("sovrano").res.taglio], ["imm", "res"]);
-    eq([N.crea("sovrano", { setCenere: 2 }).res.psichico, N.crea("sovrano", { setCenere: 2 }).res.taglio], ["res", "res"]);
-    const s4 = N.crea("sovrano", { setCenere: 4 }); eq([s4.res.sangue, s4.res.taglio, s4.res.ossa, s4.res.veleno, s4.res.contundente], ["res", undefined, undefined, "res", "vuln"]);
-    eq(N.crea("sovrano", { setCenere: 5 }).res, { contundente: "vuln", fuoco_sacro: "vuln" });
+    eq([N.crea("sovrano", { setCenere: 2 }).res.psichico, N.crea("sovrano", { setCenere: 2 }).res.sangue], [undefined, "res"]);
+    const s4 = N.crea("sovrano", { setCenere: 4 }); eq([s4.res.sangue, s4.res.taglio, s4.res.ossa, s4.res.veleno, s4.res.contundente], ["res", undefined, undefined, "res", undefined]);
+    eq(N.crea("sovrano", { setCenere: 5 }).res, { fuoco_sacro: "vuln" });
   });
   caso("Elisir di stato: azione rapida; comune cura solo il lieve, raro anche il grave e dà 3 turni di immunità", () => {
     const g = pg({ borsa: { sanguinante: { comune: 1, raro: 1 } }, stati: { sanguinante: { liv: 2, turni: 2 } } });

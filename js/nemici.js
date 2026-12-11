@@ -220,7 +220,7 @@
         { nome: "La carne", ca: 13, res: "carne", sequenza: [], ciclo: ["colpo_senza_armatura"] }
       ],
       mappe: { /* forza: ancora da assegnare (neutra) */
-        cenere: { taglio: "res", contundente: "vuln", perforante: "res", sangue: "imm", psichico: "imm", fuoco_sacro: "vuln", ossa: "res", veleno: "res" }, /* mappa originale; la aprono le clausole del set di cenere (clausoleCenere) */
+        cenere: { taglio: "res", perforante: "res", sangue: "imm", psichico: "res", fuoco_sacro: "vuln", ossa: "res", veleno: "res" }, /* mappa originale; la aprono le clausole del set di cenere (clausoleCenere) */
         carne: { taglio: "vuln", sangue: "vuln", veleno: "vuln", psichico: "res" } } }
   };
 
@@ -229,7 +229,7 @@
      2 pezzi: sangue e psichico da immuni a resistenti; 4: taglio, perforante e ossa da resistenti a neutri; 5: armatura azzerata (danno pieno) */
   function clausoleCenere(m, pezzi) {
     const r = { ...m };
-    if (pezzi >= 2) { for (const k of ["sangue", "psichico"]) if (r[k] === "imm") r[k] = "res"; }
+    if (pezzi >= 2) { if (r.sangue === "imm") r.sangue = "res"; if (r.psichico === "res") delete r.psichico; }
     if (pezzi >= 4) { for (const k of ["taglio", "perforante", "ossa"]) if (r[k] === "res") delete r[k]; }
     if (pezzi >= 5) { for (const k of Object.keys(r)) if (r[k] !== "vuln") delete r[k]; }
     return r;

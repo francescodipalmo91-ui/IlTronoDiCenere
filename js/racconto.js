@@ -12,7 +12,7 @@
     baluardo: "Ultimo baluardo", silenzio: "Silenzio della casa", pelle: "Pelle di micelio", muffa: "Muffa che dilaga", sciame: "Sciame putrido", cisti: "Cisti parassita",
     ghianda: "Ghianda esplosiva", radici: "Radici avvolgenti", corazza: "Corazza di quercia", rami: "Pioggia di rami", radiceMadre: "Radice madre", foresta: "Foresta che avanza",
     campo: "Campo di peso", collasso: "Collasso gravitazionale", crosta: "Crosta", piena: "Sangue in piena", vincolo: "Vincolo di sangue", costellazione: "Costellazione rossa", riflessi: "Riflessi", sdoppiamento: "Sdoppiamento", teatro: "Teatro di specchi",
-    armaturaOssa: "Armatura d'ossa", sepolcro: "Armatura del sepolcro",
+    armaturaOssa: "Armatura d'ossa", sepolcro: "Armatura del sepolcro", bastione: "Bastione", preda: "Marchio della preda", raffica: "Raffica", lente: "Lente di frattura", barricata: "Barricata di costole",
     spezzata: "Armatura spezzata", eredita: "Eredità del sepolcro", soglia: "La soglia di casa", ceneri: "Ceneri sul pelo",
     schiva: "«L'ho già vista» (schiva con 17+)", guardiaBoss: "Guardia", scovata: "Scovata" };
   const ICONA = { attacco: "🗡️ ", carica: "🗡️ ", difesa: "🛡️ " }; /* 15/11: la spada caricata vibra nella pagina (classe ico-carica) */
@@ -63,8 +63,8 @@
         if (e.d == null) return [`${pre}${chi} → colpo sicuro e critico: ${danno(e)}${dadiTesto(e.tiri, e.mod)}.`, lato(e.da)];
         const esito = e.ok ? (e.crit ? "CRITICO" : "colpisce") : "manca";
         const frase = fraseAttacco(e);
-        const note = [e.annullato ? "annullato da Ritorsione" : "", e.copie ? `colpisce una Copia (ne restano ${e.copie.restano})` : "", e.placca ? `una placca assorbe ${e.placca.riduce}` : "", e.mantello ? "il Mantello del Penitente dimezza" : "", e.maglia ? "la Maglia della Veglia toglie 4" : "", e.ignoraRes ? "resistenza spezzata" : "", e.eredita ? "Eredità del sepolcro dimezza" : "", e.soglia ? "La soglia di casa dimezza" : "",
-          e.marchio ? `marchio +${e.marchio}` : "", e.radici ? `radici +${e.radici}` : "", e.extra ? `+${e.extra}` : "", e.frattura ? "Frattura +2" : "", e.furente ? "Furente +2" : "", e.furia ? "Furia +2" : ""].filter(Boolean).join(", ");
+        const note = [e.annullato ? "annullato da Parata perfetta" : "", e.copie ? `colpisce una Copia (ne restano ${e.copie.restano})` : "", e.placca ? `una placca assorbe ${e.placca.riduce}` : "", e.mantello ? "il Mantello del Penitente dimezza" : "", e.maglia ? "la Maglia della Veglia toglie 4" : "", e.ignoraRes ? "resistenza spezzata" : "", e.eredita ? "Eredità del sepolcro dimezza" : "", e.soglia ? "La soglia di casa dimezza" : "",
+          e.marchio ? `marchio +${e.marchio}` : "", e.preda ? `preda +${e.preda}` : "", e.lente ? `lente +${e.lente}` : "", e.bastione ? `Bastione −${e.bastione}` : "", e.radici ? `radici +${e.radici}` : "", e.extra ? `+${e.extra}` : "", e.frattura ? "Frattura +2" : "", e.furente ? "Furente +2" : "", e.furia ? "Furia +2" : ""].filter(Boolean).join(", ");
         return [`${pre}${frase ? frase + ". " : chi + " → "}d20 ${e.d} = ${e.tot} contro CA ${e.ca}: ${esito}${e.ok && !e.annullato ? `, ${danno(e)}${dadiTesto(e.tiri, e.mod, e.dado)}` : ""}${note ? ` — ${note}` : ""}.`, lato(e.da)];
       }
       case "ts": if (e.auto) return [`${su === "Tu" ? "Il tuo" : "Di " + su + ", il"} tiro salvezza riesce da solo (${e.auto}).`, "bene"];
@@ -149,14 +149,15 @@
       case "sogliaDiCasa": return [`La soglia di casa: il colpo fa metà danno, +2 CA per 2 turni.`, "bene"];
       case "ultimaScintilla": return [`Ultima scintilla: ${SP.POTERI[e.potere].nome} torna disponibile.`, "bene"];
       case "baluardo": return [`Ultimo baluardo: resti a 1.`, "bene"];
-      case "ritorsione": return [`Ritorsione: il colpo non fa nulla.`, "bene"];
+      case "ritorsione": return [`Parata perfetta: il colpo non fa nulla.`, "bene"];
+      case "aperturaGuardia": return [`Il nemico ti manca: il prossimo attacco ha un dado di danno in più.`, "bene"];
       case "gabbia": return [`Gabbia d'ossa!`, "pg"];
       case "marchio": return [`Il bersaglio è marchiato per lo scontro.`, "pg"];
       case "svantaggio": return [`Il nemico tira due d20 e tiene il peggiore per ${turni(e.turni)}.`, "pg"];
       case "pestilenza": return [`Pestilenza: il veleno non scadrà.`, "pg"];
       case "marea": return [`Il veleno tira il doppio dei dadi per ${turni(e.turni)}.`, "pg"];
       case "cuoreTossina": return [`Il veleno colpisce ${e.turni} volte.`, "pg"];
-      case "barricata": return [`Il prossimo attacco del nemico ha −2.`, "pg"];
+      case "barricata": return [`Per 2 turni il nemico ha −2 per colpire.`, "pg"];
       case "allungato": return [`${P.nomeStato(e.stato, 1)} dura ${e.n} turno in più (${e.turni}).`, "sis"];
       case "tolto": return [`${su === "Tu" ? "Ti liberi di" : su + " perde"} ${P.nomeStato(e.stato, 1)}.`, "sis"];
       case "rinnovato": return [`${P.nomeStato(e.stato, 2)} rinnovato.`, "sis"];

@@ -55,9 +55,10 @@
     const a = arcanista(), n = nemico({ stati: esposto(1, 2) }), c = ctx([10, 2, 3]); S.usa(a, n, "schianto", c);
     eq([n.pv, n.stati.esposto.liv], [10, 2]); fine(c);
   });
-  caso("Lancia di realtà: due dadi in più, applica Esposto", () => {
-    const a = arcanista(), n = nemico({ pv: 40, pvMax: 40 }), c = ctx([10, 1, 1, 1, 2]); S.usa(a, n, "lancia_di_realta", c);
-    eq(n.pv, 34); vero(P.ha(n, "esposto")); fine(c);
+  caso("Lente di frattura: applica Esposto; per 3 turni +1d6 ai poteri contro un Esposto", () => {
+    const a = arcanista(), n = nemico({ pv: 40, pvMax: 40 }), c = ctx([2]); S.usa(a, n, "lente_di_frattura", c);
+    vero(P.ha(n, "esposto")); fine(c);
+    const c2 = ctx([10, 1, 6, 2]), r = S.usa(a, n, "colpo_di_forza", c2); eq(ev(r, "attacco")[0].lente, 6);
   });
   caso("Spezzare la materia: ignora le resistenze, non le immunità", () => {
     const a = arcanista(), n = nemico({ res: { forza: "res" } }), c = ctx([10, 4, 4]); S.usa(a, n, "spezzare_la_materia", c); eq(n.pv, 9); fine(c);
@@ -105,20 +106,19 @@
     const a = illusionista(), n = nemico(); S.usa(a, n, "riflessi", ctx([])); S.attacco(n, a, {}, ctx([1])); eq(a.copie, 1);
   });
   caso("Copie: il colpo prende una Copia, metà danno, chi colpisce è Indebolito", () => {
-    const a = illusionista({ copie: 2 }), n = nemico(), c = ctx([18, 6, 3]); S.attacco(n, a, {}, c);
-    eq([a.pv, a.copie], [20, 1]); vero(P.ha(n, "indebolito")); fine(c);
+    const a = illusionista({ copie: 2 }), n = nemico(), c = ctx([18, 6, 3, 2]); S.attacco(n, a, {}, c);
+    eq([a.pv, a.copie, n.pv], [20, 1, 18]); vero(P.ha(n, "indebolito")); fine(c);
   });
   caso("Copie: un colpo caricato le distrugge tutte e dimezza una volta (niente Indebolito)", () => {
-    const a = illusionista({ copie: 3 }), n = nemico(), c = ctx([18, 6]); S.attacco(n, a, { carica: true }, c);
-    eq([a.pv, a.copie], [20, 0]); vero(!P.ha(n, "indebolito")); fine(c);
+    const a = illusionista({ copie: 3 }), n = nemico(), c = ctx([18, 6, 1, 1, 1]); S.attacco(n, a, { carica: true }, c);
+    eq([a.pv, a.copie, n.pv], [20, 0, 17]); vero(!P.ha(n, "indebolito")); fine(c);
   });
   caso("Dardo fantasma: +1d4 con almeno una Copia", () => {
     const a = illusionista({ copie: 1 }), n = nemico(), c = ctx([10, 5, 2]); S.usa(a, n, "dardo_fantasma", c); eq(n.pv, 10); fine(c);
   });
-  caso("Sussurro illusorio: 1d6, Indebolito e una Copia a ogni colpo a segno (15/11)", () => {
-    const a = illusionista(), n = nemico({ stati: { indebolito: { liv: 1, turni: 1 } } }), c = ctx([10, 4, 3]);
-    S.usa(a, n, "sussurro_illusorio", c); eq([n.pv, a.copie], [16, 1]); fine(c);
-    const a2 = illusionista(), n2 = nemico(), c2 = ctx([10, 4, 3]); S.usa(a2, n2, "sussurro_illusorio", c2); eq(a2.copie, 1, "anche senza Indebolito");
+  caso("Sussurro illusorio: senza tiro e senza danno, nasce solo una Copia", () => {
+    const a = illusionista(), n = nemico(), c = ctx([]); S.usa(a, n, "sussurro_illusorio", c);
+    eq([n.pv, a.copie], [20, 1]); vero(!P.ha(n, "indebolito")); fine(c);
   });
   caso("Frantumare: 1d6 per Copia, senza tiro né Mente; con 3 Copie anche Esposto", () => {
     const a = illusionista({ copie: 3 }), n = nemico(), c = ctx([1, 1, 1, 2]); S.usa(a, n, "frantumare", c);
@@ -138,13 +138,13 @@
     const c = ctx([18, 2]); eq(S.attacco(n, a, {}, c).ok, false); fine(c); eq(n.svantaggio, 3);
     const b = nemico({ boss: true }); S.usa(illusionista(), b, "dado_truccato", ctx([])); eq(b.svantaggio, 2);
   });
-  caso("Teatro di specchi: Copie al massimo; ogni Copia distrutta esplode con 1d6 su chi l'ha colpita", () => {
+  caso("Teatro di specchi: Copie al massimo; ogni Copia distrutta esplode con 1d8 su chi l'ha colpita", () => {
     const a = illusionista(), n = nemico(); S.usa(a, n, "teatro_di_specchi", ctx([])); eq(a.copie, 3);
-    const c = ctx([18, 2, 3, 4]); S.attacco(n, a, {}, c); eq([a.pv, n.pv, a.copie], [22, 16, 2]); fine(c);
+    const c = ctx([18, 2, 3, 8]), r = S.attacco(n, a, {}, c); eq(ev(r, "copiaEsplode")[0].tiri, [8]); eq([a.pv, n.pv, a.copie], [22, 12, 2]); fine(c);
   });
   caso("Specchio rotto: la prossima Copia distrutta rimanda il danno pieno (metà sui boss)", () => {
     const a = illusionista(), n = nemico(); S.usa(a, n, "specchio_rotto", ctx([]));
-    const c = ctx([18, 6, 3]); S.attacco(n, a, {}, c); eq([a.pv, n.pv, a.specchio], [20, 13, false]); fine(c);
+    const c = ctx([18, 6, 3, 2]); S.attacco(n, a, {}, c); eq([a.pv, n.pv, a.specchio], [20, 11, false]); fine(c);
   });
   caso("Il Grande Inganno: serve almeno una Copia; 2d8 per Copia senza Mente, svantaggio per 2 turni", () => {
     eq(S.disponibile(illusionista(), "grande_inganno").motivo, "senzaCopie");

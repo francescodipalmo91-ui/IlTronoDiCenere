@@ -73,7 +73,7 @@
   caso("Armatura integra del sovrano (statiCorti): gli stati durano 1 turno e non si aggravano", () => {
     const g = guerriero(), s = nemico({ statiCorti: true, stati: { sanguinante: { liv: 1, turni: 1 } } }), c = ctx([10, 1, 1, 2]);
     S.usa(g, s, "colpo_crudele", c); eq([s.stati.sanguinante.liv, s.stati.sanguinante.turni], [1, 1]); fine(c);
-    const t = nemico({ statiCorti: true }), c2 = ctx([10, 1, 1, 2]); S.usa(guerriero(), t, "spezza_guardia", c2); eq(t.stati.esposto.turni, 1); fine(c2);
+    const t = nemico({ statiCorti: true }), c2 = ctx([2]); S.usa(guerriero(), t, "spezza_guardia", c2); eq(t.stati.esposto.turni, 1); fine(c2);
   });
 
   caso("Focus a due forme (19/11): forma normale d8, forma scudo d6; senza dado salvato vale d8; arma a due mani toglie il focus", () => {

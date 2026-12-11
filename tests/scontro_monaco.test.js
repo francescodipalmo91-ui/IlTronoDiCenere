@@ -59,18 +59,17 @@
     const a = monaco(), n = nemico({ stati: sangue(1, 2) }), c = ctx([19, 1, 1, 1, 1, 2]);
     const r = S.usa(a, n, "meteora_di_sangue", c); vero(ev(r, "attacco")[0].crit); eq(n.pv, 13); vero(P.ha(n, "esposto")); fine(c);
   });
-  caso("Lancia di sangue: due dadi in più; con Sangue versato tre", () => {
-    const n = nemico(), c = ctx([10, 1, 1, 1]); S.usa(monaco(), n, "lancia_di_sangue", c); eq(n.pv, 14); fine(c);
-    const a = monaco(), m = nemico(), c2 = ctx([10, 1, 1, 1, 1]); S.usa(a, m, "lancia_di_sangue", c2, { sangueVersato: true }); eq([m.pv, a.pv], [13, 23]); fine(c2);
+  caso("Lancia di sangue (giornaliero): tre dadi in più (quattro con Sangue versato), Esposto", () => {
+    const n = nemico(), c = ctx([10, 1, 1, 1, 1, 2]); S.usa(monaco(), n, "lancia_di_sangue", c); eq(n.pv, 13); vero(P.ha(n, "esposto")); fine(c);
+    const a = monaco(), m = nemico(), c2 = ctx([10, 1, 1, 1, 1, 1, 2]); S.usa(a, m, "lancia_di_sangue", c2, { sangueVersato: true }); eq([m.pv, a.pv], [12, 23]); fine(c2);
   });
   caso("Cuore spezzato: il doppio dei turni rimasti subito, lo stato finisce; niente cura", () => {
     const a = monaco({ pv: 10 }), n = nemico({ stati: sangue(1, 2) }), c = ctx([1, 1, 1, 1, 1, 1]);
     S.usa(a, n, "cuore_spezzato", c); eq([n.pv, a.pv], [14, 10]); vero(!P.ha(n, "sanguinante")); fine(c);
   });
-  caso("Sangue in piena: un dado in più, ogni colpo aggrava; l'Emorragia non cura più", () => {
-    const a = monaco(), n = nemico({ pv: 40, pvMax: 40, stati: sangue(1, 2) }); S.usa(a, n, "sangue_in_piena", ctx([]));
-    const c = ctx([10, 1, 1, 3]); S.usa(a, n, "dardo_di_sangue", c); eq([n.pv, n.stati.sanguinante.liv], [35, 2]); fine(c);
-    a.pv = 10; S.inizioTurno(n, a, ctx([2])); eq(a.pv, 10);
+  caso("Sangue in piena (per scontro): un dado in più, ogni colpo applica Sanguinante senza aggravare", () => {
+    const a = monaco(), n = nemico({ pv: 40, pvMax: 40, stati: sangue(1, 2) }); eq(SP.POTERI.sangue_in_piena.tipo, "scontro"); S.usa(a, n, "sangue_in_piena", ctx([]));
+    const c = ctx([10, 1, 1, 3, 3]); S.usa(a, n, "dardo_di_sangue", c); eq([n.pv, n.stati.sanguinante.liv], [35, 1]);
   });
   caso("Vincolo di sangue: TS Spirito; il bersaglio subisce la metà del danno che subisci tu", () => {
     const a = monaco(), n = nemico(); const c = ctx([5]); const r = S.usa(a, n, "vincolo_di_sangue", c);
@@ -92,16 +91,16 @@
     const n = nemico(), c = ctx([19, 1, 1, 3]); const r = S.usa(ossomante(), n, "lancia_d_ossa", c);
     vero(ev(r, "attacco")[0].crit); eq(n.pv, 15); vero(P.ha(n, "stordito")); fine(c);
   });
-  caso("Spine d'ossa: 1d6, Indebolito; nasce una placca anche se manca", () => {
-    const o = ossomante(), n = nemico(), c = ctx([10, 3, 2]); S.usa(o, n, "spine_d_ossa", c); eq([n.pv, o.placche], [17, 1]); vero(P.ha(n, "indebolito")); fine(c);
-    const o2 = ossomante(), c2 = ctx([1]); S.usa(o2, nemico(), "spine_d_ossa", c2); eq(o2.placche, 1); fine(c2);
+  caso("Spine d'ossa: senza danno, Indebolito; nasce una placca anche se il nemico resiste", () => {
+    const o = ossomante(), n = nemico(), c = ctx([2]); S.usa(o, n, "spine_d_ossa", c); eq([n.pv, o.placche], [20, 1]); vero(P.ha(n, "indebolito")); fine(c);
+    const o2 = ossomante(), c2 = ctx([20]); S.usa(o2, nemico(), "spine_d_ossa", c2); eq(o2.placche, 1); fine(c2);
   });
-  caso("Armatura d'ossa: 1d4 senza tiro, +2 CA, nasce una placca", () => {
-    const o = ossomante(), n = nemico(), c = ctx([2]); S.usa(o, n, "armatura_d_ossa", c); eq([n.pv, S.ca(o), o.placche], [18, 16, 1]); fine(c);
+  caso("Armatura d'ossa: senza danno, +2 CA, nasce una placca", () => {
+    const o = ossomante(), n = nemico(), c = ctx([]); S.usa(o, n, "armatura_d_ossa", c); eq([n.pv, S.ca(o), o.placche], [20, 16, 1]); fine(c);
   });
-  caso("Placche: una si spezza a ogni colpo e riduce di 3 + 1 per livello oltre il primo", () => {
+  caso("Placche: una si spezza a ogni colpo e riduce di 3 + 1 ogni due livelli", () => {
     const o = ossomante({ placche: 1 }), n = nemico(), c = ctx([18, 6]); S.attacco(n, o, {}, c); eq([o.pv, o.placche], [22, 0]); fine(c);
-    const o3 = ossomante({ liv: 3, placche: 2 }), c3 = ctx([18, 6]); S.attacco(n, o3, {}, c3); eq([o3.pv, o3.placche], [24, 1]); fine(c3);
+    const o3 = ossomante({ liv: 3, placche: 2 }), c3 = ctx([18, 6]); S.attacco(n, o3, {}, c3); eq([o3.pv, o3.placche], [23, 1]); fine(c3);
   });
   caso("Spirito d'ossa: serve almeno una placca; 1d8 per placca, senza Spirito", () => {
     eq(S.disponibile(ossomante(), "spirito_d_ossa").motivo, "senzaPlacche");
@@ -111,17 +110,19 @@
   caso("Lama d'osso: spendi una placca, due dadi in più; se colpisce la placca torna", () => {
     const o = ossomante({ placche: 1 }), n = nemico(), c = ctx([10, 1, 1, 1]); S.usa(o, n, "lama_d_osso", c); eq([n.pv, o.placche], [14, 1]); fine(c);
   });
-  caso("Barricata di costole: placche al massimo; il prossimo attacco del nemico ha −2", () => {
+  caso("Barricata di costole: placche al massimo; per 2 turni il nemico ha −2 per colpire", () => {
     const o = ossomante(), n = nemico(); S.usa(o, n, "barricata_di_costole", ctx([])); eq(o.placche, 3);
-    const c = ctx([12]); eq(S.attacco(n, o, {}, c).ok, false, "12 + 2 − 2 = 12 contro 14"); eq(n.malusProssimo, 0); fine(c);
+    const c = ctx([12]); eq(S.attacco(n, o, {}, c).ok, false, "12 + 2 − 2 = 12 contro 14"); fine(c);
+    S.inizioTurno(o, n, ctx([])); const c2 = ctx([12]); eq(S.attacco(n, o, {}, c2).ok, false, "secondo turno"); fine(c2);
+    S.inizioTurno(o, n, ctx([])); vero(!o.buff.barricata, "finita");
   });
   caso("Prigione d'ossa: TS → Stordito; Esposto in ogni caso", () => {
     const n = nemico(), c = ctx([5]); S.usa(ossomante(), n, "prigione_d_ossa", c); vero(P.ha(n, "stordito") && P.ha(n, "esposto")); fine(c);
     const n2 = nemico(), c2 = ctx([15]); S.usa(ossomante(), n2, "prigione_d_ossa", c2); vero(!P.ha(n2, "stordito") && P.ha(n2, "esposto")); fine(c2);
   });
-  caso("Armatura del sepolcro: all'inizio dei tuoi 3 turni placche al massimo", () => {
+  caso("Armatura del sepolcro: all'inizio dei tuoi 2 turni placche al massimo", () => {
     const o = ossomante(), n = nemico(); S.usa(o, n, "armatura_del_sepolcro", ctx([]));
-    const v = ctx([]); S.inizioTurno(o, n, v); eq(o.placche, 3); o.placche = 0; S.inizioTurno(o, n, v); S.inizioTurno(o, n, v); eq(o.placche, 3); vero(!o.buff.sepolcro);
+    const v = ctx([]); S.inizioTurno(o, n, v); eq(o.placche, 3); o.placche = 0; S.inizioTurno(o, n, v); eq(o.placche, 3); vero(!o.buff.sepolcro);
   });
   caso("Armatura spezzata: ogni placca spezzata fa 1d6 a chi l'ha colpita", () => {
     const o = ossomante({ placche: 1 }), n = nemico(); S.usa(o, n, "armatura_spezzata", ctx([]));
@@ -156,11 +157,11 @@
     eq(SP.sceltaValida("Accolito", "ossa", ["lancia_d_ossa", "spine_d_ossa", "spirito_d_ossa", "prigione_d_ossa"], 1).ok, true);
     vero(!SP.SPEC.Accolito.purificatore && !SP.POTERI.colpo_consacrato, "il Purificatore non c'è più");
   });
-  caso("Tutte le classi: 8 specializzazioni, ognuna 3 + 3 + 2 + 3 poteri (Sciamano, struttura 3-3-3 dal 01/12: 3 + 3 + 2 + 1), tutti nel catalogo", () => {
+  caso("Tutte le classi: 8 specializzazioni, ognuna 3 + 3 + 2 + 3 poteri, tutti nel catalogo", () => {
     let n = 0;
     Object.entries(SP.SPEC).forEach(([cn, cl]) => Object.keys(cl).filter(k => k !== "classe").forEach(k => {
       const x = cl[k]; n++;
-      eq([x.volonta.length, x.scontro.length, x.giornalieri.length, Object.keys(x.fissi).length], [3, 3, 2, cn === "Forestiero" ? 1 : 3], x.nome);
+      eq([x.volonta.length, x.scontro.length, x.giornalieri.length, Object.keys(x.fissi).length], [3, 3, 2, 3], x.nome);
       SP.tuttiDi(x).forEach(id => vero(SP.POTERI[id], "manca " + id));
     }));
     eq(n, 8);

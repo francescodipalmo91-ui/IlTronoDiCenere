@@ -106,7 +106,7 @@
     const E = [];
     if (b.immuni.includes(id)) { E.push({ k: "immune", stato: id }); return E; }
     /* sui boss lo stordimento diventa Indebolito */
-    if (id === "stordito" && b.boss) { E.push({ k: "convertito", da: "stordito", a: "indebolito" }); return E.concat(applica(b, "indebolito", { ...o, turni: undefined })); }
+    if (id === "stordito" && b.boss) { E.push({ k: "convertito", da: "stordito", a: "indebolito" }); return E.concat(applica(b, "indebolito", { ...o, turni: o.turni || o.turniBoss })); }
     if (id === "stordito" && immuneStordito(b)) { E.push({ k: "immune", stato: id, motivo: "dopoStordimento" }); return E; }
     /* un TS solo per potere: chi lo ha già tirato passa l'esito (o.esito = { ok }) e gli stati successivi lo riusano */
     if (!o.senzaTs) {

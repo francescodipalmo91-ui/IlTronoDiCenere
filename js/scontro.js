@@ -51,7 +51,7 @@
     /* armatura integra del sovrano: gli stati durano 1 turno e non si aggravano (8e) */
     if (dif.statiCorti) modo = "applica";
     const segno = att.segnoAttivo && att !== dif ? { senzaTs: true } : {}; /* Segno sulla mappa: lo stato entra senza TS, solo per quel colpo */
-    const E = (modo === "aggrava" ? P.aggrava : P.applica)(dif, k, { fonte: fonteDi(att), tira: ctx.tira, esito, turni: dif.statiCorti ? 1 : durataDi(att, k), tipo: tipoStato(att, k), ...(extra || {}), ...segno });
+    const E = (modo === "aggrava" ? P.aggrava : P.applica)(dif, k, { fonte: fonteDi(att), tira: ctx.tira, esito, turni: dif.statiCorti ? 1 : durataDi(att, k), tipo: tipoStato(att, k), ...(extra || {}), ...(dif.statiCorti ? { turni: 1 } : {}), ...segno });
     /* Radice che resta (Pellegrino, 3 pezzi): il primo stato applicato nel turno dura 1 turno in più */
     if (att.radice && att !== dif && E.some(e => e.k === "stato" && e.stato === k) && P.ha(dif, k)) { att.radice = false; E.push(P.allunga(dif, k, 1)); }
     /* Svuotato / Prosciugato (Vuoto del sovrano): si spegne un per scontro non usato; aggravato, anche un giornaliero */
@@ -77,7 +77,7 @@
   /* il sanguinamento del Monaco del Sangue è di tipo sangue (vale per le vulnerabilità) */
   const tipoStato = (att, k) => (k === "sanguinante" && att.spec === "sangue" ? "sangue" : undefined);
   const PLACCHE_MAX = 3;
-  const riduzionePlacca = (b) => 3 + Math.max(0, (b.liv || 1) - 1);
+  const riduzionePlacca = (b) => 3 + Math.floor(Math.max(0, (b.liv || 1) - 1) / 2);
   /* Legame del sottobosco (Sciamano, privilegio del livello 3, 11/11): gli stati che applichi durano 4 turni.
      ASSUNZIONE 15/11: vale per gli stati da 3 turni (non allunga Stordito né Impaurito) */
   const durataDi = (att, k) => ((att.tratti || []).includes("legame_sottobosco") && P.durataBase(k) === P.DURATA ? 4 : undefined);
@@ -109,7 +109,7 @@
     /* Dado truccato / Il Grande Inganno: chi attacca tira due d20 e tiene il peggiore */
     const tiraD20 = () => (att.svantaggio > 0 ? Math.min(ctx.tira(20), ctx.tira(20)) : ctx.tira(20));
     let d = auto ? null : tiraD20();
-    const malusBarr = !o.contrattacco && att.malusProssimo ? att.malusProssimo : 0; if (malusBarr) att.malusProssimo = 0; /* Barricata di costole */
+    const malusBarr = !o.contrattacco && dif.buff.barricata ? 2 : 0; /* Barricata di costole */
     const malusSguardo = att.sguardoCasa && dif.set ? 2 : 0; /* Sguardo della Casa (set di carne, 4 pezzi): il nemico marchiato ha −2 a colpirti */
     /* Slancio (Valoroso, 2 pezzi): +1 a colpire sul primo attacco con tiro dopo un colpo a segno del turno prima */
     const slancio = !auto && !o.contrattacco && att.slancio ? 1 : 0; if (slancio) att.slancio = false;
@@ -129,12 +129,10 @@
     if (ok && !auto && !o.contrattacco && pezziClasse(att, "valoroso") >= 2) att.slancioProssimo = true;
     E.push(ev);
     if (!ok) { E.push(...reazioneMancato(att, dif, ctx)); return { ok: false, crit: false, eventi: E, ev }; }
-    /* Ritorsione: il primo colpo che subisci fa 0, poi contrattacchi a danno pieno e aggravi lo stato dell'arma */
+    /* Parata perfetta (chiave interna «ritorsione»): il primo colpo che subisci fa 0 e chi colpisce è Indebolito */
     if (dif.buff.ritorsione) {
       delete dif.buff.ritorsione; ev.annullato = true;
-      E.push({ k: "ritorsione" });
-      const c = attacco(dif, att, { contrattacco: true, nome: "ritorsione" }, ctx); E.push(...c.eventi);
-      if (c.ok && att.pv > 0) E.push(...statoSu(dif, att, "aggrava", ctx));
+      E.push({ k: "ritorsione" }, ...P.applica(att, "indebolito", { senzaTs: true, turni: att.statiCorti ? 1 : 2 }));
       return { ok: true, crit: ev.crit, eventi: E, ev, annullato: true };
     }
     const piena = att.buff.piena && !o.contrattacco ? 1 : 0; /* Sangue in piena: un dado in più */
@@ -146,6 +144,7 @@
     let lordo = somma(tiri) + (o.soloDado ? 0 : mDanno(att, o)) + (o.bonusDanno || 0);
     ev.mod = (o.soloDado ? 0 : mDanno(att, o)) + (o.bonusDanno || 0); /* 15/11: nel registro i dadi e il bonus, così il conto si legge */
     if (o.dadoExtra) { const x = ctx.tira(o.dadoExtra); lordo += x; ev.extra = x; } /* es. Dardo fantasma: +1d4 con una Copia, solo se colpisce */
+    if (att.buff.preda && !o.secondaria) { const x = ctx.tira(6); lordo += x; ev.preda = x; }           /* Marchio della preda (per scontro) */
     if (dif.marchio && att.marchia) { const x = ctx.tira(4); lordo += x; ev.marchio = x; }                /* Marchio della preda */
     if ((att.tratti || []).includes("furia") && P.vacillante(att)) { lordo += 2; ev.furia = 2; }        /* Furia: da Vacillante +2 */
     if ((att.tratti || []).includes("radici_profonde") && haStato(dif)) { const x = ctx.tira(4); lordo += x; ev.radici = x; } /* Radici profonde: qualsiasi stato (11/11) */
@@ -153,6 +152,7 @@
     const grido = Object.values(att.buff || {}).reduce((t, x) => t + (Number(x.danni) || 0), 0); if (grido && !o.soloDado) { lordo += grido; ev.grido = grido; } /* Grido del valoroso */
     if (!o.contrattacco && pezziClasse(att, "pellegrino") >= 2 && haStato(dif)) { lordo += 1; ev.pellegrino = 1; }        /* Passo del pellegrino */                                           /* Furente (sovrano): +2 danni */
     if (o.potere && !o.contrattacco && frattura(att, dif)) { lordo += 2; ev.frattura = 2; }             /* Frattura (Realtà): +2 su Esposto o Scoperto */
+    if (o.potere && !o.contrattacco && att.buff.lente && frattura(att, dif)) { const x = ctx.tira(6); lordo += x; ev.lente = x; } /* Lente di frattura */
     Object.assign(ev, { nd, dado, tiri });
     const dopo = [];
     lordo = difese(att, dif, Math.max(1, lordo), o, ctx, ev, dopo);
@@ -160,7 +160,7 @@
     /* Corteccia viva: se lo scudo assorbe per intero il colpo, chi ti ha colpito è Indebolito */
     if (ev.assorbito && ev.danno === 0 && ev.scudo === "corteccia_viva" && att.pv > 0) E.push({ k: "cortecciaRegge" }, ...statoSu(dif, att, "applica", ctx, "indebolito"));
     dopo.forEach(f => { if (att.pv > 0) E.push(...f()); });
-    if (piena && dif.pv > 0) E.push(...statoSu(att, dif, "aggrava", ctx, "sanguinante"));
+    if (piena && dif.pv > 0) E.push(...statoSu(att, dif, "applica", ctx, "sanguinante"));
     /* Gabbia d'ossa: 19-20 naturale con Lancia o Spine d'ossa → Stordito (sui boss Indebolito) */
     if (o.gabbia && d >= 19 && dif.pv > 0) { E.push({ k: "gabbia" }); E.push(...statoSu(att, dif, "applica", ctx, "stordito")); }
     /* Muffa che dilaga: ogni colpo a segno applica Intossicato, o allunga di 1 turno il veleno in corso */
@@ -175,10 +175,11 @@
       const tutte = !!(o.carica || o.area), n = tutte ? dif.copie : 1, pieno = lordo;
       dif.copie -= n; lordo = meta(lordo); ev.copie = { distrutte: n, restano: dif.copie };
       if (!tutte) dopo.push(() => statoSu(dif, att, "applica", ctx, "indebolito"));      /* chi colpisce una Copia è Indebolito */
-      if (dif.buff.teatro) dopo.push(() => { const t = tiraDadi(ctx, n, 6), e = { k: "copiaEsplode", tiri: t }; return [e, ...danneggia(att, somma(t), "psichico", e, ctx)]; });
+      dopo.push(() => { const t = tiraDadi(ctx, n, dif.buff.teatro ? 8 : 4), /* ogni Copia distrutta esplode */ e = { k: "copiaEsplode", tiri: t }; return [e, ...danneggia(att, somma(t), "psichico", e, ctx)]; });
       if (dif.specchio) { const x = att.boss ? meta(pieno) : pieno; dif.specchio = false; /* il colpo pieno (prima della metà) torna indietro */
         dopo.push(() => { const e = { k: "specchioRotto" }; return [e, ...danneggia(att, x, "psichico", e, ctx)]; }); }
     }
+    if (dif.buff.bastione) { lordo = Math.max(0, lordo - 2); ev.bastione = 2; } /* Bastione */
     if (dif.buff.eredita) { lordo = meta(lordo); ev.eredita = true; } /* Eredità del sepolcro */
     /* Mantello del Fuggiasco (carica, metà) o, se non c'è, Maglia della Veglia (carica, −4): mai tutte e due sullo stesso colpo */
     const c = dif.cariche || {};
@@ -259,8 +260,9 @@
       E.push(...statoSu(dif, att, "aggrava", ctx, "intossicato"));
       const t = P.tick(att, "intossicato", ctx.tira); if (t) E.push(t);
     }
-    if (dif.buff.ghianda && att.pv > 0) { /* Ghianda esplosiva (dal 01/12 senza danno): aggrava lo stato contundente */
+    if (dif.buff.ghianda && att.pv > 0) { /* Ghianda esplosiva: 1d6 e aggrava lo stato contundente */
       delete dif.buff.ghianda; E.push({ k: "trappola", id: "ghianda_esplosiva" });
+      { const x = ctx.tira(6), e = { k: "dannoFisso", nome: "ghianda_esplosiva", tiri: [x], dado: 6, mod: 0 }; E.push(e, ...danneggia(att, x, "contundente", e, ctx)); }
       E.push(...statoSu(dif, att, "aggrava", ctx, "stordito"));
     }
     return E;
@@ -269,8 +271,7 @@
     const E = [];
     if (dif.buff.riflessi) { dif.copie = Math.min(COPIE_MAX, (dif.copie || 0) + 1); E.push({ k: "copia", tot: dif.copie }); } /* Riflessi */
     if (dif.buff.campo && att.pv > 0) { const x = ctx.tira(4), e = { k: "campoDiPeso", tiri: [x] }; E.push(e, ...danneggia(att, x, "forza", e, ctx)); } /* Campo di peso */
-    if (dif.buff.guardiaFeroce) E.push(...contrattacco(dif, att, ctx, "applica"));
-    else if (dif.buff.inGuardia) E.push(...contrattacco(dif, att, ctx, dif.buff.veglia ? "aggrava" : null));
+    if (dif.buff.guardiaFeroce || dif.buff.inGuardia) { dif.prossimiDadi = Math.max(dif.prossimiDadi || 0, 1); E.push({ k: "aperturaGuardia" }); }
     return E;
   }
   function reazioneColpito(att, dif, ctx, o) {
@@ -284,7 +285,6 @@
     /* Pozzo arcano: la prima volta per turno nemico che vieni colpito recuperi 1 salute (2 dal livello 4) */
     if ((dif.tratti || []).includes("pozzo_arcano") && !dif.pozzoUsato) { dif.pozzoUsato = true; E.push({ ...cura(dif, dif.liv >= 4 ? 2 : 1), k: "pozzo" }); }
     if (dif.buff.rappresaglia) E.push(...contrattacco(dif, att, ctx, "applica"));
-    else if (dif.buff.inGuardia && dif.buff.veglia) E.push(...contrattacco(dif, att, ctx, "aggrava"));
     return E;
   }
 
@@ -297,7 +297,7 @@
     Object.keys(b.buff).forEach(k => { const x = b.buff[k]; if (x.finoAlTurno || (x.turni > 0 && --x.turni === 0)) delete b.buff[k]; });
     if (!b.buff.veglia && b.bonusTsBase != null) { b.bonusTs = b.bonusTsBase; delete b.bonusTsBase; }
     if (avv) { pronto(avv); avv.colpitoUltimo = false; avv.dannoSubitoTurno = 0; avv.pozzoUsato = false; }
-    b.sangueVersatoTurno = false; b.rapidaUsata = false;
+    b.sangueVersatoTurno = false; b.rapidaUsata = false; b.standardSpesa = false;
     if (b.rapidaPersa) { b.rapidaUsata = true; b.rapidaPersa = false; } /* Buca del trappolista: perdi l'azione rapida di questo turno */
     if (b.slancioProssimo) { b.slancio = true; b.slancioProssimo = false; }  /* Slancio: vale dal turno successivo */
     b.riduciTick = pezziClasse(b, "penitente") >= 2 ? 1 : 0;              /* Carne domata */
@@ -328,12 +328,13 @@
     }
     /* Collasso gravitazionale: all'inizio dei tuoi 3 turni 1d8 di forza senza tiro (+2 di Frattura), applica o aggrava l'Esposto */
     if (b.buff.collasso && avv && avv.pv > 0) {
-      const d = ctx.tira(8), fr = frattura(b, avv) ? 2 : 0, ev = { k: "collasso", tiri: [d], ...(fr ? { frattura: fr } : {}) };
+      const d = ctx.tira(8), fr = frattura(b, avv) ? 2 + (b.buff.lente ? ctx.tira(6) : 0) : 0, ev = { k: "collasso", tiri: [d], ...(fr ? { frattura: fr } : {}) };
       E.push(ev, ...danneggia(avv, d + fr, "forza", ev, ctx));
       if (avv.pv > 0) E.push(...statoSu(b, avv, "aggrava", ctx, "esposto"));
       if (--b.buff.collasso.cariche <= 0) delete b.buff.collasso;
     }
-    /* Armatura del sepolcro: all'inizio dei tuoi 3 turni, placche al massimo */
+    if (b.buff.barricata && --b.buff.barricata.cariche <= 0) delete b.buff.barricata;
+    /* Armatura del sepolcro: all'inizio dei tuoi 2 turni, placche al massimo */
     if (b.buff.sepolcro) { b.placche = PLACCHE_MAX; E.push({ k: "placche", tot: b.placche }); if (--b.buff.sepolcro.cariche <= 0) delete b.buff.sepolcro; }
     /* Costellazione rossa: all'inizio dei tuoi 3 turni una sfera fa 1d6 e applica Sanguinante; la terza aggrava */
     if (b.buff.costellazione && avv && avv.pv > 0) {
@@ -367,12 +368,12 @@
   }
   /* fine scontro: tornano i poteri per scontro, spariscono effetti e stati; il riposo ricarica i giornalieri */
   function fineScontro(b) { pronto(b); b.usati.scontro = {}; b.buff = {}; b.stati = {}; b.prossimiDadi = 0; b.marchio = false; b.marchia = false; b.immStordito = 0; b.nonCarica = 0; b.pronto = null;
-    b.scudoPF = null; b.spenti = {}; b.espostoPerenne = false; b.rapidaUsata = false; b.velenoPerenne = false;
+    b.scudoPF = null; b.spenti = {}; b.espostoPerenne = false; b.rapidaUsata = false; b.standardSpesa = false; b.velenoPerenne = false;
     b.cariche = {}; b.cinturoneUsato = false; b.segnoAttivo = false;
     b.slancio = false; b.slancioProssimo = false; b.lampo = false; b.lampoAttivo = false; b.radice = false; b.riduciTick = 0;
     if (b.immuniTemp) { for (const k of Object.keys(b.immuniTemp)) if (!(b.immuniEquip || []).includes(k)) b.immuni = (b.immuni || []).filter(x => x !== k); b.immuniTemp = {}; }
     if (b.immuniScontro) { b.immuni = (b.immuni || []).filter(k => !b.immuniScontro.includes(k) || (b.immuniEquip || []).includes(k)); b.immuniScontro = []; }
-    b.pestilenzaTurni = 0; b.copie = 0; b.specchio = false; b.svantaggio = 0; b.scintillaUsata = false; b.placche = 0; b.malusProssimo = 0; b.occhioUsato = false; b.senzaScampoUsato = false; b.sogliaUsata = false;
+    b.pestilenzaTurni = 0; b.copie = 0; b.specchio = false; b.svantaggio = 0; b.scintillaUsata = false; b.placche = 0; b.occhioUsato = false; b.senzaScampoUsato = false; b.sogliaUsata = false;
     if (b.bonusTsBase != null) { b.bonusTs = b.bonusTsBase; delete b.bonusTsBase; } }
   function riposo(b) { pronto(b); b.usati.giorno = {}; }
 
@@ -390,6 +391,7 @@
     if (p.tipo === "scontro" && b.usati.scontro[id]) return { ok: false, motivo: "giaUsatoScontro" };
     if (p.tipo === "giornaliero" && b.usati.giorno[id]) return { ok: false, motivo: "giaUsatoGiorno" };
     if (p.rapida && !rapidaLibera(b)) return { ok: false, motivo: "rapidaUsata" };
+    if (b.standardSpesa && !p.rapida && !(conRaffica(b, id) && rapidaLibera(b))) return { ok: false, motivo: "standardUsata" }; /* dopo Raffica resta solo la rapida */
     if (id === "bevi_elisir" && !(b.elisir > 0)) return { ok: false, motivo: "senzaElisir" };
     if (id === "grande_inganno" && !(b.copie > 0)) return { ok: false, motivo: "senzaCopie" };
     if ((id === "spirito_d_ossa" || id === "lama_d_osso") && !(b.placche > 0)) return { ok: false, motivo: "senzaPlacche" };
@@ -480,6 +482,7 @@
   }
   function attaccoBase(att, dif, ctx, opz) {
     pronto(att); pronto(dif); opz = opz || {};
+    if (att.standardSpesa) return { eventi: [{ k: "standardUsata", potere: "arma" }], rifiutato: true };
     const E = [{ k: "attaccoBase", chi: att.nome, arma: (att.arma && att.arma.nome) || "arma" }];
     let p = null;
     if (opz.poterArma) {
@@ -580,6 +583,10 @@
   /* pool degli scudi del Legno: 5 + k × livello */
   const pool = (b, k) => 5 + k * (b.liv || 1);
 
+  /* Raffica (Berserker): finché dura, gli attacchi a volontà si possono fare con l'azione rapida (opz.raffica) */
+  const DI_RAFFICA = ["colpo_poderoso", "colpo_di_mestiere"];
+  const conRaffica = (b, id) => !!(b.buff && b.buff.raffica) && DI_RAFFICA.includes(id);
+
   /* ---------- I poteri ---------- */
   /* opz: { sangueVersato: true } per pagare il 10% della salute massima e avere un dado in più (Monaco del Sangue, sopra il 50%).
      I poteri per scontro e giornalieri si consumano alla dichiarazione, anche se l'attacco manca (14/11). */
@@ -588,6 +595,12 @@
     const disp = disponibile(att, id);
     if (!disp.ok) return { eventi: [{ k: disp.motivo, potere: id }], rifiutato: true };
     const p = potere(id), E = [];
+    if (opz.auto && conRaffica(att, id) && rapidaLibera(att)) opz = { ...opz, raffica: true };
+    if (opz.raffica) {
+      if (!conRaffica(att, id)) return { eventi: [{ k: "senzaRaffica", potere: id }], rifiutato: true };
+      const rr = usaRapida(att, "raffica"); if (!rr.ok) return { eventi: rr.eventi, rifiutato: true };
+      E.push(...rr.eventi);
+    }
     if (p.tipo === "scontro") att.usati.scontro[id] = true;
     if (p.tipo === "giornaliero") att.usati.giorno[id] = true;
     if (p.rapida) att.rapidaUsata = true;
@@ -619,7 +632,7 @@
     /* danno senza tiro per colpire (regola 16/11): mai critico, nessun bonus di caratteristica o di oggetto; conMod resta 0 per tutti i poteri */
     const fisso = (n, dado, conMod, tipo, dadiPiu) => {
       const k2 = occhio() ? 2 : 1, t = tiraDadi(ctx, (n + prendiExtra()) * k2, dado), t2 = dadiPiu ? tiraDadi(ctx, dadiPiu.n * k2, dadiPiu.dado) : [];
-      const fr = frattura(att, dif) ? 2 : 0, m = conMod ? mDanno(att, { focus: true }) : 0;
+      const fr = frattura(att, dif) ? 2 + (att.buff.lente ? ctx.tira(6) : 0) : 0, m = conMod ? mDanno(att, { focus: true }) : 0;
       const e = { k: "dannoFisso", nome: id, tiri: t, dado, mod: m, ...(t2.length ? { tiriPiu: t2 } : {}), ...(fr ? { frattura: fr } : {}) };
       E.push(e, ...danneggia(dif, Math.max(1, somma(t) + somma(t2) + fr + m), tipo, e, ctx)); return e;
     };
@@ -641,11 +654,12 @@
       case "tocco_lenitivo": { E.push(...curaDiClasse(att)); const k = Object.keys(att.stati).find(x => P.ha(att, x)); if (k) E.push(P.togli(att, k)); break; }
 
       /* ---- Guerriero ---- */
-      case "colpo_di_mestiere": r = atk({ soloDado: true }); if (r.ok && vivo()) stato("applica"); break;
+      case "colpo_di_mestiere": r = atk({ soloDado: true }); if (r.ok && vivo()) stato("applica", statoArma(att), { turni: durataVol(att, statoArma(att)) }); break;
       /* Berserker */
       case "colpo_poderoso": atk({ bonusDanno: haStato(dif) ? 2 : 0 }); break;
       case "guardia_feroce": E.push(buff(att, "guardiaFeroce", { ca: 2, finoAlTurno: true })); break;
-      case "spezza_guardia": r = atk({ piuDadi: 1 }); if (r.ok && vivo()) stato("applica", "esposto"); break;
+      case "spezza_guardia": stato("applica", "esposto", { attr: "Agilità" }); break;
+      case "raffica": E.push(buff(att, "raffica", { turni: 3 })); break;
       case "colpo_crudele": r = atk({ piuDadi: 1 }); if (r.ok && vivo()) stato("aggrava"); break;
       case "caccia_al_ferito": r = atk({ piuDadi: vac ? 2 : 1 }); if (r.ok && vac) { dif.nonCarica = 1; E.push({ k: "nonCarica", turni: 1 }); } break;
       case "assalto_implacabile": /* due attacchi indipendenti */
@@ -653,14 +667,16 @@
         if (vivo()) { r = atk({}); if (r.ok && vivo()) stato("aggrava"); }
         break;
       case "colpo_del_boia": atk({ doppiDadi: true, autoCrit: vac }); break;
-      case "marchio_della_preda": dif.marchio = true; att.marchia = true; E.push({ k: "marchio" }); break;
+      case "marchio_della_preda": E.push(buff(att, "preda", { turni: 3 })); break;
       case "ferita_riaperta": {
         const k = statoArma(att), s = k && dif.stati[k] && dif.stati[k].turni > 0 ? dif.stati[k].turni : 0;
-        r = atk({ piuDadi: s }); if (r.ok && s) E.push(P.togli(dif, k));
+        r = atk({ piuDadi: 2 * s }); if (r.ok && s) E.push(P.togli(dif, k));
         break;
       }
       case "resa_dei_conti": for (let i = 0; i < 3 && vivo(); i++) atk({ autoCrit: vac }); break;
       /* Paladino */
+      case "sfida": E.push(...P.applica(dif, "indebolito", { senzaTs: true, turni: dif.statiCorti ? 1 : 2 })); fisso(1, 6, 0, null); att.prossimiDadi = Math.max(att.prossimiDadi || 0, 1); break;
+      case "bastione": E.push(buff(att, "bastione", { ca: 3, turni: 3 })); break;
       case "colpo_di_guardia": atk({ bonusDanno: att.colpitoUltimo ? 2 : 0 }); break;
       case "in_guardia": E.push(buff(att, "inGuardia", { ca: att.scudo ? 4 : 2, finoAlTurno: true })); break;
       case "ritorsione": E.push(buff(att, "ritorsione", { finoAlTurno: true })); break;
@@ -672,7 +688,7 @@
       }
       case "rappresaglia": E.push(buff(att, "rappresaglia", { finoAlTurno: true })); break;
       case "veglia_di_ferro":
-        E.push(buff(att, "veglia", { ca: 2, turni: 3 }));
+        E.push(buff(att, "veglia", { ca: 3, turni: 3 })); E.push(...P.applica(dif, "indebolito", { senzaTs: true, turni: dif.statiCorti ? 1 : 3 }));
         att.bonusTsBase = att.bonusTsBase != null ? att.bonusTsBase : (att.bonusTs || 0);
         att.bonusTs = att.bonusTsBase + 4; att.buff.veglia.ts = 4;
         break;
@@ -700,11 +716,11 @@
       case "tappeto_di_micelio": {
         const gia = P.ha(dif, "intossicato");
         r = atk({ ...IS, soloDado: true, tipo: "veleno" });
-        if (r.ok && vivo()) { stato("applica", "intossicato", { turni: durataVol(att, "intossicato") }); if (gia && P.ha(dif, "intossicato")) E.push(P.allunga(dif, "intossicato", 1)); }
+        if (r.ok && vivo()) { stato("applica", "indebolito", { turni: durataVol(att, "indebolito") }); if (gia && P.ha(dif, "intossicato")) E.push(P.allunga(dif, "intossicato", 1)); }
         break;
       }
       case "boleto_schiacciante": atk({ ...IS, piuDadi: 1, tipo: "veleno" }); break;
-      case "pelle_di_micelio": E.push(buff(att, "pelle", { ca: 2, turni: 3 })); break;
+      case "pelle_di_micelio": E.push(buff(att, "pelle", { ca: 2, finoAlTurno: true })); break;
       case "spore_del_morbo": stato("aggrava", "intossicato"); break; /* niente danno: aggrava e riporta il veleno alla durata piena */
       case "muffa_che_dilaga": E.push(buff(att, "muffa", { turni: 4 })); break; /* i tuoi 3 turni successivi */
       case "esalazione": /* senza tiro per colpire: un TS Vigore → Indebolito e Stordito (sui boss Indebolito); Intossicato in ogni caso */
@@ -730,13 +746,14 @@
         break;
 
       /* ---- Sciamano del Legno: contundente (Stordito / Commosso) e scudi di PF ---- */
-      case "colpo_di_nodo": r = atk({ ...IS, tipo: "contundente" }); if (r.ok && vivo()) stato("applica", "stordito"); break;
-      case "radice_inchiodante":
-        r = atk({ ...IS, soloDado: true, tipo: "contundente" });
-        if (r.ok && vivo()) { const com = P.grave(dif, "stordito"); stato("applica", "indebolito", { turni: durataVol(att, "indebolito") }); if (com && P.ha(dif, "indebolito")) E.push(P.allunga(dif, "indebolito", 1)); }
+      case "colpo_di_nodo": r = atk({ ...IS, tipo: "contundente" }); if (r.ok && vivo()) stato("applica", "stordito", { turniBoss: durataVol(att, "indebolito") }); break;
+      case "radice_inchiodante": {
+        const com = P.grave(dif, "stordito"); stato("applica", "indebolito", { turni: durataVol(att, "indebolito") });
+        if (com && P.ha(dif, "indebolito")) E.push(P.allunga(dif, "indebolito", 1));
         break;
-      case "pugno_di_quercia": atk({ ...IS, piuDadi: 1, tipo: "contundente" }); break;     /* a volontà dal 01/12: nessuno stato */
-      case "corteccia_viva": scudo(2, { turni: 3 }); break;                                /* per scontro dal 01/12: 3 turni */
+      }
+      case "pugno_di_quercia": r = atk({ ...IS, piuDadi: 1, tipo: "contundente" }); if (r.ok && vivo()) stato("aggrava", "stordito"); break;
+      case "corteccia_viva": scudo(1); break;
       case "radici_avvolgenti": E.push(buff(att, "radici", { ca: 2, turni: 3 })); stato("applica", "indebolito"); break;
       case "ghianda_esplosiva": E.push(buff(att, "ghianda", {})); break;
       case "corteccia_nuova": {
@@ -746,7 +763,7 @@
         if (att.colpitoUltimo) stato("applica", "indebolito");
         break;
       }
-      case "corazza_di_quercia": stato("aggrava", "stordito"); scudo(3, { scontro: true, sostituisci: true }); E.push(buff(att, "corazza", { ca: 2, turni: 999 })); break;
+      case "corazza_di_quercia": stato("aggrava", "stordito"); scudo(3, { turni: 3, sostituisci: true }); E.push(buff(att, "corazza", { ca: 2, turni: 3 })); break;
       case "schianto_della_quercia": r = atk({ ...IS, piuDadi: 3, tipo: "contundente" }); if (r.ok && vivo()) stato("aggrava", "stordito"); break;
       case "pioggia_di_rami": E.push(buff(att, "rami", { cariche: 3 })); break;
       case "radice_madre": E.push(buff(att, "radiceMadre", { turni: 999 })); break;
@@ -758,6 +775,7 @@
       case "campo_di_peso": E.push(buff(att, "campo", { ca: 2, finoAlTurno: true })); break;
       case "schianto": r = atk({ ...I, tipo: "forza", piuDadi: 1 }); if (r.ok && vivo()) stato("aggrava", "esposto"); break;
       case "lancia_di_realta": r = atk({ ...I, tipo: "forza", piuDadi: 2 }); if (r.ok && vivo()) stato("applica", "esposto"); break;
+      case "lente_di_frattura": E.push(buff(att, "lente", { turni: 4 })); if (vivo()) stato("applica", "esposto"); break;
       case "spezzare_la_materia": atk({ ...I, tipo: "forza", piuDadi: 1, ignoraRes: true }); break;
       case "doppia_frattura": atk({ ...I, tipo: "forza", piuDadi: P.grave(dif, "esposto") ? 2 : 0 }); break;
       case "sovraccarico": fisso(2, 8, 0, "forza"); if (vivo()) stato("aggrava", "esposto"); break;
@@ -767,11 +785,7 @@
 
       /* ---- Arcanista dell'Illusione: psichico, Copie ---- */
       case "dardo_fantasma": atk({ ...I, tipo: "psichico", dadoExtra: att.copie > 0 ? 4 : 0 }); break;
-      case "sussurro_illusorio": {
-        r = atk({ ...I, dado: 6, soloDado: true, tipo: "psichico" });
-        if (r.ok && vivo()) { stato("applica", "indebolito"); copia(1); } /* 15/11: la Copia nasce a ogni colpo a segno (era solo su un Indebolito) */
-        break;
-      }
+      case "sussurro_illusorio": copia(1); break;
       case "riflessi": E.push(buff(att, "riflessi", { ca: 2, finoAlTurno: true })); break;
       case "frantumare": {
         const n = att.copie || 0; att.copie = 0; E.push({ k: "copieConsumate", n });
@@ -797,7 +811,7 @@
       case "crosta": E.push(buff(att, "crosta", { ca: 2, finoAlTurno: true })); break;
       case "ebollizione": r = atk({ ...I, tipo: "sangue", piuDadi: 1 }); if (r.ok && vivo()) stato("aggrava", "sanguinante"); break;
       case "meteora_di_sangue": r = atk({ ...I, tipo: "sangue", piuDadi: 1, critDa: P.ha(dif, "sanguinante") ? 19 : 20 }); if (r.ok && vivo()) stato("applica", "esposto"); break;
-      case "lancia_di_sangue": atk({ ...I, tipo: "sangue", piuDadi: 2 }); break;
+      case "lancia_di_sangue": r = atk({ ...I, tipo: "sangue", piuDadi: 3 }); if (r.ok && vivo()) stato("applica", "esposto"); break;
       case "costellazione_rossa": E.push(buff(att, "costellazione", { cariche: 3 })); break;
       case "cuore_spezzato": {
         stato("aggrava", "sanguinante");
@@ -822,14 +836,14 @@
 
       /* ---- Monaco delle Ossa: ossa, placche ---- */
       case "lancia_d_ossa": atk({ ...I, tipo: "ossa", critDa: 19, gabbia: true }); break;
-      case "spine_d_ossa": r = atk({ ...I, dado: 6, soloDado: true, tipo: "ossa", gabbia: true }); if (r.ok && vivo()) stato("applica", "indebolito"); placca(1); break;
-      case "armatura_d_ossa": fisso(1, 4, 0, "ossa"); E.push(buff(att, "armaturaOssa", { ca: 2, finoAlTurno: true })); placca(1); break;
+      case "spine_d_ossa": stato("applica", "indebolito"); placca(1); break;
+      case "armatura_d_ossa": E.push(buff(att, "armaturaOssa", { ca: 2, finoAlTurno: true })); placca(1); break;
       case "spirito_d_ossa": { const n = att.placche; att.placche = 0; E.push({ k: "placcheSpese", n }); fisso(n, 8, 0, "ossa"); break; } /* 22/11: d8 per placca, senza Spirito (regola 16/11) */
       case "lama_d_osso": att.placche--; r = atk({ piuDadi: 2 }); if (r.ok) placca(1); break;
-      case "barricata_di_costole": att.placche = PLACCHE_MAX; dif.malusProssimo = 2; E.push({ k: "placche", tot: att.placche }, { k: "barricata" }); break;
+      case "barricata_di_costole": att.placche = PLACCHE_MAX; att.buff.barricata = { cariche: 2 }; E.push({ k: "placche", tot: att.placche }, { k: "barricata" }); break;
       case "decrepitezza": stato("applica", "indebolito"); stato("applica", "esposto"); placca(1); break;
       case "prigione_d_ossa": stato("applica", "stordito"); if (vivo()) E.push(...P.applica(dif, "esposto", { senzaTs: true })); break;
-      case "armatura_del_sepolcro": E.push(buff(att, "sepolcro", { cariche: 3 })); break;
+      case "armatura_del_sepolcro": E.push(buff(att, "sepolcro", { cariche: 2 })); break;
       case "armatura_spezzata": E.push(buff(att, "spezzata", {})); break;
       case "armata_dei_morti": fisso(4, 8, 0, "ossa"); if (vivo()) stato("applica", "stordito"); break; /* senza consumare le placche (11/11) */
       /* Ultimo colpo (Lascito di Dafne): garantito, dado dell'arma + 2 dadi, niente bonus né critico; Esposto poi Scoperto senza TS */
@@ -848,7 +862,10 @@
     if (!vac && P.vacillante(dif) && dif.pv > 0 && aldo && att.liv >= 4 && !att.senzaScampoUsato && !opz.gratis) {
       att.senzaScampoUsato = true; E.push({ k: "senzaScampo" }, ...colpoGratuito(att, dif, ctx, { nome: "senza_scampo" }));
     }
-    return { eventi: E };
+    /* il turno continua dopo un'azione rapida, dopo Raffica (se la rapida è libera) e dopo un colpo rapido di Raffica */
+    if (id === "raffica" && rapidaLibera(att)) att.standardSpesa = true;
+    const continua = !!(p.rapida || (id === "raffica" && att.standardSpesa) || (opz.raffica && !att.standardSpesa));
+    return { eventi: E, continua };
   }
   /* il potere a volontà di offesa (il primo della specializzazione) */
   function offesaDi(b) { const s = CATALOGO.specDi && CATALOGO.specDi(CATALOGO.classeDi(b.spec), b.spec); return s ? s.volonta[0] : null; }
@@ -861,7 +878,7 @@
   /* Infuso (Sciamano, privilegio del livello 5, al riposo): un elisir di salute, massimo 2 portati */
   function preparaInfuso(b) { b.elisir = Math.min(2, (b.elisir || 0) + 1); return b.elisir; }
 
-  const API = { STATO_ARMA, statoArma, ca, attacco, usa, disponibile, inizioTurno, fineTurno, fineScontro, riposo, preparaInfuso, preparaScontro, offesaDi, statoSu, danneggia, fonteDi,
+  const API = { conRaffica, STATO_ARMA, statoArma, ca, attacco, usa, disponibile, inizioTurno, fineTurno, fineScontro, riposo, preparaInfuso, preparaScontro, offesaDi, statoSu, danneggia, fonteDi,
     usaRapida, rapidaLibera, cambiaArma, cambiaFaccia, beviPozione, colpoGratuito, spegni, cura, dadoIncanto,
     attaccoBase, disponibileArma, potereArma, usaOggetto, disponibileOggetto, primoPasso, haPrimoPasso, FAMIGLIE_ELISIR, beviElisirStato, POTERI_SET, disponibileSet, usaSet };
   root.Scontro = API;

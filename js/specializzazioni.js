@@ -26,26 +26,29 @@
     tocco_lenitivo: P("Tocco lenitivo", "scontro", "Costa l'azione: ti curi di 1/4 della salute massima e togli uno stato."),
 
     /* ================= GUERRIERO (Vigore): l'arma decide lo stato ================= */
-    colpo_di_mestiere: V("Colpo di mestiere", "controllo", "Solo il dado dell'arma; applica lo stato dell'arma."),
+    colpo_di_mestiere: V("Colpo di mestiere", "controllo", "Solo il dado dell'arma; applica lo stato dell'arma per 2 turni."),
     /* ---- Berserker (offensiva, ex Esecutore) ---- */
     colpo_poderoso: V("Colpo poderoso", "offesa", "Dado dell'arma + Vigore; +2 danni se il bersaglio ha già uno stato."),
-    guardia_feroce: V("Guardia feroce", "difesa", "+2 CA fino al tuo turno; se il nemico ti manca, contrattacco con il dado dell'arma che applica lo stato dell'arma."),
-    spezza_guardia: P("Spezza-guardia", "scontro", "Attacco con un dado di danno in più; se colpisce, Esposto."),
+    guardia_feroce: V("Guardia feroce", "difesa", "+2 CA fino al tuo turno; se il nemico ti manca, il tuo prossimo attacco ha un dado di danno in più."),
+    spezza_guardia: P("Spezza-guardia", "scontro", "Senza danno: TS Agilità, Esposto per 3 turni."),
+    raffica: P("Raffica", "scontro", "Per 3 turni, compreso questo, i tuoi attacchi a volontà costano un'azione rapida."),
     colpo_crudele: P("Colpo crudele", "scontro", "Attacco con un dado di danno in più; aggrava lo stato dell'arma."),
     caccia_al_ferito: P("Caccia al ferito", "scontro", "Attacco con un dado di danno in più; se il bersaglio è Vacillante, un altro dado di danno in più e non può caricare un colpo nel suo prossimo turno."),
-    ferita_riaperta: P("Ferita riaperta", "scontro", "Se il bersaglio ha lo stato dell'arma: +1 dado per ogni turno che gli resta, poi lo stato finisce."),
+    ferita_riaperta: P("Ferita riaperta", "giornaliero", "Attacco con 2 dadi in più per ogni turno che resta allo stato dell'arma, poi lo stato finisce."),
     assalto_implacabile: P("Assalto implacabile", "giornaliero", "Due attacchi: il primo applica lo stato dell'arma, il secondo lo aggrava."),
     colpo_del_boia: P("Colpo del boia", "giornaliero", "Doppio dei dadi; critico automatico se il bersaglio è Vacillante."),
-    marchio_della_preda: P("Marchio della preda", "giornaliero", "Il bersaglio è marchiato per lo scontro: +1d4 a tutti i tuoi attacchi contro di lui."),
+    marchio_della_preda: P("Marchio della preda", "scontro", "Per 3 turni +1d6 a tutti i tuoi attacchi."),
     resa_dei_conti: P("Resa dei conti", "giornaliero", "Tre attacchi; se il bersaglio è Vacillante, sono tutti critici."),
     /* ---- Paladino (difensiva, ex Difensore / Sentinella) ---- */
+    sfida: V("Sfida", "controllo", "Senza tiro per colpire e senza TS: 1d6 di danno, il nemico è Indebolito per 2 turni e il tuo prossimo attacco ha un dado di danno in più."),
     colpo_di_guardia: V("Colpo di guardia", "offesa", "Dado dell'arma + Vigore; +2 danni se il nemico ti ha colpito nel suo ultimo turno."),
-    in_guardia: V("In guardia", "difesa", "+2 CA fino al tuo turno (+4 con lo scudo); se il nemico ti manca, contrattacco con il dado dell'arma."),
-    ritorsione: P("Ritorsione", "scontro", "Costa l'azione: il primo colpo che subisci fa 0; contrattacco a danno pieno che aggrava lo stato dell'arma."),
+    in_guardia: V("In guardia", "difesa", "+2 CA fino al tuo turno (+4 con lo scudo); se il nemico ti manca, il tuo prossimo attacco ha un dado di danno in più."),
+    ritorsione: P("Parata perfetta", "scontro", "Il primo colpo che subisci fa 0 e il nemico è Indebolito per 2 turni."),
+    bastione: P("Bastione", "scontro", "Per 3 turni +3 CA e −2 ai danni dei colpi subiti."),
     rintocco: P("Rintocco", "scontro", "Attacco; se colpisce, applica lo stato dell'arma (o lo aggrava) e Indebolito; +2 CA fino al tuo turno."),
     rappresaglia: P("Rappresaglia", "scontro", "Costa l'azione: fino al tuo turno, ogni volta che il nemico ti colpisce, contrattacchi con il dado dell'arma e applichi lo stato dell'arma."),
     spezza_carica: P("Spezza-carica", "scontro", "Attacco con un dado di danno in più; se il nemico ha un colpo caricato o un attacco speciale pronto, lo perde e diventa Indebolito; altrimenti aggrava lo stato dell'arma."),
-    veglia_di_ferro: P("Veglia di ferro", "giornaliero", "Per 3 turni +2 CA e +4 ai tiri salvezza; In guardia contrattacca anche se vieni colpito, e il contrattacco aggrava lo stato dell'arma."),
+    veglia_di_ferro: P("Veglia di ferro", "giornaliero", "Per 3 turni +3 CA e +4 ai tiri salvezza; il nemico è Indebolito."),
     rivalsa: P("Rivalsa", "giornaliero", "Attacco + metà del danno subito dall'ultimo turno del nemico (tutto se sei Vacillante); aggrava lo stato dell'arma."),
     ultimo_baluardo: P("Ultimo baluardo", "giornaliero", "Per 3 turni, la prima volta che un colpo ti porterebbe a 0 resti a 1; ogni colpo che subisci dà +1 dado al tuo prossimo attacco (massimo 3)."),
     silenzio_della_casa: P("Silenzio della casa", "giornaliero", "Attacco con due dadi di danno in più che aggrava lo stato dell'arma; per 2 turni il nemico non può caricare né usare attacchi speciali; per 3 turni +2 CA."),
@@ -53,9 +56,9 @@
     /* ================= SCIAMANO (Agilità) ================= */
     /* ---- Funghi (offensiva, ex Spore): il veleno ---- */
     puntura_di_mandragora: V("Puntura di mandragora", "offesa", "Dado dell'arma (o del focus, se più alto) + Agilità, applica Intossicato per 2 turni."),
-    tappeto_di_micelio: V("Tappeto di micelio", "controllo", "Solo il dado dell'arma (o del focus, se più alto), applica Intossicato per 2 turni; se il bersaglio è già Intossicato, il veleno dura 1 turno in più."),
+    tappeto_di_micelio: V("Tappeto di micelio", "controllo", "Solo il dado dell'arma (o del focus, se più alto), applica Indebolito per 2 turni; se il bersaglio è Intossicato, il veleno dura 1 turno in più."),
     boleto_schiacciante: V("Boleto schiacciante", "offesa", "Un dado di danno in più (arma o focus, se più alto) + Agilità; non applica stati."),
-    pelle_di_micelio: P("Pelle di micelio", "scontro", "Per 3 turni +2 CA; chi ti colpisce diventa Intossicato."),
+    pelle_di_micelio: V("Pelle di micelio", "difesa", "+2 CA fino al tuo turno; chi ti colpisce diventa Intossicato."),
     spore_del_morbo: P("Spore del morbo", "scontro", "Senza tiro per colpire e senza danno: aggrava il veleno e lo riporta alla durata piena."),
     muffa_che_dilaga: P("Muffa che dilaga", "scontro", "Per 3 turni ogni tuo colpo a segno applica Intossicato e allunga di 1 turno il veleno in corso."),
     esalazione: P("Esalazione", "scontro", "Senza tiro per colpire: TS Vigore → Indebolito e Stordito (sui boss Indebolito); applica Intossicato in ogni caso."),
@@ -65,14 +68,14 @@
     pestilenza: P("Pestilenza", "giornaliero", "Per lo scontro il veleno sul bersaglio non scade."),
     marea_di_putrefazione: P("Marea di putrefazione", "giornaliero", "Aggrava il veleno; per 3 turni fa il doppio dei dadi (4 turni se il bersaglio è Vacillante)."),
     /* ---- Legno (difensiva, nuova): contundente e scudi di PF; pool = 5 + k × livello (k: 1 a volontà, 2 per scontro, 3 giornaliero) ---- */
-    colpo_di_nodo: V("Colpo di nodo", "offesa", "Dado dell'arma (o del focus, se più alto) + Agilità, contundente; applica Stordito."),
-    radice_inchiodante: V("Radice inchiodante", "controllo", "Solo il dado dell'arma (o del focus, se più alto), contundente; applica Indebolito per 2 turni; se il bersaglio è Commosso, dura 1 turno in più."),
-    pugno_di_quercia: V("Pugno di quercia", "offesa", "Un dado di danno in più (arma o focus, se più alto) + Agilità, contundente; non applica stati."),
-    corteccia_viva: P("Corteccia viva", "scontro", "Scudo di 5 + 2 × livello PF per 3 turni; se assorbe per intero un colpo, chi ti ha colpito è Indebolito."),
+    colpo_di_nodo: V("Colpo di nodo", "offesa", "Dado dell'arma (o del focus, se più alto) + Agilità, contundente; applica Stordito (sui boss Indebolito per 2 turni)."),
+    radice_inchiodante: V("Radice inchiodante", "controllo", "Senza danno: Indebolito per 2 turni; se il bersaglio è Commosso, dura 1 turno in più."),
+    pugno_di_quercia: P("Pugno di quercia", "scontro", "Attacco con un dado di danno in più, contundente; aggrava lo stato contundente."),
+    corteccia_viva: V("Corteccia viva", "difesa", "Scudo di 5 + livello PF fino al tuo turno; se assorbe per intero un colpo, chi ti ha colpito è Indebolito."),
     radici_avvolgenti: P("Radici avvolgenti", "scontro", "Per 3 turni +2 CA; il nemico è Indebolito."),
-    ghianda_esplosiva: P("Ghianda esplosiva", "scontro", "Trappola, senza danno: al prossimo attacco del nemico aggrava lo stato contundente."),
+    ghianda_esplosiva: P("Ghianda esplosiva", "scontro", "Trappola: al prossimo attacco del nemico 1d6 senza tiro per colpire e aggrava lo stato contundente."),
     corteccia_nuova: P("Corteccia nuova", "scontro", "Costa l'azione: lo scudo attivo torna al massimo (o nasce quello a volontà); il nemico che ti ha colpito per ultimo è Indebolito."),
-    corazza_di_quercia: P("Corazza di quercia", "giornaliero", "Aggrava lo stato contundente; scudo di 5 + 3 × livello PF e +2 CA per tutto lo scontro."),
+    corazza_di_quercia: P("Corazza di quercia", "giornaliero", "Aggrava lo stato contundente; per 3 turni scudo di 5 + 3 × livello PF e +2 CA."),
     schianto_della_quercia: P("Schianto della quercia", "giornaliero", "Attacco con tre dadi di danno in più, contundente; aggrava lo stato contundente."),
     pioggia_di_rami: P("Pioggia di rami", "giornaliero", "Per i tuoi 3 turni successivi, all'inizio del turno 1d6 senza tiro per colpire, applica o aggrava lo stato contundente."),
     radice_madre: P("Radice madre", "giornaliero", "Per lo scontro Scorza viva recupera 4 PF invece di 2."),
@@ -84,6 +87,7 @@
     gravita: V("Gravità", "controllo", "1d6 di forza senza tiro per colpire, applica Indebolito; se il bersaglio è Esposto, dura 1 turno in più."),
     campo_di_peso: V("Campo di peso", "difesa", "+2 CA fino al tuo turno; se il nemico ti manca, 1d4 di forza senza tiro per colpire."),
     schianto: P("Schianto", "scontro", "Attacco con un dado di danno in più, aggrava l'Esposto."),
+    lente_di_frattura: P("Lente di frattura", "scontro", "Applica Esposto; per 3 turni +1d6 ai tuoi poteri contro un bersaglio Esposto o Scoperto."),
     lancia_di_realta: P("Lancia di realtà", "scontro", "Attacco con due dadi di danno in più, applica Esposto."),
     spezzare_la_materia: P("Spezzare la materia", "scontro", "Attacco con un dado di danno in più; ignora le resistenze del bersaglio (non le immunità)."),
     doppia_frattura: P("Doppia frattura", "scontro", "Attacco; se il bersaglio è già Scoperto, due dadi di danno in più."),
@@ -93,7 +97,7 @@
     annullamento: P("Annullamento", "giornaliero", "4d8 di forza senza tiro per colpire, aggrava l'Esposto; se il bersaglio è già Scoperto, 2 dadi di danno in più."),
     /* ---- Illusione (difensiva): danno psichico, Copie deterministiche ---- */
     dardo_fantasma: V("Dardo fantasma", "offesa", "Dado dell'arma (o del focus, se più alto) + Mente, psichico; +1d4 se hai almeno una Copia."),
-    sussurro_illusorio: V("Sussurro illusorio", "controllo", "Solo 1d6 psichico, applica Indebolito; se colpisce, nasce una Copia."),
+    sussurro_illusorio: V("Sussurro illusorio", "controllo", "Senza tiro e senza danno: nasce una Copia."),
     riflessi: V("Riflessi", "difesa", "+2 CA fino al tuo turno; se il nemico ti manca, nasce una Copia."),
     frantumare: P("Frantumare", "scontro", "Consumi tutte le Copie: 1d6 per Copia, senza tiro per colpire; con 3 Copie anche Esposto."),
     labirinto: P("Labirinto", "scontro", "TS Mente → Stordito (sui boss Indebolito); nasce una Copia."),
@@ -101,7 +105,7 @@
     specchio_rotto: P("Specchio rotto", "scontro", "Nasce una Copia; la prossima Copia distrutta rimanda al nemico il danno pieno del colpo (metà sui boss)."),
     incubo: P("Incubo", "giornaliero", "2d8, +1d6 per Copia senza consumarle; TS Spirito → Impaurito."),
     dado_truccato: P("Dado truccato", "giornaliero", "Per 3 turni il nemico tira due d20 per colpire e tiene il peggiore (2 turni sui boss)."),
-    teatro_di_specchi: P("Teatro di specchi", "giornaliero", "Copie al massimo; per 3 turni ogni Copia distrutta esplode con 1d6 su chi l'ha colpita."),
+    teatro_di_specchi: P("Teatro di specchi", "giornaliero", "Copie al massimo; per 3 turni ogni Copia distrutta esplode con 1d8 invece di 1d4."),
     grande_inganno: P("Il Grande Inganno", "giornaliero", "Consumi tutte le Copie (almeno 1): 2d8 per Copia, senza tiro per colpire; per 2 turni il nemico tira due d20 per colpire e tiene il peggiore."),
 
     /* ================= MONACO (Spirito) ================= */
@@ -111,22 +115,22 @@
     crosta: V("Crosta", "difesa", "+2 CA fino al tuo turno; chi ti colpisce diventa Sanguinante."),
     ebollizione: P("Ebollizione", "scontro", "Attacco con un dado di danno in più, aggrava il sanguinamento."),
     meteora_di_sangue: P("Meteora di sangue", "scontro", "Attacco con un dado di danno in più, Esposto; critico con 19-20 se il bersaglio sanguina."),
-    lancia_di_sangue: P("Lancia di sangue", "scontro", "Attacco con due dadi di danno in più (con Sangue versato, tre)."),
+    lancia_di_sangue: P("Lancia di sangue", "giornaliero", "Attacco con tre dadi di danno in più, applica Esposto."),
     costellazione_rossa: P("Costellazione rossa", "scontro", "Per i tuoi 3 turni successivi, all'inizio del turno una sfera fa 1d6 e applica Sanguinante; la terza aggrava."),
     cuore_spezzato: P("Cuore spezzato", "giornaliero", "Aggrava il sanguinamento, poi il bersaglio subisce subito il doppio dei turni che gli restano e lo stato finisce."),
-    sangue_in_piena: P("Sangue in piena", "giornaliero", "Per 3 turni i tuoi attacchi fanno un dado di danno in più e ogni colpo a segno aggrava il sanguinamento."),
+    sangue_in_piena: P("Sangue in piena", "scontro", "Per 3 turni i tuoi attacchi fanno un dado di danno in più e ogni colpo a segno applica Sanguinante."),
     vincolo_di_sangue: P("Vincolo di sangue", "giornaliero", "TS Spirito → per 3 turni il bersaglio subisce anche la metà del danno che subisci tu (escluso Sangue versato)."),
     marea_cremisi: P("Marea cremisi", "giornaliero", "4d8 senza tiro per colpire, aggrava il sanguinamento; se è già Emorragia, la durata raddoppia (6 turni)."),
     /* ---- Ossa (difensiva, ex Ossomante): placche d'ossa, massimo 3, ognuna riduce 3 + 1 per livello oltre il primo ---- */
     lancia_d_ossa: V("Lancia d'ossa", "offesa", "Dado dell'arma (o del focus, se più alto) + Spirito, ossa; critico con 19-20."),
-    spine_d_ossa: V("Spine d'ossa", "controllo", "Solo 1d6, applica Indebolito; nasce una placca."),
-    armatura_d_ossa: V("Armatura d'ossa", "difesa", "Strappi le ossa al nemico: 1d4 senza tiro per colpire, +2 CA fino al tuo turno, nasce una placca."),
+    spine_d_ossa: V("Spine d'ossa", "controllo", "Senza danno: applica Indebolito; nasce una placca."),
+    armatura_d_ossa: V("Armatura d'ossa", "difesa", "+2 CA fino al tuo turno; nasce una placca."),
     spirito_d_ossa: P("Spirito d'ossa", "scontro", "Spendi tutte le placche (almeno 1): 1d8 per placca, senza tiro per colpire."),
     lama_d_osso: P("Lama d'osso", "scontro", "Spendi 1 placca: attacco con l'arma con due dadi di danno in più; se colpisce, la placca torna."),
-    barricata_di_costole: P("Barricata di costole", "scontro", "Costa l'azione: placche al massimo; il prossimo attacco del nemico ha −2 per colpire."),
+    barricata_di_costole: P("Barricata di costole", "scontro", "Placche al massimo; per 2 turni il nemico ha −2 per colpire."),
     decrepitezza: P("Decrepitezza", "scontro", "TS Vigore → Indebolito ed Esposto insieme; nasce una placca."),
     prigione_d_ossa: P("Prigione d'ossa", "giornaliero", "TS Vigore → Stordito (sui boss Indebolito); in ogni caso Esposto per 3 turni."),
-    armatura_del_sepolcro: P("Armatura del sepolcro", "giornaliero", "Per 3 turni, all'inizio di ogni tuo turno, placche al massimo."),
+    armatura_del_sepolcro: P("Armatura del sepolcro", "giornaliero", "Per 2 turni, all'inizio di ogni tuo turno, placche al massimo."),
     armatura_spezzata: P("Armatura spezzata", "giornaliero", "Per lo scontro, ogni placca che si spezza fa 1d6 a chi l'ha colpita."),
     armata_dei_morti: P("Armata dei morti", "giornaliero", "Le ossa dei morti di Casa Vespera si sollevano: 4d8 senza tiro per colpire, senza consumare le placche; Stordito (sui boss Indebolito).")
   };
@@ -156,50 +160,50 @@
   };
   const LIV_VIA = 2;
   /* Poteri usciti dal catalogo il 01/12/2026 (Sciamano, struttura 3-3-3): restano nel motore come riserva per oggetti, set e pergamene, ancora da riscrivere */
-  const RISERVA = ["muffa_che_dilaga", "cisti_parassita", "pestilenza", "corteccia_nuova", "corazza_di_quercia", "radice_madre"];
+  const RISERVA = ["boleto_schiacciante", "radice_madre", "caccia_al_ferito", "rappresaglia", "lancia_di_realta"];
 
   const S = (nome, ruolo, descr, volonta, scontro, giornalieri, fissi, regola) => ({ nome, ruolo, descr, volonta, scontro, giornalieri, fissi, ...(regola ? { regola } : {}) });
   const SPEC = {
     Soldato: {
       classe: { privilegi: { 1: "furia", 3: "mente_incrollabile", 5: "secondo_vento" } },
       berserker: S("Berserker", "offensiva", "Logora con lo stato dell'arma e finisce i nemici Vacillanti.",
-        ["colpo_poderoso", "colpo_di_mestiere", "guardia_feroce"], ["spezza_guardia", "colpo_crudele", "caccia_al_ferito"], ["assalto_implacabile", "colpo_del_boia"],
-        { giornaliero: "marchio_della_preda", scontro: "ferita_riaperta", finale: "resa_dei_conti" }),
+        ["colpo_poderoso", "colpo_di_mestiere", "guardia_feroce"], ["spezza_guardia", "raffica", "marchio_della_preda"], ["assalto_implacabile", "colpo_del_boia"],
+        { giornaliero: "ferita_riaperta", scontro: "colpo_crudele", finale: "resa_dei_conti" }),
       paladino: S("Paladino", "difensiva", "Incassa, contrattacca e toglie al nemico i suoi colpi migliori.",
-        ["colpo_di_guardia", "colpo_di_mestiere", "in_guardia"], ["ritorsione", "rintocco", "rappresaglia"], ["veglia_di_ferro", "rivalsa"],
+        ["colpo_di_guardia", "sfida", "in_guardia"], ["bastione", "rintocco", "ritorsione"], ["veglia_di_ferro", "rivalsa"],
         { giornaliero: "ultimo_baluardo", scontro: "spezza_carica", finale: "silenzio_della_casa" })
     },
     Forestiero: {
       classe: { privilegi: { 1: "radici_profonde", 3: "legame_sottobosco", 5: "bevi_elisir" } },
       funghi: S("Funghi", "offensiva", "Il veleno che uccide: logoramento puro, il veleno diventa danno.",
-        ["puntura_di_mandragora", "tappeto_di_micelio", "boleto_schiacciante"], ["pelle_di_micelio", "esalazione", "spore_del_morbo"], ["cuore_di_tossina", "sciame_putrido"],
-        { finale: "marea_di_putrefazione" }),
+        ["puntura_di_mandragora", "tappeto_di_micelio", "pelle_di_micelio"], ["esalazione", "spore_del_morbo", "muffa_che_dilaga"], ["cuore_di_tossina", "sciame_putrido"],
+        { giornaliero: "pestilenza", scontro: "cisti_parassita", finale: "marea_di_putrefazione" }),
       legno: S("Legno", "difensiva", "La corteccia che assorbe e il contundente del legno; niente cure.",
-        ["colpo_di_nodo", "radice_inchiodante", "pugno_di_quercia"], ["corteccia_viva", "radici_avvolgenti", "ghianda_esplosiva"], ["schianto_della_quercia", "pioggia_di_rami"],
-        { finale: "foresta_che_avanza" },
+        ["colpo_di_nodo", "radice_inchiodante", "corteccia_viva"], ["radici_avvolgenti", "pugno_di_quercia", "ghianda_esplosiva"], ["corazza_di_quercia", "schianto_della_quercia"],
+        { giornaliero: "pioggia_di_rami", scontro: "corteccia_nuova", finale: "foresta_che_avanza" },
         "Scudi di PF: il danno riduce prima lo scudo, poi la salute; un solo scudo alla volta. Scorza viva: lo scudo che dura più turni recupera 2 PF all'inizio del tuo turno.")
     },
     Sapiente: {
       classe: { privilegi: { 1: "ultima_scintilla", 3: "pozzo_arcano", 5: "coagulo" } },
       realta: S("Realtà", "offensiva", "La realtà si incrina e si spezza: la forza applica Esposto e lo sfrutta.",
-        ["colpo_di_forza", "gravita", "campo_di_peso"], ["schianto", "lancia_di_realta", "spezzare_la_materia"], ["sovraccarico", "collasso_gravitazionale"],
+        ["colpo_di_forza", "gravita", "campo_di_peso"], ["schianto", "lente_di_frattura", "spezzare_la_materia"], ["sovraccarico", "collasso_gravitazionale"],
         { giornaliero: "punto_di_rottura", scontro: "doppia_frattura", finale: "annullamento" },
         "Frattura: i tuoi poteri fanno +2 danni a un bersaglio Esposto o Scoperto."),
       illusione: S("Illusione", "difensiva", "Inganna il nemico con le Copie, che alla fine diventano danno psichico.",
         ["dardo_fantasma", "sussurro_illusorio", "riflessi"], ["frantumare", "labirinto", "sdoppiamento"], ["incubo", "dado_truccato"],
         { giornaliero: "teatro_di_specchi", scontro: "specchio_rotto", finale: "grande_inganno" },
-        "Copie: massimo 3. Un colpo su di te colpisce una Copia: metà danno, la Copia svanisce, chi l'ha colpita è Indebolito.")
+        "Copie: massimo 3. Un colpo su di te colpisce una Copia: metà danno, la Copia svanisce, chi l'ha colpita è Indebolito e subisce 1d4 psichico.")
     },
     Accolito: {
       classe: { privilegi: { 1: "eredita_sepolcro", 3: "ultimo_servizio", 5: "tocco_lenitivo" } },
       sangue: S("Sangue", "offensiva", "Dardi e lance di sangue; non si cura.",
-        ["dardo_di_sangue", "frusta_cremisi", "crosta"], ["ebollizione", "meteora_di_sangue", "lancia_di_sangue"], ["cuore_spezzato", "sangue_in_piena"],
+        ["dardo_di_sangue", "frusta_cremisi", "crosta"], ["ebollizione", "meteora_di_sangue", "sangue_in_piena"], ["cuore_spezzato", "lancia_di_sangue"],
         { giornaliero: "vincolo_di_sangue", scontro: "costellazione_rossa", finale: "marea_cremisi" },
         "Sangue versato: sopra il 50% della salute, una volta per turno, paghi il 10% della salute massima (per eccesso) per un dado di danno in più; da Vacillante il dado è gratis."),
       ossa: S("Ossa", "difensiva", "Accumula placche d'ossa attorno all'armatura e le scarica come armi.",
         ["lancia_d_ossa", "spine_d_ossa", "armatura_d_ossa"], ["spirito_d_ossa", "lama_d_osso", "barricata_di_costole"], ["prigione_d_ossa", "armatura_del_sepolcro"],
         { giornaliero: "armatura_spezzata", scontro: "decrepitezza", finale: "armata_dei_morti" },
-        "Placche d'ossa: massimo 3; un colpo subito ne spezza una e riduce il danno di 3 + 1 per livello oltre il primo.")
+        "Placche d'ossa: massimo 3; un colpo subito ne spezza una e riduce il danno di 3 + 1 ogni due livelli (3, 3, 4, 4, 5).")
     }
   };
   /* 20/11: descrizione lunga per la creazione (Francesco: niente «offensiva / difensiva», il giocatore capisce leggendo) */

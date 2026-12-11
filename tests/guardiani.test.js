@@ -87,7 +87,7 @@
   });
   caso("Sovrano: due barre (70 + 40), CA 16 / 15 / 14 / 13, mappa della cenere e della carne", () => {
     const s = N.crea("sovrano"), p = pg();
-    eq([s.pv, S.ca(s), s.res.sangue, s.res.contundente, s.statiCorti], [110, 16, "imm", "vuln", true]);
+    eq([s.pv, S.ca(s), s.res.sangue, s.res.contundente, s.res.psichico, s.statiCorti], [110, 16, "imm", undefined, "res", true]);
     eq(N.barreSovrano(s), { cenere: 70, cenereMax: 70, carne: 40, carneMax: 40 });
     s.pv = 75; sequenzaFinita(s); mosse(s, p, 1); eq([S.ca(s) - (s.buff.guardiaBoss ? 3 : 0), s.statiCorti], [15, false]);
     s.pv = 50; sequenzaFinita(s); mosse(s, p, 1); eq(S.ca(s) - (s.buff.guardiaBoss ? 3 : 0), 14);

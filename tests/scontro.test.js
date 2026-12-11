@@ -57,16 +57,15 @@
   });
 
   /* ===== Esecutore ===== */
-  caso("Guardia feroce: +2 CA fino al tuo turno; mancato → contrattacco che applica lo stato", () => {
-    const g = guerriero(), n = nemico(), c = ctx([15, 10, 3, 2]); /* 15 + 2 = 17 contro 18; contrattacco 10 + 3, danno 3, TS 2 */
-    S.usa(g, n, "guardia_feroce", c); eq(S.ca(g), 18);
-    const r = S.attacco(n, g, {}, c);
-    eq(r.ok, false); eq(n.pv, 17); vero(P.ha(n, "sanguinante")); fine(c);
+  caso("Guardia feroce: +2 CA fino al tuo turno; se il nemico ti manca il prossimo attacco ha un dado in più", () => {
+    const g = guerriero(), n = nemico(), c = ctx([15]);
+    S.usa(g, n, "guardia_feroce", c); eq(S.ca(g), 18); eq(S.attacco(n, g, {}, c).ok, false); eq(g.prossimiDadi, 1); fine(c);
     S.inizioTurno(g, n, ctx([])); eq(S.ca(g), 16, "scaduta al tuo turno");
+    const c2 = ctx([10, 3, 3]); S.usa(g, n, "colpo_poderoso", c2); eq(n.pv, 11); fine(c2);
   });
-  caso("Spezza-guardia: un dado in più, Esposto; per scontro una volta sola", () => {
-    const g = guerriero(), n = nemico(), c = ctx([10, 3, 3, 2]);
-    S.usa(g, n, "spezza_guardia", c); eq(n.pv, 11); vero(P.ha(n, "esposto")); fine(c);
+  caso("Spezza-guardia: senza danno, TS di Agilità, Esposto 3 turni; per scontro una volta sola", () => {
+    const g = guerriero(), n = nemico(), c = ctx([2]);
+    S.usa(g, n, "spezza_guardia", c); eq([n.pv, n.stati.esposto.turni], [20, 3]); fine(c);
     eq(S.usa(g, n, "spezza_guardia", ctx([])).rifiutato, true);
     S.fineScontro(g); eq(S.disponibile(g, "spezza_guardia").ok, true, "torna a fine scontro");
   });
@@ -88,13 +87,24 @@
     const g = guerriero(), n = nemico({ pv: 40, pvMax: 40 }), c = ctx([10, 1, 2, 10, 1]);
     S.usa(g, n, "assalto_implacabile", c); eq(n.stati.sanguinante.liv, 2); eq(n.pv, 32); fine(c);
   });
-  caso("Marchio della preda: +1d4 a tutti i tuoi attacchi contro di lui", () => {
-    const g = guerriero(), n = nemico(); S.usa(g, n, "marchio_della_preda", ctx([]));
-    const c = ctx([10, 1, 4]); S.usa(g, n, "colpo_poderoso", c); eq(n.pv, 12); fine(c);
+  caso("Marchio della preda (per scontro): +1d6 a tutti i tuoi attacchi per 3 turni", () => {
+    const g = guerriero(), n = nemico(); eq(SP.POTERI.marchio_della_preda.tipo, "scontro"); S.usa(g, n, "marchio_della_preda", ctx([]));
+    const c = ctx([10, 1, 6]); S.usa(g, n, "colpo_poderoso", c); eq(n.pv, 10); fine(c);
+    [1, 2, 3].forEach(() => S.inizioTurno(g, n, ctx([]))); vero(!g.buff.preda, "scaduto");
   });
-  caso("Ferita riaperta: un dado per turno rimasto, poi lo stato finisce", () => {
-    const g = guerriero(), n = nemico({ stati: { sanguinante: { liv: 1, turni: 2, tipo: "taglio" } } }), c = ctx([10, 1, 1, 1]);
-    S.usa(g, n, "ferita_riaperta", c); eq(n.pv, 14); vero(!P.ha(n, "sanguinante")); fine(c);
+  caso("Ferita riaperta (giornaliero): due dadi per turno rimasto, poi lo stato finisce", () => {
+    const g = guerriero(), n = nemico({ stati: { sanguinante: { liv: 1, turni: 2, tipo: "taglio" } } }), c = ctx([10, 1, 1, 1, 1, 1]);
+    S.usa(g, n, "ferita_riaperta", c); eq(n.pv, 12); vero(!P.ha(n, "sanguinante")); fine(c);
+  });
+  caso("Raffica: dopo averla attivata resta un colpo rapido; nei turni dopo due attacchi, poi finisce", () => {
+    const g = guerriero(), n = nemico({ pv: 99, pvMax: 99 });
+    eq(S.usa(g, n, "raffica", ctx([]), { auto: true }).continua, true);
+    eq(S.disponibile(g, "guardia_feroce").motivo, "standardUsata", "l'azione standard è spesa");
+    const c = ctx([10, 4]), r = S.usa(g, n, "colpo_poderoso", c, { auto: true }); eq([r.continua, n.pv], [false, 92]); fine(c);
+    S.inizioTurno(g, n, ctx([]));
+    const c2 = ctx([10, 4, 10, 4]); eq(S.usa(g, n, "colpo_poderoso", c2, { auto: true }).continua, true);
+    eq(S.usa(g, n, "colpo_poderoso", c2, { auto: true }).continua, false); eq(n.pv, 78); fine(c2);
+    S.inizioTurno(g, n, ctx([])); S.inizioTurno(g, n, ctx([])); eq(S.conRaffica(g, "colpo_poderoso"), false, "dura 3 turni");
   });
   caso("Resa dei conti (era Sentenza): tre attacchi, tutti critici contro un Vacillante", () => {
     const g = guerriero(), n = nemico({ pv: 40, pvMax: 40 }); n.pv = 19;
@@ -102,20 +112,30 @@
   });
 
   /* ===== Sentinella ===== */
-  caso("In guardia: +4 CA con lo scudo; mancato → contrattacco senza stato", () => {
-    const g = guerriero({ scudo: true }), n = nemico(), c = ctx([17, 10, 2]);
+  caso("In guardia: +4 CA con lo scudo; se il nemico ti manca il prossimo attacco ha un dado in più, senza contrattacco", () => {
+    const g = guerriero({ scudo: true }), n = nemico(), c = ctx([17]);
     S.usa(g, n, "in_guardia", c); eq(S.ca(g), 20);
-    S.attacco(n, g, {}, c); eq(n.pv, 18); vero(!P.ha(n, "sanguinante")); fine(c);
+    S.attacco(n, g, {}, c); eq([n.pv, g.prossimiDadi], [20, 1]); fine(c);
+  });
+  caso("Sfida: senza tiro né TS, 1d6, Indebolito 2 turni e un dado in più al prossimo attacco", () => {
+    const g = guerriero(), n = nemico(), c = ctx([4]); S.usa(g, n, "sfida", c);
+    eq([n.pv, n.stati.indebolito.turni, g.prossimiDadi], [16, 2, 1]); fine(c);
+    const s = nemico({ statiCorti: true }), c2 = ctx([4]); S.usa(guerriero(), s, "sfida", c2); eq(s.stati.indebolito.turni, 1); fine(c2);
+  });
+  caso("Bastione: +3 CA e −2 ai danni dei colpi per 3 turni", () => {
+    const g = guerriero(), n = nemico(); S.usa(g, n, "bastione", ctx([])); eq(S.ca(g), 19);
+    const c = ctx([19, 5]); S.attacco(n, g, {}, c); eq(g.pv, 26); fine(c);
+    [1, 2, 3].forEach(() => S.inizioTurno(g, n, ctx([]))); eq(S.ca(g), 16);
   });
   caso("Colpo di guardia: +2 se il nemico ti ha colpito nel suo ultimo turno", () => {
     const g = guerriero(), n = nemico(), c = ctx([18, 2, 10, 4]);
     S.attacco(n, g, {}, c); eq(g.pv, 27); S.usa(g, n, "colpo_di_guardia", c); eq(n.pv, 11); fine(c);
     S.inizioTurno(n, g, ctx([])); vero(!g.colpitoUltimo, "dimenticato al turno del nemico");
   });
-  caso("Ritorsione: il primo colpo fa 0, contrattacco a danno pieno che aggrava (qui applica, TS)", () => {
-    const g = guerriero(), n = nemico(), c = ctx([18, 10, 4, 3]);
+  caso("Parata perfetta: il primo colpo fa 0 e il nemico è Indebolito 2 turni, senza contrattacco", () => {
+    const g = guerriero(), n = nemico(), c = ctx([18]);
     S.usa(g, n, "ritorsione", c); const r = S.attacco(n, g, {}, c);
-    eq(g.pv, 30); vero(r.annullato); eq(n.pv, 13); vero(P.ha(n, "sanguinante")); fine(c);
+    eq([g.pv, n.pv, n.stati.indebolito.turni], [30, 20, 2]); vero(r.annullato); fine(c);
   });
   caso("Rappresaglia: ogni colpo subito → contrattacco con il dado che applica lo stato", () => {
     const g = guerriero(), n = nemico(), c = ctx([18, 3, 10, 2, 4]);
@@ -128,14 +148,11 @@
     const n2 = nemico(), c2 = ctx([10, 1, 15]); S.usa(guerriero(), n2, "rintocco", c2);
     vero(!P.ha(n2, "sanguinante") && !P.ha(n2, "indebolito"), "TS riuscito: nessuno dei due"); fine(c2);
   });
-  caso("Veglia di ferro: +2 CA e +4 TS per 3 turni; In guardia contrattacca anche se colpito, e aggrava", () => {
-    const g = guerriero(), n = nemico({ stati: { sanguinante: { liv: 1, turni: 3, tipo: "taglio" } } });
-    S.usa(g, n, "veglia_di_ferro", ctx([])); eq([S.ca(g), g.bonusTs], [18, 4]);
-    S.usa(g, n, "in_guardia", ctx([]));
-    const c = ctx([19, 1, 10, 1]); S.attacco(n, g, {}, c); /* 19 + 2 = 21 > 20: colpito; contrattacco */
-    eq(n.stati.sanguinante.liv, 2); fine(c);
-    const vuoto = ctx([]); S.inizioTurno(g, n, vuoto); eq([g.bonusTs, S.ca(g)], [4, 18], "In guardia finita, Veglia ancora attiva");
-    S.inizioTurno(g, n, vuoto); eq(g.bonusTs, 4); S.inizioTurno(g, n, vuoto); eq([g.bonusTs, S.ca(g)], [0, 16], "Veglia scaduta dopo 3 turni del nemico");
+  caso("Veglia di ferro: +3 CA e +4 TS per 3 turni; il nemico è Indebolito, nessun contrattacco", () => {
+    const g = guerriero(), n = nemico();
+    S.usa(g, n, "veglia_di_ferro", ctx([])); eq([S.ca(g), g.bonusTs, n.stati.indebolito.turni], [19, 4, 3]);
+    const c = ctx([19]); eq(S.attacco(n, g, {}, c).ok, false, "19 + 2 − 2 = 19 contro 19"); eq([n.pv, g.pv], [20, 30]); fine(c);
+    const v = ctx([]); S.inizioTurno(g, n, v); S.inizioTurno(g, n, v); eq(g.bonusTs, 4); S.inizioTurno(g, n, v); eq([g.bonusTs, S.ca(g)], [0, 16], "scaduta dopo 3 turni del nemico");
   });
   caso("Rivalsa: + metà del danno subito nell'ultimo turno del nemico (tutto da Vacillante)", () => {
     const g = guerriero({ dannoSubitoTurno: 9 }), n = nemico(), c = ctx([10, 1, 2]);
@@ -179,25 +196,25 @@
   caso("Scelte: le opzioni a ogni livello (1: 2 a volontà su 3 + 1 su 3 + 1 su 2; 2: nessuna; 3: per scontro e giornaliero; 4: per scontro; 5: nessuna)", () => {
     const o = (sc, l) => SP.opzioniLivello("Soldato", "berserker", sc, l).map(x => [x.tipo, x.opzioni]);
     const V = ["colpo_poderoso", "colpo_di_mestiere", "guardia_feroce"];
-    eq(o([], 1), [["volonta", V], ["volonta", V], ["scontro", ["spezza_guardia", "colpo_crudele", "caccia_al_ferito"]], ["giornaliero", ["assalto_implacabile", "colpo_del_boia"]]]);
+    eq(o([], 1), [["volonta", V], ["volonta", V], ["scontro", ["spezza_guardia", "raffica", "marchio_della_preda"]], ["giornaliero", ["assalto_implacabile", "colpo_del_boia"]]]);
     const l1 = ["colpo_poderoso", "guardia_feroce", "spezza_guardia", "colpo_del_boia"];
     eq(o(l1, 2), [], "al livello 2 la scelta è la via");
-    eq(o(l1, 3), [["scontro", ["colpo_crudele", "caccia_al_ferito"]], ["giornaliero", ["assalto_implacabile", "marchio_della_preda"]]]);
-    eq(o([...l1, "colpo_crudele", "marchio_della_preda"], 4), [["scontro", ["caccia_al_ferito", "ferita_riaperta"]]]);
-    eq(o([...l1, "colpo_crudele", "marchio_della_preda", "ferita_riaperta"], 5), []);
+    eq(o(l1, 3), [["scontro", ["raffica", "marchio_della_preda"]], ["giornaliero", ["assalto_implacabile", "ferita_riaperta"]]]);
+    eq(o([...l1, "raffica", "ferita_riaperta"], 4), [["scontro", ["marchio_della_preda", "colpo_crudele"]]]);
+    eq(o([...l1, "raffica", "ferita_riaperta", "colpo_crudele"], 5), []);
   });
   caso("Scelte: validazione; niente poteri in anticipo, niente estranei, niente doppioni", () => {
     const v = (x, l) => SP.sceltaValida("Soldato", "berserker", x, l);
     const l1 = ["colpo_poderoso", "guardia_feroce", "spezza_guardia", "colpo_del_boia"];
     eq(v(l1, 1).ok, true);
-    eq(v(["colpo_poderoso", "guardia_feroce", "ferita_riaperta", "colpo_del_boia"], 1).motivo, "manca", "il quarto per scontro non si prende al livello 1");
-    eq(v([...l1, "colpo_crudele"], 2).motivo, "inAnticipo", "al livello 2 niente poteri nuovi");
-    eq(v([...l1, "colpo_crudele", "assalto_implacabile"], 3).ok, true);
-    eq(v([...l1, "colpo_crudele", "marchio_della_preda", "ferita_riaperta"], 4).ok, true);
-    eq(v([...l1, "colpo_crudele", "marchio_della_preda", "caccia_al_ferito"], 4).ok, true);
+    eq(v(["colpo_poderoso", "guardia_feroce", "colpo_crudele", "colpo_del_boia"], 1).motivo, "manca", "il quarto per scontro non si prende al livello 1");
+    eq(v([...l1, "raffica"], 2).motivo, "inAnticipo", "al livello 2 niente poteri nuovi");
+    eq(v([...l1, "raffica", "assalto_implacabile"], 3).ok, true);
+    eq(v([...l1, "raffica", "ferita_riaperta", "colpo_crudele"], 4).ok, true);
+    eq(v([...l1, "raffica", "ferita_riaperta", "marchio_della_preda"], 4).ok, true);
     eq(v(["colpo_poderoso", "colpo_poderoso", "spezza_guardia", "colpo_del_boia"], 1).motivo, "doppione");
     eq(v(["colpo_poderoso", "guardia_feroce", "spezza_guardia", "rivalsa"], 1).motivo, "estranei");
-    eq(v({ 1: { volonta: ["colpo_poderoso", "guardia_feroce"], scontro: "caccia_al_ferito", giornaliero: "assalto_implacabile" }, 3: { scontro: "spezza_guardia", giornaliero: "colpo_del_boia" } }, 3).ok, true, "anche come oggetto per livello");
+    eq(v({ 1: { volonta: ["colpo_poderoso", "guardia_feroce"], scontro: "marchio_della_preda", giornaliero: "assalto_implacabile" }, 3: { scontro: "spezza_guardia", giornaliero: "colpo_del_boia" } }, 3).ok, true, "anche come oggetto per livello");
   });
   caso("Scala 2-1-1 / 3-1-1 / 3-2-2 / 3-3-2 / 3-3-3 per tutte le 8 specializzazioni, qualunque strada", () => {
     Object.entries(SP.SPEC).forEach(([classe, cl]) => Object.keys(cl).filter(k => k !== "classe").forEach(spec => {
@@ -215,13 +232,13 @@
   });
   caso("Il terzo a volontà arriva da solo al 2; finale e privilegio attivo al 5; privilegi passivi ai livelli 1 e 3; vie ai livelli 2-4", () => {
     const l1 = ["colpo_di_guardia", "in_guardia", "ritorsione", "rivalsa"];
-    vero(!SP.poteriAlLivello("Soldato", "paladino", l1, 1).includes("colpo_di_mestiere"));
-    vero(SP.poteriAlLivello("Soldato", "paladino", l1, 2).includes("colpo_di_mestiere"));
-    eq(SP.terzoVolonta("Soldato", "paladino", l1), "colpo_di_mestiere");
+    vero(!SP.poteriAlLivello("Soldato", "paladino", l1, 1).includes("sfida"));
+    vero(SP.poteriAlLivello("Soldato", "paladino", l1, 2).includes("sfida"));
+    eq(SP.terzoVolonta("Soldato", "paladino", l1), "sfida");
     const l5 = SP.poteriAlLivello("Soldato", "paladino", [...l1, "rintocco", "veglia_di_ferro", "spezza_carica"], 5);
     vero(l5.includes("silenzio_della_casa") && l5.includes("secondo_vento") && !l5.includes("ultimo_baluardo"));
     vero(!SP.poteriAlLivello("Soldato", "paladino", [...l1, "rintocco", "veglia_di_ferro", "spezza_carica"], 4).includes("secondo_vento"), "Secondo vento solo al 5");
-    eq([SP.livelloDi("Soldato", "berserker", "marchio_della_preda"), SP.livelloDi("Soldato", "berserker", "ferita_riaperta"), SP.livelloDi("Soldato", "berserker", "resa_dei_conti")], [3, 4, 5]);
+    eq([SP.livelloDi("Soldato", "berserker", "ferita_riaperta"), SP.livelloDi("Soldato", "berserker", "colpo_crudele"), SP.livelloDi("Soldato", "berserker", "resa_dei_conti")], [3, 4, 5]);
     eq(SP.trattiAlLivello("Soldato", 1), ["furia"]); eq(SP.trattiAlLivello("Soldato", 3), ["furia", "mente_incrollabile"]); eq(SP.trattiAlLivello("Soldato", 5), ["furia", "mente_incrollabile"]);
     eq(SP.viaAlLivello("aldo", 1), []); eq(SP.viaAlLivello("aldo", 3), ["occhio_del_cacciatore", "odore_del_sangue"]); eq(SP.viaAlLivello("guendalina", 5).length, 3);
     eq(SP.specDi("Soldato", "esecutore").nome, "Berserker", "i vecchi nomi portano ai nuovi");

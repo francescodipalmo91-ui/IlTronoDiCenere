@@ -893,12 +893,12 @@
   }
   function turnoPg(id) {
     if (finito) return;
-    const opz = { sangueVersato: !!($("sangueVersato") && $("sangueVersato").checked), segno: !!($("segno") && $("segno").checked) };
+    const opz = { sangueVersato: !!($("sangueVersato") && $("sangueVersato").checked), segno: !!($("segno") && $("segno").checked), auto: true };
     if (LOG && S.disponibile(pg, id).ok) LOG.azione(id, opz);
     const r = S.usa(pg, nem, id, ctx, opz);
     if (r.rifiutato) { log(`Non puoi usare ${SP.POTERI[id].nome} adesso.`, "sis"); return; }
     scrivi(r.eventi);
-    if (SP.POTERI[id].rapida) { if (!controllaFine()) ridisegna(); return ridisegna(); } /* azione rapida: il turno continua */
+    if (r.continua) { if (!controllaFine()) ridisegna(); return ridisegna(); } /* azione rapida o Raffica: il turno continua */
     fineTuo();
   }
   function azioneArma(conPotere) {
@@ -946,6 +946,10 @@
         if (p.pv > 0 && n.pv > 0 && P.puoAgire(p)) {
           if (n.nascosta) evoca(N.cercaDafne(n, ((p.mod && p.mod.Mente) || 0) + p.liv, ctx)); /* Dafne nascosta: il bot la cerca */
           else S.usa(p, n, scegliBot(p, n, t).id, ctx, { sangueVersato: p.pv > p.pvMax * 0.75 });
+        }
+        if (p.pv > 0 && n.pv > 0 && !n.nascosta && p.buff.raffica && S.rapidaLibera(p) && P.puoAgire(p)) { /* Raffica: il colpo rapido */
+          const k = S.statoArma(p), x = k && !P.ha(n, k) && !(n.immuni || []).includes(k) && S.disponibile(p, "colpo_di_mestiere").ok ? "colpo_di_mestiere" : "colpo_poderoso";
+          if (S.disponibile(p, x).ok) S.usa(p, n, x, ctx, { raffica: true });
         }
         S.fineTurno(p); if (n.pv <= 0 && !ris) break;
         if (n.pv > 0) { S.inizioTurno(n, p, ctx); if (n.pv > 0) evoca(N.agisci(n, p, ctx).eventi); S.fineTurno(n); if (ris) st++; }

@@ -46,14 +46,14 @@
   caso("Legame del sottobosco: gli stati a volontà (2 turni) durano 4; non Stordito né Impaurito", () => {
     const s = sciamano({ tratti: ["legame_sottobosco"] }), n = nemico(), c = ctx([10, 4, 5]); S.usa(s, n, "puntura_di_mandragora", c);
     eq(n.stati.intossicato.turni, 4); fine(c);
-    const l = sciamano({ tratti: ["legame_sottobosco"], spec: "legno" }), m = nemico(), c2 = ctx([10, 3, 2]); S.usa(l, m, "radice_inchiodante", c2);
+    const l = sciamano({ tratti: ["legame_sottobosco"], spec: "legno" }), m = nemico(), c2 = ctx([2]); S.usa(l, m, "radice_inchiodante", c2);
     eq(m.stati.indebolito.turni, 4); fine(c2);
     const m2 = nemico(), c3 = ctx([10, 3, 2]); S.usa(l, m2, "colpo_di_nodo", c3); eq(m2.stati.stordito.turni, 1); fine(c3);
   });
-  caso("Tappeto di micelio: solo il dado, Intossicato 2 turni; se era già Intossicato il veleno dura 1 turno in più", () => {
+  caso("Tappeto di micelio: solo il dado, Indebolito 2 turni; se era Intossicato il veleno dura 1 turno in più", () => {
     const s = sciamano(), n = nemico({ stati: veleno(1, 2) }), c = ctx([10, 3, 2]); S.usa(s, n, "tappeto_di_micelio", c);
-    eq([n.pv, n.stati.intossicato.turni], [17, 3]); vero(!P.ha(n, "indebolito")); fine(c);
-    const m = nemico(), c2 = ctx([10, 3, 2]); S.usa(s, m, "tappeto_di_micelio", c2); eq([m.pv, m.stati.intossicato.turni], [17, 2], "senza veleno: 2 turni"); fine(c2);
+    eq([n.pv, n.stati.intossicato.turni, n.stati.indebolito.turni], [17, 3, 2]); fine(c);
+    const m = nemico(), c2 = ctx([10, 3, 2]); S.usa(s, m, "tappeto_di_micelio", c2); vero(!P.ha(m, "intossicato"), "non avvelena da solo"); fine(c2);
   });
   caso("Boleto schiacciante: un dado in più + Agilità, nessuno stato", () => {
     const s = sciamano(), n = nemico(), c = ctx([10, 4, 5]); const r = S.usa(s, n, "boleto_schiacciante", c);
@@ -79,10 +79,10 @@
   });
 
   /* ===== Funghi ===== */
-  caso("Pelle di micelio (per scontro, 3 turni): +2 CA; chi ti colpisce diventa Intossicato", () => {
-    const s = sciamano(), n = nemico(), c = ctx([18, 3, 2]); eq(SP.POTERI.pelle_di_micelio.tipo, "scontro"); S.usa(s, n, "pelle_di_micelio", c); eq(S.ca(s), 16);
+  caso("Pelle di micelio (a volontà): +2 CA fino al tuo turno; chi ti colpisce diventa Intossicato", () => {
+    const s = sciamano(), n = nemico(), c = ctx([18, 3, 2]); eq(SP.POTERI.pelle_di_micelio.tipo, "volonta"); S.usa(s, n, "pelle_di_micelio", c); eq(S.ca(s), 16);
     S.attacco(n, s, {}, c); eq(s.pv, 26); vero(P.ha(n, "intossicato")); fine(c);
-    S.inizioTurno(s, n, ctx([])); S.inizioTurno(s, n, ctx([])); eq(S.ca(s), 16, "ancora attiva al secondo turno"); S.inizioTurno(s, n, ctx([])); eq(S.ca(s), 14, "finita dopo 3 turni");
+    S.inizioTurno(s, n, ctx([])); eq(S.ca(s), 14);
   });
   caso("Spore del morbo: senza danno né tiro per colpire, aggrava il veleno e lo riporta a 3 turni", () => {
     const s = sciamano(), n = nemico({ stati: veleno(1, 1) }), c = ctx([]); S.usa(s, n, "spore_del_morbo", c);
@@ -136,51 +136,51 @@
     const s = legno(), n = nemico(), c = ctx([10, 4, 5]); const r = S.usa(s, n, "colpo_di_nodo", c);
     eq([n.pv, ev(r, "attacco")[0].tipo], [13, "contundente"]); vero(P.ha(n, "stordito")); fine(c);
   });
-  caso("Radice inchiodante: solo il dado, Indebolito 2 turni; su un Commosso dura 1 turno in più", () => {
-    const s = legno(), n = nemico({ stati: { stordito: { liv: 2, turni: 2 } } }), c = ctx([10, 3, 2]); S.usa(s, n, "radice_inchiodante", c);
-    eq([n.pv, n.stati.indebolito.turni], [17, 3]); fine(c);
-    const m = nemico(), c2 = ctx([10, 3, 2]); S.usa(s, m, "radice_inchiodante", c2); eq(m.stati.indebolito.turni, 2); fine(c2);
+  caso("Radice inchiodante: senza danno, Indebolito 2 turni; su un Commosso dura 1 turno in più", () => {
+    const s = legno(), n = nemico({ stati: { stordito: { liv: 2, turni: 2 } } }), c = ctx([2]); S.usa(s, n, "radice_inchiodante", c);
+    eq([n.pv, n.stati.indebolito.turni], [20, 3]); fine(c);
+    const m = nemico(), c2 = ctx([2]); S.usa(s, m, "radice_inchiodante", c2); eq(m.stati.indebolito.turni, 2); fine(c2);
   });
-  caso("Stordito lo applica solo il Colpo di nodo tra i poteri a volontà del Legno", () => {
-    ["radice_inchiodante", "pugno_di_quercia"].forEach(id => { const n = nemico(), c = ctx([10, 3, 3, 2]); S.usa(legno(), n, id, c); vero(!P.ha(n, "stordito"), id); });
+  caso("Colpo di nodo sui boss: Indebolito 2 turni (1 con l'armatura integra), non 3", () => {
+    const n = nemico({ boss: true }), c = ctx([10, 1, 2]); S.usa(legno(), n, "colpo_di_nodo", c); eq(n.stati.indebolito.turni, 2); fine(c);
+    const s = nemico({ boss: true, statiCorti: true }), c2 = ctx([10, 1, 2]); S.usa(legno(), s, "colpo_di_nodo", c2); eq(s.stati.indebolito.turni, 1); fine(c2);
   });
-  caso("Corteccia viva (per scontro, 3 turni): scudo di 5 + 2 × livello; se assorbe tutto il colpo, chi colpisce è Indebolito; Scorza viva +2 a ogni tuo turno", () => {
-    const s = legno(), n = nemico(); eq(SP.POTERI.corteccia_viva.tipo, "scontro"); S.usa(s, n, "corteccia_viva", ctx([])); eq(s.scudoPF.pf, 7);
-    const c = ctx([18, 3, 2]); S.attacco(n, s, {}, c); eq([s.pv, s.scudoPF.pf, s.dannoSubitoTurno || 0], [30, 3, 0]); vero(P.ha(n, "indebolito")); fine(c);
-    S.inizioTurno(s, n, ctx([])); eq(s.scudoPF.pf, 5); S.inizioTurno(s, n, ctx([])); eq(s.scudoPF.pf, 7);
-    S.inizioTurno(s, n, ctx([])); eq(s.scudoPF, null, "dopo 3 turni del nemico finisce");
+  caso("Corteccia viva (a volontà): scudo di 5 + livello fino al tuo turno; se assorbe tutto il colpo, chi colpisce è Indebolito", () => {
+    const s = legno(), n = nemico(); eq(SP.POTERI.corteccia_viva.tipo, "volonta"); S.usa(s, n, "corteccia_viva", ctx([])); eq(s.scudoPF.pf, 6);
+    const c = ctx([18, 3, 2]); S.attacco(n, s, {}, c); eq([s.pv, s.scudoPF.pf, s.dannoSubitoTurno || 0], [30, 2, 0]); vero(P.ha(n, "indebolito")); fine(c);
+    S.inizioTurno(s, n, ctx([])); eq(s.scudoPF, null, "finisce al tuo turno");
     eq(P.creaScudo(legno({ scudoPF: { nome: "x", pf: 3, max: 3, turni: 2 } }), "corteccia_viva", 6).k, "scudoRifiutato");
   });
   caso("Corteccia viva: un colpo più grosso dello scudo passa in parte; niente Indebolito", () => {
     const s = legno(), n = nemico({ modDanno: 5 }); S.usa(s, n, "corteccia_viva", ctx([]));
-    const c = ctx([18, 4]); S.attacco(n, s, {}, c); eq([s.pv, s.scudoPF], [28, null]); vero(!P.ha(n, "indebolito")); fine(c);
+    const c = ctx([18, 4]); S.attacco(n, s, {}, c); eq([s.pv, s.scudoPF], [27, null]); vero(!P.ha(n, "indebolito")); fine(c);
   });
   caso("Radici avvolgenti: senza scudo, +2 CA per 3 turni e nemico Indebolito", () => {
     const s = legno(), n = nemico(), c = ctx([2]); S.usa(s, n, "radici_avvolgenti", c); eq([s.scudoPF, S.ca(s)], [null, 16]); vero(P.ha(n, "indebolito")); fine(c);
     S.inizioTurno(s, n, ctx([])); S.inizioTurno(s, n, ctx([])); eq(S.ca(s), 16); S.inizioTurno(s, n, ctx([])); eq(S.ca(s), 14, "dopo 3 turni finisce");
   });
-  caso("Pugno di quercia (a volontà): un dado in più + Agilità, contundente, nessuno stato", () => {
-    const s = legno(), n = nemico({ stati: { stordito: { liv: 1, turni: 1 } } }), c = ctx([10, 1, 1]); eq(SP.POTERI.pugno_di_quercia.tipo, "volonta"); S.usa(s, n, "pugno_di_quercia", c);
-    eq([n.pv, n.stati.stordito.liv], [15, 1]); fine(c);
+  caso("Pugno di quercia (per scontro): un dado in più, contundente, aggrava lo stato", () => {
+    const s = legno(), n = nemico({ stati: { stordito: { liv: 1, turni: 1 } } }), c = ctx([10, 1, 1]); eq(SP.POTERI.pugno_di_quercia.tipo, "scontro"); S.usa(s, n, "pugno_di_quercia", c);
+    eq([n.pv, n.stati.stordito.liv], [15, 2]); fine(c);
   });
   caso("Schianto della quercia (giornaliero): tre dadi in più, aggrava lo stato contundente", () => {
     const s = legno(), n = nemico({ stati: { stordito: { liv: 1, turni: 1 } } }), c = ctx([10, 1, 1, 1, 1]); eq(SP.POTERI.schianto_della_quercia.tipo, "giornaliero"); S.usa(s, n, "schianto_della_quercia", c);
     eq([n.pv, n.stati.stordito.liv], [13, 2]); fine(c);
   });
-  caso("Ghianda esplosiva: trappola senza danno; al prossimo attacco del nemico aggrava lo stato contundente", () => {
+  caso("Ghianda esplosiva: trappola; al prossimo attacco del nemico 1d6 e aggrava lo stato contundente", () => {
     const s = legno(), n = nemico(); S.usa(s, n, "ghianda_esplosiva", ctx([]));
-    const c = ctx([4, 2]); S.attacco(n, s, {}, c); eq([n.pv, s.pv], [20, 30]); vero(P.ha(n, "stordito")); vero(!s.buff.ghianda); fine(c);
+    const c = ctx([4, 2, 1]), r = S.attacco(n, s, {}, c); eq([n.pv, s.pv], [16, 30]); vero(P.ha(n, "stordito")); vero(!s.buff.ghianda); void r;
   });
   caso("(riserva) Corteccia nuova: lo scudo attivo torna al massimo; chi ti ha colpito per ultimo è Indebolito", () => {
     const s = legno({ colpitoUltimo: true, scudoPF: { nome: "radici_avvolgenti", pf: 2, max: 7, turni: 2 } }), n = nemico(), c = ctx([2]);
     S.usa(s, n, "corteccia_nuova", c); eq(s.scudoPF.pf, 7); vero(P.ha(n, "indebolito")); fine(c);
     const t = legno(); S.usa(t, nemico(), "corteccia_nuova", ctx([])); eq(t.scudoPF.pf, 6, "senza scudo nasce quello a volontà");
   });
-  caso("(riserva) Corazza di quercia: aggrava il contundente; scudo di 5 + 3 × livello e +2 CA per tutto lo scontro", () => {
+  caso("Corazza di quercia: aggrava il contundente; scudo di 5 + 3 × livello e +2 CA per 3 turni", () => {
     const s = legno({ liv: 2, scudoPF: { nome: "corteccia_viva", pf: 1, max: 7, turni: null } }), n = nemico(), c = ctx([2]);
     S.usa(s, n, "corazza_di_quercia", c); eq([s.scudoPF.pf, S.ca(s)], [11, 16]); vero(P.ha(n, "stordito")); fine(c);
-    [1, 2, 3, 4, 5].forEach(() => S.inizioTurno(s, n, ctx([]))); eq([s.scudoPF.pf, S.ca(s)], [11, 16]);
-    S.fineScontro(s); eq(s.scudoPF, null);
+    S.inizioTurno(s, n, ctx([])); S.inizioTurno(s, n, ctx([])); eq([s.scudoPF.pf, S.ca(s)], [11, 16]);
+    S.inizioTurno(s, n, ctx([])); eq([s.scudoPF, S.ca(s)], [null, 14], "scudo e CA scadono insieme");
   });
   caso("Pioggia di rami: a inizio dei tuoi 3 turni 1d6 contundente senza tiro, applica poi aggrava", () => {
     const s = legno(), n = nemico({ pv: 30, pvMax: 30 }); S.usa(s, n, "pioggia_di_rami", ctx([]));
@@ -194,8 +194,8 @@
     s.scudoPF.pf = 1; S.inizioTurno(s, n, ctx([])); eq(s.scudoPF.pf, 7);
   });
   caso("Gli scudi assorbono anche i danni continuativi", () => {
-    const s = legno({ stati: { sanguinante: { liv: 1, turni: 2 } } }), n = nemico(); S.usa(s, n, "corteccia_viva", ctx([]));
-    S.inizioTurno(s, n, ctx([3])); eq([s.pv, s.scudoPF.pf], [30, 6]);
+    const s = legno({ stati: { sanguinante: { liv: 1, turni: 2 } } }), n = nemico(); S.usa(s, n, "corazza_di_quercia", ctx([2]));
+    S.inizioTurno(s, n, ctx([3])); eq([s.pv, s.scudoPF.pf], [30, 7], "8 − 3 di sanguinamento, +2 di Scorza viva");
   });
 
   caso("Catalogo: ogni potere dello Sciamano è implementato e la scelta di creazione funziona", () => {
@@ -203,20 +203,20 @@
     ["funghi", "legno"].forEach(k => SP.tuttiDi(sp[k]).forEach(i => ids.add(i)));
     SP.RISERVA.forEach(i => ids.add(i));
     ids.forEach(id => { const r = S.usa(sciamano({ elisir: 1 }), nemico({ pv: 99, pvMax: 99 }), id, { tira: (d) => Math.min(d, 10) }); eq(ev(r, "nonImplementato").length, 0, id); });
-    eq(SP.sceltaValida("Forestiero", "legno", ["colpo_di_nodo", "pugno_di_quercia", "corteccia_viva", "pioggia_di_rami"], 1).ok, true);
-    eq(SP.sceltaValida("Forestiero", "legno", ["colpo_di_nodo", "pugno_di_quercia", "spore_del_morbo", "pioggia_di_rami"]).motivo, "estranei");
+    eq(SP.sceltaValida("Forestiero", "legno", ["colpo_di_nodo", "corteccia_viva", "radici_avvolgenti", "corazza_di_quercia"], 1).ok, true);
+    eq(SP.sceltaValida("Forestiero", "legno", ["colpo_di_nodo", "corteccia_viva", "spore_del_morbo", "corazza_di_quercia"]).motivo, "estranei");
   });
   caso("Struttura 3-3-3: 3 a volontà, 3 per scontro, 3 giornalieri (il finale arriva al 5); tutti conosciuti a fine gioco", () => {
     ["funghi", "legno"].forEach(k => {
-      const x = SP.SPEC.Forestiero[k]; eq([x.volonta.length, x.scontro.length, x.giornalieri.length, Object.keys(x.fissi)], [3, 3, 2, ["finale"]], k);
-      eq(SP.tuttiDi(x).length, 9, k);
+      const x = SP.SPEC.Forestiero[k]; eq([x.volonta.length, x.scontro.length, x.giornalieri.length, Object.keys(x.fissi)], [3, 3, 2, ["giornaliero", "scontro", "finale"]], k);
+      eq(SP.tuttiDi(x).length, 11, k);
       eq(SP.livelloDi("Forestiero", k, x.fissi.finale), 5);
       x.volonta.forEach(i => eq(SP.POTERI[i].tipo, "volonta", i)); x.scontro.forEach(i => eq(SP.POTERI[i].tipo, "scontro", i)); [...x.giornalieri, x.fissi.finale].forEach(i => eq(SP.POTERI[i].tipo, "giornaliero", i));
       const scelti = [x.volonta[0], x.volonta[1], x.scontro[0], x.giornalieri[0], x.scontro[1], x.giornalieri[1], x.scontro[2]];
       eq(SP.sceltaValida("Forestiero", k, scelti, 4).ok, true, k + " fino al 4");
       eq(SP.poteriAlLivello("Forestiero", k, scelti, 5).filter(i => SP.POTERI[i]).length, 9 + 1, k + " al 5: 9 poteri + Infuso");
     });
-    eq(SP.opzioniLivello("Forestiero", "legno", ["colpo_di_nodo", "pugno_di_quercia", "corteccia_viva", "pioggia_di_rami"], 3).map(o => o.opzioni.length), [2, 1]);
+    eq(SP.opzioniLivello("Forestiero", "legno", ["colpo_di_nodo", "corteccia_viva", "radici_avvolgenti", "corazza_di_quercia"], 3).map(o => o.opzioni.length), [2, 2]);
   });
 
   function esegui() { return casi.map(({ nome, fn }) => { try { fn(); return { nome, ok: true }; } catch (e) { return { nome, ok: false, errore: e.message }; } }); }

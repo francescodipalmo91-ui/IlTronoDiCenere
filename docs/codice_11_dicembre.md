@@ -36,11 +36,11 @@ Le decisioni dal 07 all'11/12 sono ora nel codice (commit locali, **non ancora s
 Condizioni: 400 scontri, via di Guendalina dal livello 2, arma +0/+1/+2/+3/+3, set della storia, giocatore automatico. **Aperto:** le statistiche dei boss (congelate il 15/11 con il giocatore al loro livello) vanno ritarate, oppure cambiano gli obiettivi.
 
 ## 4. Mano libera del set di carne (1000 scontri)
-Indossarla contro tenere la propria mano con un pezzo in meno. Indossarla vince sempre: Atena da +17 a +44 punti per sei specializzazioni (Berserker +5, Paladino +20), sovrano da +8 a +21. Anche con un focus +2 conviene la mano del set. La scelta decisa il 10/11 (opzione B) oggi non è una vera scelta.
+Indossarla contro tenere la propria mano con un pezzo in meno. Indossarla vince sempre: Atena da +20 a +44 punti (Berserker solo +5), sovrano da +8 a +21. Anche con un focus +2 conviene la mano del set. La scelta decisa il 10/11 (opzione B) oggi non è una vera scelta.
 
 ## 5. Due armi (1000 scontri, livelli veri)
 - Guerriero: meglio dello scudo contro Ettore, Enea, Dafne (fino a +10); pari contro Atena e sovrano.
-- Sciamano: meglio contro Ettore e Dafne (fino a +26), peggio contro Atena e sovrano (fino a −16). Non è sempre meglio: il correttivo d4 per ora non serve.
+- Sciamano: meglio contro Ettore, Enea e Dafne (fino a +26), peggio contro Atena e sovrano (fino a −16). Non è sempre meglio: il correttivo d4 per ora non serve.
 
 ## 6. Cacce comuni al livello 2 (media delle 8)
 Gualtiero 72% (minimo Ossa 35, massimo 90), Fiammetta 73% (minimo Ossa 46, massimo 92).

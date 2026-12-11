@@ -57,7 +57,7 @@ const U0 = (o) => Object.assign({ riposo: "sbloccato", q4: "completata", udienze
 const bottone = (page, testo) => page.locator("#azioni button", { hasText: testo }).first();
 
 caso("Cacce: finestre per fermaglio; ★ con lo studio di Aldo nel diario e nelle Missioni; una finestra chiusa non si accetta", async (b) => {
-  const { page, errori, chiudi } = await apri(b, "gioco.html", PG(), PARTITA({ luogo: "sala_caccia", diario: [{ tipo: "narra", stanza: "sala_caccia", righe: ["x"] }], usate: U0({ fermaglio: "argento" }) }));
+  const { page, errori, chiudi } = await apri(b, "gioco.html", PG({ livello: 3 }), PARTITA({ livello: 3, luogo: "sala_caccia", diario: [{ tipo: "narra", stanza: "sala_caccia", righe: ["x"] }], usate: U0({ fermaglio: "argento" }) }));
   eq(await page.evaluate(() => [0, 1, 2, 3].map(finestraAperta)), [true, true, false, false], "argento: aperte le prime due finestre");
   eq(await page.evaluate(() => CacceComuni.ids.length), 8, "otto cacce");
   await page.evaluate(() => accettaCaccia("troll"));

@@ -10,7 +10,7 @@ const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw n
 const vero = (x, msg) => { if (!x) throw new Error(msg || "atteso vero"); };
 
 const PG = () => ({
-  nome: "Prova", razza: "Umano", classe: "Soldato", livello: 3, immagine: null, motore: 2, spec: "berserker",
+  nome: "Prova", razza: "Umano", classe: "Soldato", livello: 2, immagine: null, motore: 2, spec: "berserker",
   scelte: ["colpo_poderoso", "colpo_di_mestiere", "spezza_guardia", "assalto_implacabile", "colpo_crudele", "colpo_del_boia"],
   statisticheBase: { Vigore: 16, "Agilità": 12, Mente: 12, Spirito: 12 }, statistiche: { Vigore: 16, "Agilità": 12, Mente: 12, Spirito: 12 },
   modificatori: { Vigore: 3, "Agilità": 1, Mente: 1, Spirito: 1 }, tiroDado: { dado: 10, valore: 10 }, puntiVita: 35, saluteMentale: 33,
@@ -19,8 +19,8 @@ const PG = () => ({
   equipaggiamento: { arma: "Spada corta", armaDanno: "1d6", armaTipoDanno: "Tagliente", armaMani: 1, armatura: "Armatura media", armaturaCA: 4, malusAgilita: 0, scudo: null, dotazione: [] }
 });
 const PARTITA = (o) => Object.assign({
-  usate: { riposo: "sbloccato", fermaglio: "bronzo", q4: "completata", udienze: ["bronzo"], portone_aperto: true, ettore: "morto", q1: "completata" },
-  diario: [{ tipo: "narra", stanza: "sala_caccia", righe: ["x"] }], luogo: "sala_caccia", livello: 3,
+  usate: { riposo: "sbloccato", fermaglio: "bronzo", q4: "completata", udienze: ["bronzo"], portone_aperto: true, ettore: "morto", q1: "completata", cc_fatte_lista: ["bruto", "ladra"] },
+  diario: [{ tipo: "narra", stanza: "sala_caccia", righe: ["x"] }], luogo: "sala_caccia", livello: 2,
   crescita: { salute: 0, mente: 0, risorsa: 0 }, risorsaUsata: 0, ora: Date.now(), zaino: []
 }, o || {});
 
@@ -63,7 +63,7 @@ async function finoAllaCaduta(page) {
   return s;
 }
 
-caso("Bacheca: la caccia d'argento si accetta al livello 3 dopo il bronzo (missione q5)", async (b) => {
+caso("Bacheca: la caccia d'argento si accetta al livello 2 dopo il bronzo e le sue due cacce (missione q5)", async (b) => {
   const { page, errori, chiudi } = await apri(b, PG(), PARTITA());
   const r = await page.evaluate(() => { const st = statoCaccia(1); accettaArgento(); return { st, q5: usate.q5, mis: document.getElementById("missioni").textContent }; });
   eq(r.st, "pronta"); eq(r.q5, "accettata"); vero(/Preda del Cimitero/.test(r.mis), "missione nel riquadro");

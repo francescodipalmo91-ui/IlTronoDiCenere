@@ -2189,6 +2189,7 @@
             "Quando lo avrai trovato, nella sala da conversazione scrivi ad esempio «incastro il blasone sul camino». Trovi gli obiettivi nella scheda, alla voce «Missioni»."],
           completata3: ["Missione completata: «Il Blasone dei Vespera»",
             "Oggetto ottenuto: La Lacrima della Regina (nello zaino). Un piccolo zaffiro a forma di goccia, innaturalmente gelido: per ora sembra soltanto un gioiello di grande valore."],
+          sgabuzzino: ["Nuova capacità sbloccata: Sgabuzzino", "Nella Casa puoi posare nello sgabuzzino ciò che non vuoi portare con te e riprenderlo quando vuoi. Lo trovi nella scheda, sotto lo zaino."],
           laboratorio: ["Nuova capacità sbloccata: Laboratorio di Guendalina",
             "Porta a Guendalina in cucina ciò che recuperi dai mastini infernali: con pelo, larve e ghiandole preparerà sieri, oli e distillati."]
         },
@@ -2233,6 +2234,7 @@
           nessunaMissione: ["«Per ora non ho altro da chiedervi. Tornate da me più avanti.»"],
           scalettaData: ["Guendalina recupera la scaletta da accanto alla dispensa e te la porge. «Ecco a voi. Trattatela con cura: è più fragile di quanto sembri.»"]
         },
+        sgabuzzinoGuendalina: ["📖 Guendalina lancia un'occhiata a ciò che ti porti addosso.", "«Non serve trascinarsi dietro tutto. C'è uno sgabuzzino: posate lì quello che avanza, nessuno lo toccherà.»"],
         scuseGuendalina: ["«Il nostro primo incontro è stato pessimo, lo ammetto... ma hai dimostrato una cortesia inaspettata. Per ripagare la tua bontà e scusarmi dei miei modi bruschi, ti svelo un segreto: altri sventurati come te cercarono rifugio laddove il fuoco riscalda le ossa.»"],
         cantina: {
           vista: { titolo: "Cantina", alt: "" },
@@ -2415,6 +2417,7 @@
             "Once you have found it, in the drawing room write for example “I fit the crest into the fireplace”. You will find the objectives on your sheet, under “Quests”."],
           completata3: ["Quest completed: “The Crest of the Vespera”",
             "Item obtained: The Queen's Tear (in your pack). A small drop-shaped sapphire, unnaturally cold: for now it seems only a jewel of great value."],
+          sgabuzzino: ["New ability unlocked: Storeroom", "In the House you can leave in the storeroom what you do not want to carry and take it back whenever you like. You find it in your sheet, below the pack."],
           laboratorio: ["New ability unlocked: Guendalina's Workshop",
             "Bring Guendalina in the kitchen what you recover from the infernal mastiffs: with fur, larvae and glands she will prepare serums, oils and distillates."]
         },
@@ -2458,6 +2461,7 @@
           nessunaMissione: ["«For now I have nothing more to ask of you. Come back to me later.»"],
           scalettaData: ["Guendalina fetches the ladder from beside the pantry and hands it to you. «Here you are. Treat it with care: it is more fragile than it looks.»"]
         },
+        sgabuzzinoGuendalina: ["📖 Guendalina glances at everything you are carrying.", "“No need to drag all of it around. There is a storeroom: leave what you can spare there, no one will touch it.”"],
         scuseGuendalina: ["«Our first meeting was dreadful, I admit... but you have shown an unexpected courtesy. To repay your kindness and to apologise for my harsh manners, I will tell you a secret: other unfortunates like you sought refuge where the fire warms the bones.»"],
         cantina: {
           vista: { titolo: "Cellar", alt: "" },
@@ -4718,7 +4722,7 @@
           risorsaFuria: (nome, m, l, v, da, a, att) => `${nome}: mod. ${att || "Vigore"} ${fmtN(m)} + livello ${l} → +${v} · massimo ${da} → ${a}`,
           abilita: (n) => `Le abilità addestrate ora aggiungono +${n}.`,
           massimo: "Hai raggiunto il livello massimo.",
-          attesa: (n) => `Hai raggiunto il livello ${n}!`,
+          attesa: (n) => `Hai raggiunto il livello ${n}! Si applicherà al primo riposo.`,
           attesaRighe: ["📖 Il guardiano è caduto e Aldo lo sa: qualcosa in te è cambiato, ma il corpo e la mente hanno bisogno di fermarsi per farlo proprio.", "Al prossimo riposo il tuo personaggio crescerà: salute, risorse e 2 punti attributo da distribuire."],
           crescitaTit: (n) => `Livello ${n}: 2 punti attributo`,
           crescitaGuida: (max) => `Distribuisci 2 punti tra gli attributi, anche entrambi sullo stesso (massimo ${max}). Contano da questo livello in poi: la salute e le risorse già guadagnate non cambiano.`,
@@ -4800,7 +4804,7 @@
           risorsaFuria: (nome, m, l, v, da, a, att) => `${nome}: ${att || "Vigour"} mod. ${fmtN(m)} + level ${l} → +${v} · maximum ${da} → ${a}`,
           abilita: (n) => `Trained skills now add +${n}.`,
           massimo: "You have reached the maximum level.",
-          attesa: (n) => `You have reached level ${n}!`,
+          attesa: (n) => `You have reached level ${n}! It takes effect at your first rest.`,
           attesaRighe: ["📖 The guardian has fallen and Aldo knows it: something in you has changed, but body and mind need to stop to make it their own.", "At your next rest your character will grow: health, resources and 2 attribute points to distribute."],
           crescitaTit: (n) => `Level ${n}: 2 attribute points`,
           crescitaGuida: (max) => `Distribute 2 points among the attributes, both on the same one if you like (maximum ${max}). They count from this level on: health and resources already gained do not change.`,
@@ -5088,7 +5092,7 @@
             platino: { nome: "Atena", luogo: "Il sottotetto di Casa Vespera" }
           },
           ignoto: "Aldo non ne parla ancora.", completata: "Fermaglio consegnato", pronta: "Aldo ti manderà a caccia",
-          livello: (l) => `Aldo non ti ritiene pronto (livello ${l})`, bloccata: "Si sbloccherà con il fermaglio precedente",
+          livello: (l) => `Aldo non ti ritiene pronto (livello ${l})`, riposaPrima: ": riposa prima", primaCacce: "Completa prima le due cacce del fermaglio", bloccata: "Si sbloccherà con il fermaglio precedente",
           comuni: "Avventurieri entrati da altri portali, altre bestie: da 1 a 3 stelle d'oro secondo la difficoltà. Arriveranno presto."
         }
       },
@@ -5126,7 +5130,7 @@
             platino: { nome: "Atena", luogo: "The attic of Casa Vespera" }
           },
           ignoto: "Aldo does not speak of it yet.", completata: "Clasp delivered", pronta: "Aldo will send you hunting",
-          livello: (l) => `Aldo does not think you ready (level ${l})`, bloccata: "Unlocks with the previous clasp",
+          livello: (l) => `Aldo does not think you ready (level ${l})`, riposaPrima: ": rest first", primaCacce: "First finish the two hunts of your clasp", bloccata: "Unlocks with the previous clasp",
           comuni: "Adventurers who came through other portals, other beasts: 1 to 3 gold stars by difficulty. Coming soon."
         }
       }
@@ -6333,14 +6337,31 @@
     function riscuotiTappe() {
       const gia = Array.isArray(usate.tappe) ? usate.tappe : [], nuovi = GUARDIANI_TAPPE.filter(g => guardianoSconfitto(g) && !gia.includes(g));
       if (!nuovi.length) return false;
-      usate.tappe = [...gia, ...nuovi]; salvaUsate(); controllaLivello();
+      usate.tappe = [...gia, ...nuovi]; salvaUsate();
+      logEv("livello", { evento: "tappa_riscossa", guardiani: nuovi, maturato: livelloMaturato(), applicato: livelloPg() }); /* 09/12 */
+      controllaLivello();
       return true;
     }
     function controllaLivello() { /* annuncia il livello raggiunto; la crescita vera avviene al riposo (01/11) */
       const l = livelloMaturato(), giaDetto = Number(pg.livelloAnnunciato) || livelloPg();
       if (l <= giaDetto) return;
       pg.livelloAnnunciato = l; modificato();
+      logEv("livello", { evento: "annuncio_mostrato", maturato: l, applicato: livelloPg() });
       fuoriDallaTendina(() => aggiungi({ tipo: "narra", box: "cap", fuori: true, esito: RG.livello.attesa(l), esitoRighe: RG.livello.attesaRighe, righe: [] }));
+    }
+    /* 09/12: a fine scontro con un guardiano (ucciso o risparmiato) si dice che cosa fare per salire di livello */
+    function bannerGuardiano(id) {
+      if (!guardianoSconfitto(id)) return;
+      const detti = Array.isArray(usate.banner_tappe) ? usate.banner_tappe : [];
+      if (detti.includes(id) || (usate.tappe || []).includes(id)) return;
+      usate.banner_tappe = [...detti, id]; salvaUsate();
+      const l = Math.min(LIVELLO_MAX, 1 + new Set([...(usate.tappe || []), ...GUARDIANI_TAPPE.filter(guardianoSconfitto)]).size);
+      if (l <= livelloPg()) return;
+      const nome = id[0].toUpperCase() + id.slice(1), donna = id === "dafne" || id === "atena";
+      const righe = [Lingua.t({ it: `${nome} è ${donna ? "sconfitta" : "sconfitto"}. Torna da Aldo: raggiungerai il livello ${l}. Il livello si applica al primo riposo.`,
+        en: `${nome} is defeated. Return to Aldo: you will reach level ${l}. The level takes effect at your first rest.` })];
+      if (usate.riposo !== "sbloccato") righe.push(Lingua.t({ it: "Per riposare serve prima parlare con Guendalina.", en: "Before you can rest you need to talk to Guendalina." }));
+      scrittura.then(() => fuoriDallaTendina(() => aggiungi({ tipo: "sistema", box: "cap", fuori: true, righe })));
     }
     /* al riposo: per ogni livello in attesa, 2 punti attributo e poi la crescita; alla fine si torna a «dopo» */
     function crescitaAlRiposo(dopo) {
@@ -7275,12 +7296,27 @@
       const g = [...diario].reverse().find(e => e.tipo === "giocatore"); if (g) g.dlg = true;
     }
 
+    /* «primo premio»: un oggetto o un ingrediente ottenuto dopo l'inizio (non la dotazione, non gli oggetti di missione, non le razioni di Adele) */
+    function haPremio() {
+      if (Array.isArray(usate.cc_fatte_lista) && usate.cc_fatte_lista.length) return true;
+      const iniziali = [eqPg().arma, eqPg().arma2 && eqPg().arma2.nome, eqPg().scudo && eqPg().scudo.nome];
+      return [...zaino, mano, scudo, arma].some(o => o && o.id !== "razioni_adele" && (["materiale", "consumabile", "reliquia"].includes(o.tipo) || o.id === "legna"
+        || (o.danno && o.nome !== "—" && (Number(o.bonus) > 0 || !iniziali.includes(o.nome))) || (o.tipo === "scudo" && !iniziali.includes(o.nome))));
+    }
+    function offriSgabuzzino() {
+      if (usate.sgabuzzino_aperto || usate.dialogo_guendalina !== "fine" || !haPremio()) return false;
+      usate.sgabuzzino_aperto = true; salvaUsate();
+      aggiungi({ tipo: "dialogo", tuttoBox: true, chi: "Guendalina", macchina: true, righe: Q.sgabuzzinoGuendalina });
+      scrittura.then(() => { sblocco(Q.sblocco.sgabuzzino, "cap"); aggiornaSgabuzzino(); aggiornaZaino(); menuGuendalina(); });
+      return true;
+    }
     function parlaGuendalina() {
       if (usate.portaCucina !== "aperta") return aggiungi({ tipo: "narra", righe: Q.parla.assente });
       tendinaDialogo();
       const st = usate.dialogo_guendalina;
       if (st && st !== "fine") return nodoDialogo("guendalina", st, true);  /* dialogo lasciato a metà */
       if (usate.q1 === "scaletta") return avviaDialogo("quest1_fine");
+      if (offriSgabuzzino()) return;
       aggiungi({ tipo: "narra", righe: Q.parla.ascolta });
       menuGuendalina();
     }
@@ -7780,6 +7816,7 @@
       if (!usate.q2_diario) { consegnaDiarioFiglio(); righe.push(A.sblocco.diario); } /* il diario arriva da Ettore, che viva o muoia */
       salvaUsate();
       sblocco(righe, "mis"); disegnaMissioni();
+      bannerGuardiano("ettore");
     }
 
     /* =====================================================================
@@ -8071,6 +8108,7 @@
         if (morto) aggiungi({ tipo: "narra", righe: X.giuramentoPrima });
         aggiungi({ tipo: "sistema", box: "mis", fuori: true, righe });
         mostraStanza(luogo); disegnaMissioni();
+        bannerGuardiano("enea");
       });
     }
     /* Aldo riceve il fermaglio d'argento */
@@ -8329,6 +8367,7 @@
       usate.flash_corno = true; salvaUsate();
       aggiungi({ tipo: "sistema", box: "mis", fuori: true, righe: [X.stoccoPreso, X.cornoPreso, X.fermaglioPreso] });
       mostraStanza(luogo); disegnaMissioni();
+      bannerGuardiano("dafne");
     }
     /* Aldo riceve il fermaglio d'oro, senza il corno; da qui è «cieco» per le cacce ★★★ */
     function consegnaOro() {
@@ -8354,9 +8393,14 @@
        - Bacheca delle cacce: le cacce speciali (fermagli) con il livello richiesto. TESTI PROVVISORI.
        ===================================================================== */
     const GRADI = ["bronzo", "argento", "oro", "platino"];
-    const LIVELLO_CACCIA = { bronzo: 1, argento: 3, oro: 4, platino: 5 }; /* livello minimo: Aldo manda a caccia solo chi ritiene pronto */
+    const LIVELLO_CACCIA = { bronzo: 1, argento: 2, oro: 3, platino: 4 }; /* 09/12: il livello che si ha prima di quel guardiano */ /* livello minimo: Aldo manda a caccia solo chi ritiene pronto */
     /* cacce dei guardiani: una alla volta, la successiva si sblocca consegnando il fermaglio ad Aldo */
-    const statoCaccia = (i) => gradoFermaglio() >= i ? "completata" : gradoFermaglio() < i - 1 ? "bloccata" : livelloPg() >= LIVELLO_CACCIA[GRADI[i]] ? "pronta" : "livello";
+    /* 09/12: il guardiano successivo si sblocca solo con entrambe le cacce comuni della finestra precedente (l'ultima finestra è facoltativa) */
+    const cacceFinestraFatte = (f) => window.CacceComuni.perFinestra(f).every(id => (usate.cc_fatte_lista || []).includes(id));
+    const statoCaccia = (i) => gradoFermaglio() >= i ? "completata" : gradoFermaglio() < i - 1 ? "bloccata" : i >= 1 && !cacceFinestraFatte(i - 1) ? "cacce" : livelloPg() >= LIVELLO_CACCIA[GRADI[i]] ? "pronta" : "livello";
+    /* cacce comuni: serve il livello applicato della loro finestra (2, 3, 4, 5) */
+    const livelloFinestra = (f) => f + 2;
+    const testoNonPronto = (l) => AL.bacheca.livello(l) + (livelloMaturato() >= l ? AL.bacheca.riposaPrima : "");
     const gradoFermaglio = () => GRADI.indexOf(usate.fermaglio); /* -1 = nessuno */
     const udienzaFatta = (g) => Array.isArray(usate.udienze) && usate.udienze.includes(g);
     function proponiUdienza() {
@@ -8406,11 +8450,11 @@
       el.append(e("p", "bach-tit", B.intro), e("p", "bach-sez", B.guardiani));
       GRADI.forEach((g, i) => {
         const st = statoCaccia(i), G = B.g[g], noto = st !== "bloccata";
-        const riga = e("div", "bach-riga " + st);
+        const riga = e("div", "bach-riga " + (st === "cacce" ? "livello" : st));
         const stelle = e("span", "stelle rosse"); for (let k = 0; k <= i; k++) stelle.append(e("span", "stella" + (noto ? "" : " spenta"), "✶"));
         const testo = e("div", "bach-testo");
         testo.append(e("b", "", `${B.gradi[g]} — ${noto ? G.nome : "???"}`), e("small", "", noto ? G.luogo : B.ignoto));
-        const stato = e("span", "bach-stato", st === "completata" ? B.completata : st === "pronta" ? B.pronta : st === "livello" ? B.livello(LIVELLO_CACCIA[g]) : B.bloccata);
+        const stato = e("span", "bach-stato", st === "completata" ? B.completata : st === "pronta" ? B.pronta : st === "livello" ? B.livello(LIVELLO_CACCIA[g]) : st === "cacce" ? B.primaCacce : B.bloccata);
         riga.append(stelle, testo, stato);
         if (g === "argento" && st === "pronta" && !usate.q5) { /* 22/11: la caccia d'argento (Enea) */
           const bt = e("button", "si", ENT().accetta); bt.type = "button"; bt.style.gridColumn = "2";
@@ -8439,9 +8483,10 @@
           const stelle = e("span", "stelle oro"); for (let k = 0; k < g; k++) stelle.append(e("span", "stella", "✶"));
           const testo = e("div", "bach-testo");
           testo.append(e("b", "", aldoSa(id) || fatta ? PREDE[id][LINGUA].nome : C.ignota), e("small", "", C.dove[CC.LUOGO[f]] + " · " + (aldoSa(id) ? C.studiata : C.cieca)));
-          const stato = e("span", "bach-stato", attiva ? (usate.cc_stato === "trofeo" ? C.trofeo : C.incorso(CC.LUOGO[f])) : fatta ? C.fatta : usate.cc_stato ? C.unaAlla : "");
+          const presto = !attiva && !fatta && livelloPg() < livelloFinestra(f);
+          const stato = e("span", "bach-stato", attiva ? (usate.cc_stato === "trofeo" ? C.trofeo : C.incorso(CC.LUOGO[f])) : fatta ? C.fatta : presto ? testoNonPronto(livelloFinestra(f)) : usate.cc_stato ? C.unaAlla : "");
           riga.append(stelle, testo, stato);
-          if (!attiva && !fatta && !usate.cc_stato) {
+          if (!attiva && !fatta && !usate.cc_stato && !presto) {
             const b = e("button", "si", C.accetta); b.type = "button"; b.style.gridColumn = "2";
             b.addEventListener("click", clic(() => accettaCaccia(id)));
             riga.append(b);
@@ -8493,6 +8538,7 @@
     function accettaCaccia(id) {
       if (usate.q4 !== "completata" || usate.cc_stato || luogo !== "sala_caccia" || !PREDE[id] || PREDE[id].finestra == null) return;
       if (!finestraAperta(PREDE[id].finestra) || (usate.cc_fatte_lista || []).includes(id)) return;
+      if (livelloPg() < livelloFinestra(PREDE[id].finestra)) return sist(testoNonPronto(livelloFinestra(PREDE[id].finestra)));
       usate.cc_stato = "attiva"; usate.cc_grado = PREDE[id].grado; usate.cc_preda = id; usate.cc_info = {}; usate.cc_studio = {};
       usate.caccia_n = (Number(usate.caccia_n) || 0) + 1; /* ogni caccia ricarica la fontana */
       salvaUsate();
@@ -9801,7 +9847,8 @@
     const pilaDi = (it) => it.usi != null ? "usi" : it.qta != null ? "qta" : null;
     const sgabuzzino = () => (usate.sgabuzzino = Array.isArray(usate.sgabuzzino) ? usate.sgabuzzino : []);
     function inScontroOra() { try { return !!scontro; } catch (e) { return false; } } /* scontro è dichiarato più sotto */
-    const sgabuzzinoLibero = () => !!pg && luogo !== "foresta" && luogo !== "buio" && !inScontroOra();
+    /* 09/12: si sblocca parlando con Guendalina dopo il primo premio; chi aveva già deposto qualcosa continua ad averlo */
+    const sgabuzzinoLibero = () => !!pg && (usate.sgabuzzino_aperto === true || sgabuzzino().length > 0) && luogo !== "foresta" && luogo !== "buio" && !inScontroOra();
     const postiScorta = () => zaino.filter(x => TIPI_SCORTA.has(x.tipo)).length;
 
     function gettaOggetto(id, ms = 4000) {
@@ -11946,6 +11993,7 @@
         }
         aggiungi({ tipo: "sistema", box: "mis", fuori: true, righe: [A.sblocco.sigillo] }); /* il quaderno, se gettato nel fuoco, è stato salvato (o quasi) prima dello scontro */
         disegnaMissioni();
+        bannerGuardiano("ettore");
       }
       if (ctx === "dafne") { usate.dafne = "caduta"; salvaUsate(); setTimeout(() => fuoriDallaTendina(parolaDafne), 900); } /* 22/11: Dafne a 0 parla, poi muore */
       if (ctx === "enea") { usate.enea = "caduto"; salvaUsate(); setTimeout(() => fuoriDallaTendina(rivelazioneEnea), 900); } /* 22/11: la seconda caduta, poi la rivelazione e la scelta */

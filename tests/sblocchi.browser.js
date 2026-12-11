@@ -108,7 +108,7 @@ caso("Guardiano risparmiato: l'avviso dice di tornare da Aldo, una volta sola; s
 caso("Sgabuzzino: chiuso all'inizio; dopo il primo premio lo apre una conversazione con Guendalina", async (b) => {
   const { page, errori, chiudi } = await apri(b, "gioco.html", PG(), PARTITA({ diario: [{ tipo: "narra", stanza: "cucina", righe: ["x"] }], usate: { riposo: "sbloccato", dialogo_guendalina: "fine", q1: "completata", portaCucina: "aperta" } }));
   eq(await page.evaluate(() => [sgabuzzinoLibero(), haPremio(), offriSgabuzzino()]), [false, false, false], "senza premio");
-  await page.evaluate(() => { zaino.push({ id: "prova_mat", nome: "Erba", tipo: "materiale" }); parlaGuendalina(); });
+  await page.evaluate(() => { aggiungiZaino({ id: "prova_mat", nome: "Erba", tipo: "materiale" }); zaino.splice(zaino.findIndex(x => x.id === "prova_mat"), 1); aggiornaZaino(); parlaGuendalina(); }); /* consumata prima di parlarle: conta lo stesso */
   await page.waitForFunction(() => document.getElementById("diario").textContent.includes("Nuova capacità sbloccata: Sgabuzzino"), null, { timeout: 20000 });
   eq(await page.evaluate(() => [sgabuzzinoLibero(), usate.sgabuzzino_aperto, offriSgabuzzino()]), [true, true, false]);
   eq(errori, [], "errori in console"); await chiudi();

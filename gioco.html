@@ -7296,11 +7296,15 @@
     }
 
     /* «primo premio»: un oggetto o un ingrediente ottenuto dopo l'inizio (non la dotazione, non gli oggetti di missione, non le razioni di Adele) */
+    /* si segna quando il premio arriva (11/12): vale anche se poi lo consumi o lo getti prima di parlare con Guendalina */
     function haPremio() {
-      if (Array.isArray(usate.cc_fatte_lista) && usate.cc_fatte_lista.length) return true;
+      if (usate.primo_premio) return true;
       const iniziali = [eqPg().arma, eqPg().scudo && eqPg().scudo.nome];
-      return [...zaino, mano, scudo, arma].some(o => o && o.id !== "razioni_adele" && (["materiale", "consumabile", "reliquia"].includes(o.tipo) || o.id === "legna"
-        || (o.danno && o.nome !== "—" && (Number(o.bonus) > 0 || !iniziali.includes(o.nome))) || (o.tipo === "scudo" && !iniziali.includes(o.nome))));
+      const si = (Array.isArray(usate.cc_fatte_lista) && usate.cc_fatte_lista.length > 0) || !!armaturaPartita
+        || [...zaino, mano, scudo, arma].some(o => o && o.id !== "razioni_adele" && (["materiale", "consumabile", "reliquia", "armatura"].includes(o.tipo) || o.id === "legna"
+          || (o.danno && o.nome !== "—" && (Number(o.bonus) > 0 || !iniziali.includes(o.nome))) || (o.tipo === "scudo" && !iniziali.includes(o.nome))));
+      if (si) usate.primo_premio = true;
+      return si;
     }
     function offriSgabuzzino() {
       if (usate.sgabuzzino_aperto || usate.dialogo_guendalina !== "fine" || !haPremio()) return false;
@@ -9765,6 +9769,7 @@
     }
 
     function aggiornaZaino() {
+      if (pg) haPremio();
       const box = document.getElementById("zaino");
       box.replaceChildren();
       if (!zaino.length) {

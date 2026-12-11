@@ -8,10 +8,9 @@ Le decisioni dal 07 all'11/12 sono ora nel codice (commit locali, **non ancora s
 - Malus armature: media −1, pesante −2 (lo scudo si somma).
 - Cacce: livelli dei guardiani 1/2/3/4; entrambe le cacce comuni prima del guardiano successivo; cacce comuni dal livello 2/3/4/5.
 - Avviso dopo un guardiano; eventi `tappa_riscossa` e `annuncio_mostrato` (dentro il tipo di log `livello`, per non toccare `firestore.rules`).
-- Sgabuzzino sbloccato da Guendalina dopo il primo premio.
+- Sgabuzzino sbloccato da Guendalina dopo il primo premio. **Confermato l'11/12:** le razioni di Adele non contano; il premio si segna quando arriva, anche se poi viene consumato.
 
 ## 2. Scelte di Claude da confermare
-- Le razioni di Adele non contano come «primo premio». Il premio deve essere ancora con sé quando si parla con Guendalina.
 - Chi aveva già oggetti nello sgabuzzino continua ad averlo.
 - Il d6 di Sfida è danno neutro; Furia, Radici profonde e preda non valgono per la mano secondaria.
 - 📖 Battute di Guendalina sullo sgabuzzino provvisorie.

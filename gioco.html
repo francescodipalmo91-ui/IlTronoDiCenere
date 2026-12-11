@@ -6584,7 +6584,6 @@
       if (arma.danno == null && arma.nome === eqIniz.arma && eqIniz.armaDanno) arma.danno = eqIniz.armaDanno;
       if (arma.mani == null && arma.nome === eqIniz.arma && eqIniz.armaMani) { arma.mani = eqIniz.armaMani; arma.tipoDanno = eqIniz.armaTipoDanno; }
       if (salvata && salvata.mano && typeof salvata.mano === "object" && salvata.mano.nome) mano = rinomina(salvata.mano);
-      else if (!(salvata && "mano" in salvata) && eqIniz.arma2) mano = { id: "arma2", tipo: "arma", nome: eqIniz.arma2.nome, danno: eqIniz.arma2.danno, tipoDanno: eqIniz.arma2.tipo, mani: 1, bonus: 0, alias: [] }; /* 09/12: creato con due armi */
       if (salvata && "scudo" in salvata) scudo = (salvata.scudo && typeof salvata.scudo === "object") ? salvata.scudo : null;
       else if (eqIniz.scudo) scudo = { id: "scudo", tipo: "scudo", nome: eqIniz.scudo.nome || "Scudo", ca: Number(eqIniz.scudo.ca) || 1, malus: Number(eqIniz.scudo.malus) || 0,
         ...(eqIniz.scudo.focus ? { focus: { dado: Number(eqIniz.scudo.focus.dado) || 6, bonus: Number(eqIniz.scudo.focus.bonus) || 0 } } : {}) }; /* 19/11: il focus in forma scudo */
@@ -7299,7 +7298,7 @@
     /* «primo premio»: un oggetto o un ingrediente ottenuto dopo l'inizio (non la dotazione, non gli oggetti di missione, non le razioni di Adele) */
     function haPremio() {
       if (Array.isArray(usate.cc_fatte_lista) && usate.cc_fatte_lista.length) return true;
-      const iniziali = [eqPg().arma, eqPg().arma2 && eqPg().arma2.nome, eqPg().scudo && eqPg().scudo.nome];
+      const iniziali = [eqPg().arma, eqPg().scudo && eqPg().scudo.nome];
       return [...zaino, mano, scudo, arma].some(o => o && o.id !== "razioni_adele" && (["materiale", "consumabile", "reliquia"].includes(o.tipo) || o.id === "legna"
         || (o.danno && o.nome !== "—" && (Number(o.bonus) > 0 || !iniziali.includes(o.nome))) || (o.tipo === "scudo" && !iniziali.includes(o.nome))));
     }
@@ -12110,7 +12109,7 @@
        se non c'è uno scudo. Personaggi creati prima del 20/11 (senza focus salvato): il focus implicito d8, come prima. */
     function focusPg() {
       if (pg.classe === "Soldato") return null;
-      if (armaInMano2() || (eqPg().arma2 && !eqPg().focus)) return null; /* 09/12: due armi, niente focus */
+      if (armaInMano2()) return null; /* 09/12: due armi, niente focus */
       if (scudo) return scudo.focus ? { dado: Number(scudo.focus.dado) || 6, bonus: Number(scudo.focus.bonus) || 0 } : null;
       const f = eqPg().focus;
       if (f && f.forma === "scudo") return null;

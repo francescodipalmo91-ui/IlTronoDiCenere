@@ -4,7 +4,7 @@ Le decisioni dal 07 all'11/12 sono ora nel codice (commit locali, **non ancora s
 
 ## 1. Fatto
 - Poteri nuovi delle 8 specializzazioni; sovrano senza vulnerabilità al contundente; due difetti sulle durate corretti; Raffica anche in gioco.
-- Due armi per Guerriero e Sciamano (colpo con la mano secondaria).
+- Due armi per Guerriero e Sciamano (colpo con la mano secondaria), **solo in gioco**: alla creazione si sceglie una sola arma (deciso l'11/12, supera la scelta «due armi» del 09/12).
 - Malus armature: media −1, pesante −2 (lo scudo si somma).
 - Cacce: livelli dei guardiani 1/2/3/4; entrambe le cacce comuni prima del guardiano successivo; cacce comuni dal livello 2/3/4/5.
 - Avviso dopo un guardiano; eventi `tappa_riscossa` e `annuncio_mostrato` (dentro il tipo di log `livello`, per non toccare `firestore.rules`).
@@ -14,7 +14,6 @@ Le decisioni dal 07 all'11/12 sono ora nel codice (commit locali, **non ancora s
 - Le razioni di Adele non contano come «primo premio». Il premio deve essere ancora con sé quando si parla con Guendalina.
 - Chi aveva già oggetti nello sgabuzzino continua ad averlo.
 - Il d6 di Sfida è danno neutro; Furia, Radici profonde e preda non valgono per la mano secondaria.
-- Chi nasce con due armi non riceve più focus o scudo iniziali.
 - 📖 Battute di Guendalina sullo sgabuzzino provvisorie.
 
 ## 3. Errore nelle misure

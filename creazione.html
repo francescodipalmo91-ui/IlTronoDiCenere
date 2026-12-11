@@ -186,7 +186,7 @@
     .pagina, .pagina.magia { display: block; margin-top: 1.5rem; max-width: 52rem; margin-left: auto; margin-right: auto; }
     body:has(.pagina.magia) main { max-width: 78rem; }
     #pers, #equip, .pagina.magia #equip { padding: 0; margin: 0; border: 0; border-image: none; }
-    .passo[hidden], #blocco-focus[hidden], #blocco-scudo[hidden], #blocco-arma2[hidden], #poteri-vuoto[hidden] { display: none; }
+    .passo[hidden], #blocco-focus[hidden], #blocco-scudo[hidden], #poteri-vuoto[hidden] { display: none; }
     .passi ol { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.6rem; padding: 0; margin: 0 0 1.5rem; counter-reset: passo; }
     .passi button { display: flex; align-items: center; gap: 0.5rem; background: transparent; color: var(--muted); border: 2px solid var(--line); border-radius: 2rem; padding: 0.35rem 0.9rem 0.35rem 0.4rem; min-height: 2.75rem; }
     .passi .n { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid currentColor; font-size: 0.85rem; font-weight: 600; }
@@ -293,12 +293,6 @@
           <div class="opzioni" id="focus-opz" role="radiogroup" aria-labelledby="h-focus"></div>
           </div>
 
-          <div id="blocco-arma2" hidden>
-          <h3 class="sub" id="h-arma2" data-t="arma2">Seconda arma</h3>
-          <p class="guida" id="guida-arma2" style="margin:0 0 0.75rem"></p>
-          <div class="opzioni" id="armi2" role="radiogroup" aria-labelledby="h-arma2"></div>
-          </div>
-
           <div id="blocco-scudo">
           <h3 class="sub" id="h-scudo" data-t="scudo">Scudo</h3>
           <p class="guida" id="guida-scudo" style="margin:0 0 0.75rem"></p>
@@ -382,7 +376,7 @@
         tipFocusN: "Il dado dei tuoi poteri offensivi diventa d8. Non dà classe armatura.", tipFocusS: "Il dado dei tuoi poteri offensivi resta d6, ma la tua classe armatura sale di 1, senza malus di Agilità.",
         guidaArmiFocus: "Scegline una. Il focus occupa la mano secondaria: solo armi a una mano.", infoFocusCA: "focus scudo",
         tabLivello: "Livello", tabPrivilegi: "Privilegi e novità", tabVolonta: "A volontà", tabScontro: "Per scontro", tabGiorn: "Giornalieri", via: (n) => `Via di prestigio: ${["", "primo", "secondo", "terzo"][n]} potere`,
-        riepilogo: "Riepilogo", rNome: "Nome", rRazza: "Razza", rClasse: "Classe", rSpec: "Specializzazione", rPoteri: "Poteri del livello 1", rAttr: "Attributi", rAbilita: "Abilità", arma2: "Seconda arma", arma2Nessuna: "Nessuna", arma2NessunaInfo: "scudo o focus", guidaArma2: "Facoltativo. Due armi a una mano, anche uguali: niente scudo né focus, ma puoi spendere l'azione rapida per colpire con la seconda.", arma2No: "Non si può con un'arma a due mani.", dueArmiNoMano: "La mano secondaria è occupata dalla seconda arma.", rArma2: "Seconda arma", rArma: "Arma", rFocus: "Focus", rScudo: "Scudo", rArmatura: "Armatura", rDotazione: "Dotazione", nessuno: "nessuno", daScegliere: "da scegliere",
+        riepilogo: "Riepilogo", rNome: "Nome", rRazza: "Razza", rClasse: "Classe", rSpec: "Specializzazione", rPoteri: "Poteri del livello 1", rAttr: "Attributi", rAbilita: "Abilità", rArma: "Arma", rFocus: "Focus", rScudo: "Scudo", rArmatura: "Armatura", rDotazione: "Dotazione", nessuno: "nessuno", daScegliere: "da scegliere",
         mancaNome: "il nome", mancaFocus: "la forma del focus", mancaSpec: "la specializzazione", mancaPoteri: "i poteri del livello 1", nome: "Nome", immagine: "Immagine del personaggio",
         razza: "Razza", guidaRazza: "Scegli una razza.", classe: "Classe", guidaClasse: "Scegli una classe.",
         statistiche: "Statistiche", punti: "Punti da distribuire:", su: "su",
@@ -419,7 +413,7 @@
         tipFocusN: "The die of your offensive powers becomes a d8. It gives no armor class.", tipFocusS: "The die of your offensive powers stays a d6, but your armor class rises by 1, with no Agility penalty.",
         guidaArmiFocus: "Choose one. The focus takes your off hand: one-handed weapons only.", infoFocusCA: "shield focus",
         tabLivello: "Level", tabPrivilegi: "Features and new things", tabVolonta: "At will", tabScontro: "Encounter", tabGiorn: "Daily", via: (n) => `Prestige path: ${["", "first", "second", "third"][n]} power`,
-        riepilogo: "Summary", rNome: "Name", rRazza: "Race", rClasse: "Class", rSpec: "Specialization", rPoteri: "Level 1 powers", rAttr: "Attributes", rAbilita: "Skills", arma2: "Second weapon", arma2Nessuna: "None", arma2NessunaInfo: "shield or focus", guidaArma2: "Optional. Two one-handed weapons, even identical: no shield or focus, but you can spend your quick action to strike with the second one.", arma2No: "Not possible with a two-handed weapon.", dueArmiNoMano: "Your off hand holds the second weapon.", rArma2: "Second weapon", rArma: "Weapon", rFocus: "Focus", rScudo: "Shield", rArmatura: "Armor", rDotazione: "Gear", nessuno: "none", daScegliere: "to choose",
+        riepilogo: "Summary", rNome: "Name", rRazza: "Race", rClasse: "Class", rSpec: "Specialization", rPoteri: "Level 1 powers", rAttr: "Attributes", rAbilita: "Skills", rArma: "Weapon", rFocus: "Focus", rScudo: "Shield", rArmatura: "Armor", rDotazione: "Gear", nessuno: "none", daScegliere: "to choose",
         mancaNome: "the name", mancaFocus: "the focus form", mancaSpec: "the specialization", mancaPoteri: "the level 1 powers", nome: "Name", immagine: "Character portrait",
         razza: "Race", guidaRazza: "Choose a race.", classe: "Class", guidaClasse: "Choose a class.",
         statistiche: "Attributes", punti: "Points to assign:", su: "of",
@@ -639,8 +633,6 @@
     const scelto = (name) => document.querySelector(`input[name="${name}"]:checked`);
     const armaScelta = () => scelto("arma") ? ARMI[scelto("arma").value] : null;
     const armaturaScelta = () => scelto("armatura") ? ARMATURE[scelto("armatura").value] : null;
-    const puoDueArmi = () => (classe === "Soldato" || classe === "Forestiero") && !(armaScelta() && armaScelta().mani === 2);
-    const arma2Scelta = () => { const x = scelto("arma2"); return x && x.value !== "" && puoDueArmi() ? ARMI[x.value] : null; };
     const scudoScelto = () => !usaFocus() && !!scelto("scudo");
     const formaFocus = () => (usaFocus() && scelto("formafocus") ? scelto("formafocus").value : null); /* "normale" o "scudo" */
     const caFocus = () => (formaFocus() ? FORME[formaFocus()].ca : 0);
@@ -709,13 +701,6 @@
       a => `<em class="tip-riga"><i><b>${t.classeArmatura}</b><b>+${a.ca}</b></i><i><b>${t.malusAgilita}</b><b>${a.malus ? "−" + a.malus : "–"}</b></i><i><b>${t.bonusAgilita}</b><b>${TETTO_AGILITA[a.nome] ? "+" + TETTO_AGILITA[a.nome] : "–"}</b></i></em>${L(a.desc)}`);
     creaOpzioni("scudi", [SCUDO], "checkbox", "scudo", () => t.infoScudo,
       s => `<em class="tip-riga"><i><b>${t.classeArmatura}</b><b>+${s.ca}</b></i><i><b>${t.malusAgilita}</b><b>−${s.malus}</b></i></em>${Lingua.desc("Scudo")}<em class="nota-mani">${t.notaScudo}</em>`);
-    /* 09/12: Guerriero e Sciamano possono tenere due armi a una mano al posto dello scudo o del focus */
-    { const l = document.createElement("label");
-      Sicuro.html(l, `<input type="radio" name="arma2" value="" checked><span><b>${t.arma2Nessuna}</b><small>${t.arma2NessunaInfo}</small></span>`);
-      l.querySelector("input").addEventListener("change", aggiorna); $("armi2").appendChild(l); }
-    ARMI.forEach((a, i) => { if (a.mani !== 1) return; const l = document.createElement("label");
-      Sicuro.html(l, `<input type="radio" name="arma2" value="${i}"><span><b>${N("oggetti", a.nome)}</b><small>${a.danno} · ${N("danni", a.tipo)}</small></span>`);
-      l.querySelector("input").addEventListener("change", aggiorna); $("armi2").appendChild(l); });
     creaOpzioni("dotazione", DOTAZIONE, "checkbox", "dotazione",
       d => d.usi ? t.utilizzi(d.usi) : t.riutilizzabile, d => Lingua.desc(d.nome));
 
@@ -818,17 +803,9 @@
       /* lo scudo occupa una mano: niente scudo con un'arma a due mani */
       const a = armaScelta(), sc = document.querySelector('input[name="scudo"]');
       const dueMani = !!(a && a.mani === 2);
-      $("blocco-arma2").hidden = !(classe === "Soldato" || classe === "Forestiero");
-      const armi2 = [...document.querySelectorAll('input[name="arma2"]')];
-      armi2.forEach(x => { x.disabled = dueMani && x.value !== ""; });
-      if (dueMani || !(classe === "Soldato" || classe === "Forestiero")) armi2[0].checked = true;
-      $("guida-arma2").textContent = dueMani ? t.arma2No : t.guidaArma2;
-      const due = !!arma2Scelta();
-      sc.disabled = dueMani || usaFocus() || due;
+      sc.disabled = dueMani || usaFocus();
       if (sc.disabled) sc.checked = false;
-      $("guida-scudo").textContent = dueMani ? t.scudoNo : due ? t.dueArmiNoMano : t.guidaScudo;
-      document.querySelectorAll('input[name="formafocus"]').forEach(x => { x.disabled = due; if (due) x.checked = false; });
-      if (usaFocus()) $("guida-focus").textContent = due ? t.dueArmiNoMano : t.guidaFocus;
+      $("guida-scudo").textContent = dueMani ? t.scudoNo : t.guidaScudo;
     }
 
     function aggiorna() {
@@ -882,7 +859,7 @@
       if (nAb < MAX_ABILITA) manca.push(m.abilita(MAX_ABILITA - nAb));
       if (!arma) manca.push(m.arma);
       if (!arm) manca.push(m.armatura);
-      if (usaFocus() && !formaFocus() && !arma2Scelta()) manca.push(t.mancaFocus);
+      if (usaFocus() && !formaFocus()) manca.push(t.mancaFocus);
       if (dot.length < MAX_DOTAZIONE) manca.push(m.dot(MAX_DOTAZIONE - dot.length));
       if (classe && !spec) manca.push(t.mancaSpec);
       else if (classe && !poteriOk()) manca.push(t.mancaPoteri);
@@ -964,7 +941,7 @@
     const passoOk = (i) => {
       if (i === 0) return !!($("nome").value.trim() && razza && classe && (ritrattiN === 0 || immagine));
       if (i === 1) return !!razza && puntiTotali() - spesi(-1) === 0 && abilitaScelte().length === MAX_ABILITA;
-      if (i === 2) return !!(armaScelta() && armaturaScelta() && (!usaFocus() || formaFocus() || arma2Scelta())); /* 20/11: l'equipaggiamento prima dei poteri, che parlano dello stato dell'arma */
+      if (i === 2) return !!(armaScelta() && armaturaScelta() && (!usaFocus() || formaFocus())); /* 20/11: l'equipaggiamento prima dei poteri, che parlano dello stato dell'arma */
       if (i === 3) return !!classe && poteriOk();
       return [0, 1, 2, 3].every(passoOk);
     };
@@ -1012,10 +989,7 @@
         [t.rAttr, v(attr)], [t.rAbilita, v(abilitaScelte().length === MAX_ABILITA ? ab : "")],
         [t.rArma, v(arma && `${N("oggetti", arma.nome)} (${arma.danno})`)]
       ];
-      const a2 = arma2Scelta();
-      if (a2) voci.push([t.rArma2, `${N("oggetti", a2.nome)} (${a2.danno})`]);
-      if (a2) { /* due armi: né scudo né focus */ }
-      else if (usaFocus()) voci.push([t.rFocus, v(ff && `${N("oggetti", FOCUS[classe][ff])} (${ff === "normale" ? t.formaNormale + ", " + t.infoFocusN : t.formaScudo + ", " + t.infoFocusS})`)]);
+      if (usaFocus()) voci.push([t.rFocus, v(ff && `${N("oggetti", FOCUS[classe][ff])} (${ff === "normale" ? t.formaNormale + ", " + t.infoFocusN : t.formaScudo + ", " + t.infoFocusS})`)]);
       else voci.push([t.rScudo, scudoScelto() ? N("oggetti", SCUDO.nome) : t.nessuno]);
       voci.push([t.rArmatura, v(arm && N("oggetti", arm.nome))], [t.rDotazione, DOTAZIONE.map(d => N("oggetti", d.nome) + (d.usi ? ` ×${d.usi}` : "")).join(", ")]);
       Sicuro.html($("riepilogo"), voci.map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join(""));
@@ -1040,7 +1014,7 @@
       const arma = armaScelta(), arm = armaturaScelta(), dot = dotazioneScelta(), sc = scudoScelto();
       if (!razza || !classe || tiro === null || puntiTotali() - spesi(-1) !== 0 ||
           abilitaScelte().length !== MAX_ABILITA || !arma || !arm || dot.length !== MAX_DOTAZIONE || (ritrattiN > 0 && !immagine) ||
-          !$("nome").value.trim() || (usaFocus() && !formaFocus() && !arma2Scelta()) ||
+          !$("nome").value.trim() || (usaFocus() && !formaFocus()) ||
           !poteriOk()) return;
       if (window.Registro && Registro.consenso() == null) return chiediConsenso(() => $("scheda").requestSubmit());
 
@@ -1073,7 +1047,6 @@
           arma: arma.nome, armaDanno: arma.danno, armaTipoDanno: arma.tipo, armaMani: arma.mani,
           armatura: arm.nome, armaturaCA: arm.ca, malusAgilita: arm.malus, /* solo l'armatura: il malus dello scudo è a parte */
           scudo: scudoEq,
-          ...(arma2Scelta() ? { arma2: { nome: arma2Scelta().nome, danno: arma2Scelta().danno, tipo: arma2Scelta().tipo, mani: 1 } } : {}), /* 09/12 */
           focus, /* 19/11: { nome, forma: "normale" | "scudo", dado, bonus, ca }; null per il Guerriero */
           dotazione: dot.map(d => ({ nome: d.nome, usi: d.usi, desc: Lingua.desc(d.nome), impugnabile: !!d.impugnabile }))
         }

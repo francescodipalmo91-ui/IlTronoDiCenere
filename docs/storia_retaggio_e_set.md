@@ -177,7 +177,7 @@ La vecchia sezione 14 è stata distribuita nei file di regole, tradotti sul sist
 - **Testi delle visioni:** rifatti il 27 novembre in `visioni_e_ricordi.md` (13 scene provvisorie 📖); `visioni_retaggio_v2.txt` è superato (archiviare).
 - **Gara con Dafne: tolta il 9 novembre** (scontro normale). Il corno va sempre al personaggio (10 novembre, sezione «Corno»); resta da scrivere il dialogo di Dafne (un solo, con due toni).
 - **Visione del medaglione:** riscritta il 27 novembre (`visioni_e_ricordi.md`, scena 6).
-- ⚠ **Da cambiare nel codice (10 novembre):** la spada non ha più chiamata, Intuizione né gesto (7b). Vecchia nota: spada (primo tocco con la visione del giardino, una chiamata per lacrima con Intuizione CD 12, gesto) e anello a CD 12 con la visione del funerale (senza più il danno mentale, scelta B: da togliere nel codice).
+- **Fatto il 14/12:** nel codice la spada ha solo il campo di forza (7b): niente chiamata, Intuizione, gesto né visione del giardino al primo tocco. Resta da fare lo sblocco nel finale.
 - **Da portare nel gioco:** anello vincolato al libro e indovinello di Sapienza (servono il figlio maggiore e il secondo piano); collana, medaglione, corno e corona (servono cimitero, foresta e sottotetto); sblocco della spada da parte di Adele (finale «Il pranzo in giardino», 7b); dialogo di Dafne (un solo, due toni; la gara è tolta).
 - ~~Enigma delle torce~~ → sostituito dall'enigma delle radici della tomba (sezione 13); rimando corretto il 9 novembre in `storia_verita_e_finali.md`, sezione 3.
 - **Formato degli enigmi:** da decidere insieme.

@@ -88,3 +88,11 @@ Priorità alle abilità più povere di prove: **Acrobazia** (nessuna), **Atletic
 1. Piccole prove delle pergamene (Francesco): una scheda per ciascuna, con abilità, luogo, due strade per le esclusive.
 2. Test: tre o quattro build di riferimento per classe nella serie automatica, più fuoco sacro contro il sovrano e (se resta) la maestria. Le pergamene non sono ancora nel codice (15/11): le misure dei boss del 15/11 non le contano.
 3. Scegliere quale generica è la garantita del platino.
+
+## 9. Gesso e quaderno nelle prove (DECISO il 14/12)
+- Servono alle prove per sbloccare le pergamene e **si consumano solo lì**; restano 3 gessi e 2 fogli.
+- **Gesso:** nell'enigma di una pergamena, dopo il primo errore non si perdono punti mentali e **si può scegliere di nuovo** (un pezzo per enigma).
+- **Quaderno e carboncino:** nelle prove di Sapienza per una pergamena, un secondo tiro dopo il fallimento (un foglio per tentativo).
+- Formato proposto, ⚠ **da confermare**: prima una prova di abilità che dà l'indizio, poi l'enigma a scelta che decide la pergamena.
+- Nel codice: descrizioni e regolamento aggiornati il 14/12; gli effetti si scrivono insieme alle prove.
+

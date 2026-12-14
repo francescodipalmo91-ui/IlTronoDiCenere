@@ -1033,38 +1033,9 @@
           ],
           domanda: "Tocchi l'armatura?", si_btn: "Sì", no_btn: "No",
           gia: "Hai già salito quelle scale: l'armatura non ha altro da dirti, per ora.",
-          si: [
-            "Una forza misteriosa sembra impedirti di avvicinare la mano all'armatura. Per un istante avverti una resistenza invisibile, come una barriera che ti respinge. Eppure insisti, stringendo i denti, finché quella presenza cede con una sensazione quasi palpabile.",
-            "Le tue dita sfiorano il dorso dell'armatura.",
-            "È gelida.",
-            "In quello stesso istante, un lamento riecheggia nell'aria. È lontano, ma così nitido da farti accapponare la pelle. Subito dopo la terra trema sotto i tuoi piedi; una vibrazione breve ma violenta che sembra attraversare ogni cosa.",
-            "D'istinto ritrai la mano. Il lamento svanisce, il tremore cessa e il mondo torna immobile, come se nulla fosse accaduto.",
-            "Dopo qualche secondo, raccogli il coraggio e provi a toccare di nuovo l'armatura. Questa volta, però, non succede nulla. Nessun lamento. Nessuna scossa. Solo il freddo metallo sotto le tue dita."
-          ],
-          banner: "SUCCESSO, hai ferito il sovrano del trono di cenere !!",
           no: ["Distogli lo sguardo e ritrai i passi, una mano stretta contro il fianco. Il richiamo non svanisce: aspetta, paziente, come ha sempre fatto."],
           ritenta: ["Il richiamo non è cessato. L'armatura è lì, immobile, e la spada vibra appena tra le dita di ferro, come se ti chiamasse per nome."],
-          prova: "Il richiamo preme sulla tua mente, sottile e insistente. Per coglierlo serve una prova di Intuizione.",
-          attesa: ["Sali verso l'armatura. La spada riposa immobile tra le dita di ferro, muta. Hai la sensazione che stia aspettando qualcosa: qualcosa di freddo e prezioso che ancora non porti con te."],
-          chiamataPersa: ["Il richiamo ti sfugge come un sussurro coperto dal vento. La spada smette di vibrare e torna immobile tra le dita di ferro.", "Forse tornerà a chiamarti, quando avrai trovato qualcos'altro che le appartiene."],
-          esaurita: ["Sali verso l'armatura, ma la spada non vibra più. Qualunque cosa la tenga legata a quelle dita di ferro, non sarai tu a spezzarla. Non da solo, almeno."],
-          nuovaChiamata: "Lontano, nell'atrio, ti sembra di sentire la spada vibrare tra i guanti dell'armatura. Ti sta chiamando di nuovo.",
-          gesto: ["La pressione sulle tempie si scioglie all'improvviso. La spada vibra tra i guanti dell'armatura, la lama attraversata da una luce sottile, ma le dita di ferro non si aprono.", "Non vuole essere presa. Vuole qualcosa da te."],
-          gestoBtn: { impugna: "Stringi l'elsa e tira", inginocchia: "Inginocchiati davanti all'armatura", chiama: "Chiamala ad alta voce" },
-          gestoNo: {
-            impugna: ["Stringi l'elsa e tiri con tutta la tua forza. Le dita di ferro si serrano come una morsa, e un gelo ti risale il braccio fino alle tempie. Lasci la presa, con la mano intorpidita."],
-            chiama: ["La tua voce rimbomba nell'atrio vuoto e ti torna indietro estranea, come se fosse di un altro. La spada non risponde."]
-          },
-          gestoSi: ["Pieghi un ginocchio sul marmo, davanti all'armatura, e chini il capo, come il cavaliere inginocchiato nella vetrata della cappella.", "Per un lungo istante non accade nulla. Poi, sopra di te, senti il ferro scricchiolare: le dita dell'armatura si allentano."],
-          respintoDi: ["La pressione ti schiaccia le tempie e ti ricaccia indietro. Ricordi la visione e il suo sapore amaro, ma stavolta non ti travolge: ti limiti a barcollare, con le orecchie che fischiano."],
-          respinge: "L'armatura non si lascia toccare.",
-          respinto: [ /* visione del giardino (Francesco, 26/10): Adele incinta di Agnese, al tavolo il figlio maggiore e Lorenzo */
-            "Una fitta improvvisa e lancinante ti trafigge le tempie, costringendoti a barcollare e a portare le mani al capo per soffocare il dolore. Quando riapri gli occhi, il mondo è cambiato: l'atrio della dimora e la vecchia armatura sono svaniti nel nulla, sostituiti da una realtà improvvisa e lontana.",
-            "Sei testimone di una visione, cristallizzata in un giardino baciato da una luce calda e irreale. Intorno a un tavolo di legno massello, quattro persone godono della quiete di un mattino qualunque. Un uomo e una donna conversano a bassa voce, immersi in un'intesa serena; lei, con un gesto tenero e istintivo, si accarezza il ventre arrotondato con un sorriso luminoso. Poco distante, seduti sul prato o aggrappati alle sedie, due maschietti ridono spensierati, muovendo tra le dita piccoli giocattoli intagliati nel legno.",
-            "Più in disparte, immobili come statue silenziose ma vigili, due domestici, un uomo e una donna, osservano la scena. I loro volti sono rigati da sorrisi gentili e accoglienti.",
-            "Eppure qualcosa non va.",
-            "Nonostante i volti sorridenti, l'aria è intrisa di malinconia: una tristezza sottile e indefinibile, come l'eco di un dolore lontano che nessuno di loro sembra vedere, ma che tu percepisci con chiarezza assoluta."
-          ]
+          campo: ["📖 Allunghi la mano verso la spada. A un palmo dall'elsa le dita si fermano contro qualcosa che non si vede: un campo di forza, freddo e compatto. Spingi, ma non cede."]
         },
         spada: {
           offerta: [ /* PROVVISORIO: da riscrivere */
@@ -1163,7 +1134,7 @@
           riponi: (a) => `Riponi ${a} nello zaino.`,
           usaDueMani: (a, b) => `${a} si impugna con due mani: finché la tieni equipaggiata non puoi usare altri oggetti, nemmeno ${b}. Riponila prima.`,
           primaEquip: (a) => `Devi prima equipaggiare ${a}.`,
-          usi: (a, r) => `Usi: ${a}. Utilizzi rimasti: ${r}.`,
+          usi: (a, r) => `Usi: ${a}. Utilizzi rimasti: ${r}.`, nonServeQui: (a) => `${a}: qui non ti serve.`,
           esaurito: (a, inMano) => `Usi: ${a}. Era l'ultimo utilizzo: ${a} è esaurito e lascia ${inMano ? "la tua mano" : "lo zaino"}.`,
           scudoDueMani: (a, s) => `${a} si impugna con due mani: per imbracciare ${s} devi prima riporla.`,
           scudoConMano: (b, s) => `Hai ${b} in mano: riponi prima ${b} per imbracciare ${s}.`,
@@ -1482,38 +1453,9 @@
           ],
           domanda: "Do you touch the armor?", si_btn: "Yes", no_btn: "No",
           gia: "You have already climbed those stairs: the armor has nothing more to tell you, for now.",
-          si: [
-            "A mysterious force seems to keep your hand from nearing the armor. For an instant you feel an invisible resistance, like a barrier pushing you back. Yet you persist, gritting your teeth, until that presence yields with an almost palpable sensation.",
-            "Your fingers brush the back of the armor.",
-            "It is ice-cold.",
-            "In that same instant, a wail echoes through the air. It is distant, yet so clear it makes your skin crawl. Moments later the ground trembles beneath your feet; a brief but violent shudder that seems to pass through everything.",
-            "Instinctively you pull your hand back. The wail fades, the tremor stops and the world falls still again, as if nothing had happened.",
-            "After a few seconds, you gather your courage and touch the armor again. This time, however, nothing happens. No wail. No tremor. Only the cold metal beneath your fingers."
-          ],
-          banner: "SUCCESS, you have wounded the sovereign of the throne of ashes!!",
           no: ["You look away and step back, one hand pressed against your side. The call does not fade: it waits, patient, as it always has."],
           ritenta: ["The call has not ceased. The armor stands there, motionless, and the sword quivers faintly between the iron fingers, as if calling you by name."],
-          prova: "The call presses on your mind, faint and insistent. Catching it takes an Insight check.",
-          attesa: ["You climb towards the armor. The sword rests motionless between the iron fingers, silent. You sense it is waiting for something: something cold and precious that you do not yet carry."],
-          chiamataPersa: ["The call slips away from you like a whisper drowned by the wind. The sword stops quivering and lies still between the iron fingers.", "Perhaps it will call you again, once you have found something else that belongs to it."],
-          esaurita: ["You climb towards the armor, but the sword no longer quivers. Whatever binds it to those iron fingers, you will not be the one to break it. Not alone, at least."],
-          nuovaChiamata: "Far away, in the hall, you seem to hear the sword quivering between the armor's gauntlets. It is calling you again.",
-          gesto: ["The pressure on your temples suddenly melts away. The sword quivers between the armor's gauntlets, a faint light running along the blade, but the iron fingers do not open.", "It does not want to be taken. It wants something from you."],
-          gestoBtn: { impugna: "Grip the hilt and pull", inginocchia: "Kneel before the armor", chiama: "Call to it aloud" },
-          gestoNo: {
-            impugna: ["You grip the hilt and pull with all your strength. The iron fingers clamp shut like a vice, and a chill runs up your arm to your temples. You let go, your hand numb."],
-            chiama: ["Your voice booms through the empty hall and comes back to you strange, as if it belonged to someone else. The sword does not answer."]
-          },
-          gestoSi: ["You bend one knee on the marble before the armor and bow your head, like the knight kneeling in the chapel's stained glass.", "For a long moment nothing happens. Then, above you, you hear iron creak: the armor's fingers loosen."],
-          respintoDi: ["The pressure crushes your temples and drives you back. You remember the vision and its bitter taste, but this time it does not overwhelm you: you merely stagger, ears ringing."],
-          respinge: "The armor will not let itself be touched.",
-          respinto: [
-            "A sudden, piercing pain stabs your temples, making you stagger and clutch your head to stifle it. When you open your eyes again, the world has changed: the hall of the mansion and the old armor have vanished, replaced by a reality sudden and far away.",
-            "You are witness to a vision, frozen in a garden kissed by a warm, unreal light. Around a solid wooden table, four people enjoy the quiet of an ordinary morning. A man and a woman talk softly, lost in a calm understanding; she, with a tender, instinctive gesture, strokes her rounded belly with a radiant smile. Not far away, sitting on the lawn or clinging to the chairs, two little boys laugh carefree, turning small carved wooden toys between their fingers.",
-            "Further off, still as silent but watchful statues, two servants, a man and a woman, watch the scene. Their faces are lined with gentle, welcoming smiles.",
-            "And yet something is wrong.",
-            "Despite the smiling faces, the air is steeped in melancholy: a subtle, indefinable sadness, like the echo of a distant pain that none of them seems to see, but which you perceive with absolute clarity."
-          ]
+          campo: ["📖 You reach for the sword. A palm's width from the hilt your fingers stop against something you cannot see: a force field, cold and solid. You push, but it does not give way."]
         },
         spada: {
           offerta: [
@@ -1610,7 +1552,7 @@
           riponi: (a) => `You put ${a} back into your pack.`,
           usaDueMani: (a, b) => `${a} is wielded with two hands: while it is equipped you cannot use other items, not even ${b}. Put it away first.`,
           primaEquip: (a) => `You must equip ${a} first.`,
-          usi: (a, r) => `You use: ${a}. Uses left: ${r}.`,
+          usi: (a, r) => `You use: ${a}. Uses left: ${r}.`, nonServeQui: (a) => `${a}: no use for it here.`,
           esaurito: (a, inMano) => `You use: ${a}. That was the last use: ${a} is spent and leaves ${inMano ? "your hand" : "your pack"}.`,
           scudoDueMani: (a, s) => `${a} is wielded with two hands: to strap on ${s} you must put it away first.`,
           scudoConMano: (b, s) => `You are holding ${b}: put away ${b} first to strap on ${s}.`,
@@ -5889,7 +5831,7 @@
     if (salvata && salvata.luogo === "ingresso") salvata.luogo = "giardino"; /* 02/11: l'ingresso principale non esiste più */
     if (salvata && salvata.luogo && STANZE[salvata.luogo]) luogo = salvata.luogo;
 
-    const SCALE = { ...TX.scale, soglia: 14 };
+    const SCALE = TX.scale;
 
     /* =====================================================================
        RICONOSCIMENTO DI CIÒ CHE SCRIVE IL GIOCATORE (italiano e inglese)
@@ -7414,7 +7356,6 @@
       if (!usate.ricordo_lacrima1) { usate.ricordo_lacrima1 = true; salvaUsate(); aggiungi({ tipo: "narra", box: "mis", righe: RICORDO_LACRIMA1() }); } /* n. 11: ricordo di Adele, nessun danno mentale (27/11) */
       { const ml = recuperaLogorio(); if (ml) sist(ml); } /* 01/11: ogni lacrima trovata (le altre due chiameranno recuperaLogorio) */
       sblocco(Q.sblocco.completata3, "mis"); disegnaMissioni();
-      avvisaChiamata();
     }
 
     /* ---------- Razioni di Adele (nello zaino, come materiale) ---------- */
@@ -7519,7 +7460,7 @@
       offriPreparazione();
     }
     function offriPreparazione() { /* chiamata solo dopo un riposo riuscito */
-      usate.perRiposo = {}; if (usate.scale === "ko") usate.scale = "attesa"; salvaUsate(); /* vecchi salvataggi: la spada ora chiama a ogni lacrima, non al riposo */
+      usate.perRiposo = {}; salvaUsate();
       if (usate.pineta_erbe === "ok" || usate.pineta_cerca === "ok") { delete usate.pineta_erbe; delete usate.pineta_cerca; salvaUsate(); } /* il sottobosco si può cercare di nuovo */
       aggiornaEquip(); modificato(); /* la borsa dei veleni non si riempie più al riposo: gli ingredienti si trovano nella foresta (27/10) */ /* Cataclisma del Filo Rovinato torna disponibile */
       if (livelliPronti()) return crescitaAlRiposo(offriPreparazione); /* 01/11: il livello si applica al primo riposo utile */
@@ -10149,6 +10090,8 @@
       let inMano = !!(mano && mano.id === id);
       const it = inMano ? mano : zaino.find(x => x.id === id);
       if (!it || it.usi == null) return;
+      /* 14/12: gesso e quaderno si consumano solo nelle prove delle pergamene */
+      if (it.nome === "Gesso" || it.nome === "Quaderno e carboncino") return sist(U.nonServeQui(nomeOg(it)));
       let pre = "";
       if (impugnabile(it) && !inMano) { /* va prima in mano secondaria, poi si usa: tutto in un'azione */
         zaino = zaino.filter(x => x !== it);
@@ -10281,78 +10224,21 @@
     /* "prendo la spada": si può riprovare anche dopo aver rifiutato, ma solo se l'armatura ha ceduto */
     function spada() {
       if (usate.spada === "presa") return aggiungi({ tipo: "narra", righe: [SPADA.giaPresa] });
-      if (usate.scale === "ok") return offriSpada();
-      if (luogo === "pianerottolo" && "scale" in usate) return scale(); /* sul pianerottolo: «prendo la spada» riapre il richiamo */
+      if (luogo === "pianerottolo") return campoDiForza();
       aggiungi({ tipo: "narra", righe: [SPADA.lontana] });
     }
 
-    /* Il richiamo della spada (deciso il 26/10, storia_casa_vespera.md sezioni 7b e 13):
-       - primo tocco: l'armatura respinge, senza prova, con la visione del giardino (1d4 mentale, non letale);
-       - la chiamata si risveglia a ogni Lacrima di Adele trovata: 3 occasioni in tutta la storia;
-       - a ogni chiamata: prova di Intuizione (CD 12); se fallisce, quella chiamata è persa (e costa 1 punto mentale, come ogni prova);
-       - superata la prova: il gesto giusto (inginocchiarsi, come il cavaliere della vetrata). Un gesto sbagliato costa 1 punto mentale ma la chiamata resta;
-       - tre chiamate fallite: la spada tace. Il ripiego (Adele liberata, solo nel finale positivo) arriverà con il finale. */
-    const CD_RICHIAMO = 12, CHANCE_RICHIAMO = 3;
-    const lacrimeTrovate = () => (usate.q3 === "completata" ? 1 : 0) + (usate.lacrima2 ? 1 : 0) + (usate.lacrima3 ? 1 : 0);
-    const chiamateUsate = () => Number(usate.spada_chiamate) || 0;
-    const chiamateLibere = () => Math.max(0, Math.min(CHANCE_RICHIAMO, lacrimeTrovate()) - chiamateUsate());
-    /* una lacrima appena trovata risveglia la chiamata (solo se l'armatura è già stata toccata e la spada non è stata presa) */
-    function avvisaChiamata() {
-      if (usate.spada === "presa" || usate.scale === "ok" || !usate.scale_visione) return;
-      if (chiamateUsate() >= CHANCE_RICHIAMO) return;
-      sist(SCALE.nuovaChiamata);
-    }
-    /* una fitta alla mente come per le prove fallite: −1. Mente incrollabile solo per le prove, non per gli enigmi (il gesto) */
-    function fittaMente(incrollabile) {
-      const prima = Math.max(0, maxMentali() - (pg.dannoMentale || 0));
-      if (incrollabile && prima > 0 && puoIncrollabile()) offertaIncrollabile = true;
-      if (prima > 0) pg.dannoMentale = (pg.dannoMentale || 0) + 1;
-      salvaPg(); aggiornaMentali(); scuotiScheda();
-      return U.dannoMentale(prima, Math.max(0, maxMentali() - pg.dannoMentale));
-    }
-    function richiamoSuperato() {
-      usate.scale = "ok"; salvaUsate();
-      aggiungi({ tipo: "narra", box: "ok", righe: SCALE.si, banner: SCALE.banner });
-      offriSpada();
-    }
-    function sceltaGesto() {
-      usate.scale = "gesto"; salvaUsate();
-      const B = SCALE.gestoBtn;
-      const sbagliato = (k) => () => { chiudiScelte(); aggiungi({ tipo: "narra", box: "ko", righe: [...SCALE.gestoNo[k], fittaMente()] }); sceltaGesto(); };
-      aggiungi({ tipo: "narra", righe: SCALE.gesto });
-      scelte([
-        { testo: B.impugna, fn: sbagliato("impugna") },
-        { testo: B.inginocchia, fn: () => { chiudiScelte(); aggiungi({ tipo: "narra", box: "ok", righe: SCALE.gestoSi }); richiamoSuperato(); } },
-        { testo: B.chiama, fn: sbagliato("chiama") }
-      ]);
-    }
-    function primoTocco() {
-      usate.scale_visione = true; usate.scale = "attesa"; salvaUsate();
-      aggiungi({ tipo: "narra", righe: [SCALE.respinge] });
-      aggiungi({ tipo: "narra", box: "mis", righe: SCALE.respinto }); /* flashback senza danno mentale (27/11) */
-    }
-    function provaRichiamo() {
-      const ab = "Intuizione", m = valoreAbilita(ab), nome = N("abilita", ab), nota = addestrata(ab) ? "" : U.nonAddestrata;
-      aggiungi({ tipo: "prova", titolo: U.prova(nome), dati: [U.difficolta(CD_RICHIAMO), "d20", U.modificatore(fmtN(m))], righe: [SCALE.prova + " " + U.istruzioni(20, CD_RICHIAMO) + nota] });
-      scelte([{ testo: U.lancia(20), fn: () => {
-        chiudiScelte();
-        const tiro = tira(20), tot = tiro + m, ok = tot >= CD_RICHIAMO;
-        if (ok) { aggiungi({ tipo: "narra", prova: true, box: "ok", esito: U.esito(tiro, m, tot, CD_RICHIAMO, ok), righe: [] }); return sceltaGesto(); }
-        usate.spada_chiamate = chiamateUsate() + 1; usate.scale = "attesa"; salvaUsate();
-        aggiungi({ tipo: "narra", prova: true, box: "ko", esito: U.esito(tiro, m, tot, CD_RICHIAMO, ok), righe: [...SCALE.respintoDi, ...SCALE.chiamataPersa, fittaMente(true)] });
-        offriIncrollabile();
-      } }]);
-    }
+    /* La spada (10/11, storia_retaggio_e_set.md 7b): un campo di forza la protegge. La scioglie solo Adele nel finale
+       «Il pranzo in giardino» (lì userà offriSpada). Nessuna prova, nessuna visione. */
+    function campoDiForza() { aggiungi({ tipo: "narra", righe: SCALE.campo }); }
     function scale() {
-      const st = usate.scale;
-      if (st === "ok") { aggiungi({ tipo: "narra", righe: [SCALE.gia + (usate.spada !== "presa" ? " " + SPADA.ancoraLi : "")] }); return; }
-      if (st === "gesto") return sceltaGesto();                       /* la prova era già superata: manca il gesto */
-      const primaVolta = !usate.scale_visione;
-      if (!primaVolta && chiamateLibere() === 0) return aggiungi({ tipo: "narra", righe: chiamateUsate() >= CHANCE_RICHIAMO ? SCALE.esaurita : SCALE.attesa });
-      aggiungi({ tipo: "narra", righe: [...(primaVolta && st !== "no" ? SCALE.testo : SCALE.ritenta), SCALE.domanda] });
+      if (usate.spada === "presa") return aggiungi({ tipo: "narra", righe: [SCALE.gia] });
+      const primaVolta = !("scale" in usate);
+      aggiungi({ tipo: "narra", righe: [...(primaVolta ? SCALE.testo : SCALE.ritenta), SCALE.domanda] });
+      const scegli = (fn) => () => { usate.scale = "visto"; salvaUsate(); chiudiScelte(); fn(); };
       scelte([
-        { testo: SCALE.si_btn, fn: () => { chiudiScelte(); primaVolta ? primoTocco() : provaRichiamo(); } },
-        { testo: SCALE.no_btn, fn: () => { if (primaVolta) usate.scale = "no"; salvaUsate(); chiudiScelte(); aggiungi({ tipo: "narra", righe: SCALE.no }); } }
+        { testo: SCALE.si_btn, fn: scegli(campoDiForza) },
+        { testo: SCALE.no_btn, fn: scegli(() => aggiungi({ tipo: "narra", righe: SCALE.no })) }
       ]);
     }
 

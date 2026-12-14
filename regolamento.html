@@ -237,7 +237,7 @@
             <h3>Chiedere una prova</h3>
             <p>Di solito basta scrivere cosa fai. Puoi anche nominare l'abilità: «faccio una prova di percezione», «uso furtività», «cerco tracce». Se in quel luogo l'abilità non serve, il gioco risponde con una breve descrizione e nessun tiro.</p>
             <h3>Enigmi</h3>
-            <p>Alcuni luoghi nascondono un enigma. Di solito una prova ti dà un indizio, poi la soluzione la scegli tu. Una scelta sbagliata costa ${R.COSTO_PROVA_FALLITA} punto di salute mentale, come una prova fallita (il gesso della dotazione ti risparmia il primo errore). Se non ottieni l'indizio, qualcuno nella casa potrebbe dartelo.</p>`],
+            <p>Alcuni luoghi nascondono un enigma. Di solito una prova ti dà un indizio, poi la soluzione la scegli tu. Una scelta sbagliata costa ${R.COSTO_PROVA_FALLITA} punto di salute mentale, come una prova fallita (negli enigmi delle pergamene il gesso ti permette di scegliere di nuovo dopo il primo errore, senza perdere punti mentali). Se non ottieni l'indizio, qualcuno nella casa potrebbe dartelo.</p>`],
           /* 2 */ ["Abilità", sezioneAbilita()],
           /* 3 */ ["Riposo e giorni", `
             <p>Si riposa solo accanto a un fuoco caldo, dalle fiamme arancioni, in un luogo di cui ti fidi. Alcuni fuochi si consumano dopo un riposo; il focolare della cucina non si spegne mai.</p>
@@ -346,7 +346,7 @@
             <p>Tutti partono con la stessa dotazione, pensata per le prove dei luoghi e mai per il combattimento. L'oggetto adatto dà <b>+2</b> alla prova.</p>
             <ul>
               <li><b>Sempre con te</b>: piede di porco (Atletica dove si fa leva), corda (Acrobazia e Atletica su travi e dislivelli), lente (Indagare e Percezione per cercare ciò che è nascosto).</li>
-              <li><b>Si consumano</b>: pozione di cura (1), torcia (2 usi), gesso (3: il primo errore in un enigma a scelta non costa punti mentali), quaderno e carboncino (2 fogli: un tentativo in più a una prova di Sapienza).</li>
+              <li><b>Si consumano</b>: pozione di cura (1), torcia (2 usi), gesso (3: negli enigmi delle pergamene, dopo il primo errore non perdi punti mentali e scegli di nuovo), quaderno e carboncino (2 fogli: un secondo tiro in una prova di Sapienza per le pergamene). Gesso e quaderno non si consumano altrove.</li>
             </ul>`],
           /* 9 */ ["Livelli", `
             <p>Non ci sono punti esperienza: si sale di livello a tappe. Si parte dal livello 1 e ogni guardiano sconfitto, ucciso o risparmiato, ti fa salire di uno quando torni da Aldo. Il livello massimo, per ora, è ${R.LIVELLO_MAX}.</p>
@@ -562,7 +562,7 @@
             <h3>Asking for a check</h3>
             <p>Usually it is enough to write what you do. You can also name the skill: “I make a perception check”, “I use stealth”, “I look for tracks”. If the skill is no use in that place, the game answers with a short description and no roll.</p>
             <h3>Riddles</h3>
-            <p>Some places hide a riddle. Usually a check gives you a clue, then you choose the solution. A wrong choice costs ${R.COSTO_PROVA_FALLITA} point of mental health, like a failed check (the chalk in your gear spares you the first mistake). If you don't get the clue, someone in the house might give it to you.</p>`],
+            <p>Some places hide a riddle. Usually a check gives you a clue, then you choose the solution. A wrong choice costs ${R.COSTO_PROVA_FALLITA} point of mental health, like a failed check (in the scroll riddles chalk lets you choose again after your first mistake, with no mental points lost). If you don't get the clue, someone in the house might give it to you.</p>`],
           /* 2 */ ["Skills", sezioneAbilita()],
           /* 3 */ ["Rest and days", `
             <p>You can only rest beside a warm fire, with orange flames, in a place you trust. Some fires burn out after a rest; the kitchen hearth never goes out.</p>
@@ -671,7 +671,7 @@
             <p>Everyone starts with the same gear, meant for checks around the house and never for combat. The fitting item gives <b>+2</b> to the check.</p>
             <ul>
               <li><b>Always with you</b>: crowbar (Athletics where you can get leverage), rope (Acrobatics and Athletics on beams and drops), magnifying glass (Investigation and Perception to find what is hidden).</li>
-              <li><b>Used up</b>: healing potion (1), torch (2 uses), chalk (3: your first mistake in a multiple-choice riddle costs no mental points), notebook and charcoal (2 pages: one more attempt at a Lore check).</li>
+              <li><b>Used up</b>: healing potion (1), torch (2 uses), chalk (3: in the scroll riddles, after your first mistake you lose no mental points and choose again), notebook and charcoal (2 pages: a second roll on a Lore check to earn a scroll). Chalk and notebook are not used up elsewhere.</li>
             </ul>`],
           /* 9 */ ["Levels", `
             <p>There are no experience points: you level up in steps. You start at level 1 and each guardian you defeat, killed or spared, raises you by one when you return to Aldo. The highest level, for now, is ${R.LIVELLO_MAX}.</p>

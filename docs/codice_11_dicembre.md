@@ -1,6 +1,6 @@
 # Codice dell'11/12/2026 e misure ai livelli veri
 
-Le decisioni dal 07 all'11/12 sono ora nel codice (commit locali, **non ancora su GitHub**). Questo documento supera le righe «non è nel codice» dei documenti precedenti.
+Le decisioni dal 07 all'11/12 sono nel codice e su GitHub (`main`, 11/12). Questo documento supera le righe «non è nel codice» dei documenti precedenti.
 
 ## 1. Fatto
 - Poteri nuovi delle 8 specializzazioni; sovrano senza vulnerabilità al contundente; due difetti sulle durate corretti; Raffica anche in gioco.

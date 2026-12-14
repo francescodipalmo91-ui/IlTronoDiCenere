@@ -83,12 +83,12 @@
       en: "A brass-rimmed magnifying glass. When you look for something hidden it gives +2 to Investigation and Perception checks."
     },
     Gesso: {
-      it: "Tre pezzi di gesso per segnare porte, muri e tentativi. In un enigma a scelta, il primo errore non ti costa punti mentali (un pezzo per enigma).",
-      en: "Three sticks of chalk to mark doors, walls and attempts. In a multiple-choice riddle your first mistake costs no mental points (one stick per riddle)."
+      it: "Tre pezzi di gesso. Servono negli enigmi delle pergamene: dopo il primo errore non perdi punti mentali e puoi scegliere di nuovo (un pezzo per enigma). Altrove non si consumano.",
+      en: "Three sticks of chalk. They are for the scroll riddles: after your first mistake you lose no mental points and may choose again (one stick per riddle). Elsewhere they are not used up."
     },
     "Quaderno e carboncino": {
-      it: "Un quaderno con due fogli puliti e un pezzo di carboncino. Prendere appunti ti concede un tentativo in più a una prova di Sapienza (un foglio per tentativo).",
-      en: "A notebook with two clean pages and a stick of charcoal. Taking notes grants you one more attempt at a Lore check (one page per attempt)."
+      it: "Un quaderno con due fogli puliti e un carboncino. Serve nelle prove di Sapienza per le pergamene: dopo un fallimento concede un secondo tiro (un foglio per tentativo). Altrove non si consuma.",
+      en: "A notebook with two clean pages and a stick of charcoal. It is for the Lore checks to earn scrolls: after a failure it grants a second roll (one page per attempt). Elsewhere it is not used up."
     },
     /* focus degli incantatori (17/11 e 19/11): un oggetto, due forme */
     "Asse del mondo": {

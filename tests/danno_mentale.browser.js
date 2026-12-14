@@ -81,12 +81,21 @@ caso("Prima lacrima: parte il ricordo di Adele (il figlio maggiore), una volta, 
   eq(errori, [], "errori nella pagina"); await chiudi();
 });
 
-caso("Scale dell'atrio: il primo tocco mostra la visione del giardino senza danno", async (b) => {
+caso("Scale dell'atrio: il campo di forza ferma la mano, niente prova, danno o spada", async (b) => {
   const { page, errori, chiudi } = await apri(b, PG(), PARTITA({ luogo: "atrio" }));
-  await page.evaluate(() => primoTocco()); await page.waitForTimeout(300);
-  eq(await page.evaluate(() => [usate.scale, usate.scale_visione, pg.dannoMentale || 0]), ["attesa", true, 0]);
-  vero(await page.evaluate(() => document.getElementById("diario").textContent.includes(SCALE.respinto[0].slice(0, 40))), "la visione è nel diario");
-  vero(!/danni mentali|mental damage/i.test(await testo(page)), "nessuna frase sul danno mentale");
+  await page.evaluate(() => salePianerottolo()); await page.waitForTimeout(300);
+  await page.locator("button", { hasText: await page.evaluate(() => SCALE.si_btn) }).last().click(); await page.waitForTimeout(300);
+  await page.evaluate(() => spada()); await page.waitForTimeout(300);
+  eq(await page.evaluate(() => [usate.scale, usate.spada || null, pg.dannoMentale || 0, zaino.some(x => x.id === "retaggio")]), ["visto", null, 0, false]);
+  eq(await page.evaluate(() => document.getElementById("diario").textContent.split(SCALE.campo[0]).length - 1), 2, "campo di forza al tocco e alla presa");
+  eq(errori, [], "errori in console"); await chiudi();
+});
+
+caso("Gesso e quaderno: fuori dalle pergamene «uso» non li consuma", async (b) => {
+  const { page, errori, chiudi } = await apri(b, PG(), PARTITA({ zaino: [
+    { id: "g", nome: "Gesso", tipo: "dotazione", usi: 3 }, { id: "q", nome: "Quaderno e carboncino", tipo: "dotazione", usi: 2 }] }));
+  await page.evaluate(() => { usa("g"); usa("q"); }); await page.waitForTimeout(300);
+  eq(await page.evaluate(() => ["g", "q"].map(id => zaino.find(x => x.id === id).usi)), [3, 2]);
   eq(errori, [], "errori in console"); await chiudi();
 });
 

@@ -14,7 +14,8 @@
     campo: "Campo di peso", collasso: "Collasso gravitazionale", crosta: "Crosta", piena: "Sangue in piena", vincolo: "Vincolo di sangue", costellazione: "Costellazione rossa", riflessi: "Riflessi", sdoppiamento: "Sdoppiamento", teatro: "Teatro di specchi",
     armaturaOssa: "Armatura d'ossa", sepolcro: "Armatura del sepolcro", bastione: "Bastione", preda: "Marchio della preda", raffica: "Raffica", lente: "Lente di frattura", barricata: "Barricata di costole",
     spezzata: "Armatura spezzata", eredita: "Eredità del sepolcro", soglia: "La soglia di casa", ceneri: "Ceneri sul pelo",
-    schiva: "«L'ho già vista» (schiva con 17+)", guardiaBoss: "Guardia", scovata: "Scovata" };
+    schiva: "«L'ho già vista» (schiva con 17+)", guardiaBoss: "Guardia", scovata: "Scovata",
+    campanaro: "Passo del campanaro", decotto: "Decotto amaro", vedetta: "Occhio della vedetta", presagio: "Presagio" };
   const ICONA = { attacco: "🗡️ ", carica: "🗡️ ", difesa: "🛡️ " }; /* 15/11: la spada caricata vibra nella pagina (classe ico-carica) */
   const lato = (nome) => (nome === "Tu" ? "pg" : "nem");
   /* 01/12: i valori temporanei (scudi di PF, CA, mente) si marcano con ⟦ ⟧: il gioco li scrive nel giallo del camino (.temp), la sala di prova li toglie */
@@ -65,7 +66,7 @@
         const esito = e.ok ? (e.crit ? "CRITICO" : "colpisce") : "manca";
         const frase = fraseAttacco(e);
         const note = [e.annullato ? "annullato da Parata perfetta" : "", e.copie ? `colpisce una Copia (ne restano ${e.copie.restano})` : "", e.placca ? `una placca assorbe ${e.placca.riduce}` : "", e.mantello ? "il Mantello del Penitente dimezza" : "", e.maglia ? "la Maglia della Veglia toglie 4" : "", e.ignoraRes ? "resistenza spezzata" : "", e.eredita ? "Eredità del sepolcro dimezza" : "", e.soglia ? "La soglia di casa dimezza" : "",
-          e.marchio ? `marchio +${e.marchio}` : "", e.preda ? `preda +${e.preda}` : "", e.lente ? `lente +${e.lente}` : "", e.bastione ? `Bastione −${e.bastione}` : "", e.radici ? `radici +${e.radici}` : "", e.extra ? `+${e.extra}` : "", e.frattura ? "Frattura +2" : "", e.furente ? "Furente +2" : "", e.furia ? "Furia +2" : ""].filter(Boolean).join(", ");
+          e.marchio ? `marchio +${e.marchio}` : "", e.preda ? `preda +${e.preda}` : "", e.lente ? `lente +${e.lente}` : "", e.bastione ? `Bastione −${e.bastione}` : "", e.campanaro ? `Passo del campanaro −${e.campanaro}` : "", e.radici ? `radici +${e.radici}` : "", e.extra ? `+${e.extra}` : "", e.frattura ? "Frattura +2" : "", e.furente ? "Furente +2" : "", e.furia ? "Furia +2" : ""].filter(Boolean).join(", ");
         return [`${pre}${frase ? frase + ". " : chi + " → "}d20 ${e.d} = ${e.tot} contro CA ${e.ca}: ${esito}${e.ok && !e.annullato ? `, ${danno(e)}${dadiTesto(e.tiri, e.mod, e.dado)}` : ""}${note ? ` — ${note}` : ""}.`, lato(e.da)];
       }
       case "ts": if (e.auto) return [`${su === "Tu" ? "Il tuo" : "Di " + su + ", il"} tiro salvezza riesce da solo (${e.auto}).`, "bene"];
@@ -79,6 +80,8 @@
       case "perdeAzione": return [`${(e.chi || e.su) === "Tu" ? "Sei stordito: perdi il turno" : (e.chi || e.su) + " è stordito e perde il turno"}.`, "sis"];
       case "scade": return [`${su === "Tu" ? "Su di te" : "Su " + su} finisce ${e.nome}.`, "sis"];
       case "buff": return [`Effetto attivo: ${NOMI_BUFF[e.id] || e.id}${e.ca ? ` (${T((e.ca > 0 ? "+" : "−") + Math.abs(e.ca) + " CA")})` : ""}.`, "sis"];
+      case "presagio": return [`Presagio: ${e.n > 1 ? "ti ha colpito" : "ti ha mancato"}, il tuo prossimo attacco ha +${e.n} ${e.n > 1 ? "dadi" : "dado"}.`, "pg"];
+      case "decotto": return [`Decotto amaro: recuperi ${e.n}${dadiTesto(e.tiri)}.`, "bene"];
       case "cura": case "pozzo": case "ultimoServizio": case "elisir": case "pozione":
         return [`${e.chi === "Tu" ? "Ti curi" : e.chi + " si cura"} di ${e.n}${{ pozzo: " (Pozzo arcano)", ultimoServizio: " (Ultimo servizio: resti in piedi)", elisir: " (elisir)", pozione: " (pozione)" }[e.k] || ""}${dadiTesto(e.tiri)}${e.ridotta ? (e.ridotta === "condannato" ? " — Condannato: niente cure" : " — Maledetto: cura dimezzata") : ""}.`, "bene"];
       case "vacillante": return [`${e.chi === "Tu" ? "Sei Vacillante" : e.chi + " è Vacillante"}!`, "esito " + (e.chi === "Tu" ? "nem" : "bene")];

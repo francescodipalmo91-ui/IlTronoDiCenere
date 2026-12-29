@@ -114,11 +114,13 @@
     /* Slancio (Valoroso, 2 pezzi): +1 a colpire sul primo attacco con tiro dopo un colpo a segno del turno prima */
     const slancio = !auto && !o.contrattacco && att.slancio ? 1 : 0; if (slancio) att.slancio = false;
     const bc = Number(o.bonusColpire) || 0; /* vuoti: Colpo alle spalle (+2), Furia cieca (secondo −2) */
-    let tot = auto ? null : d + mAtt(att, o) + slancio + bc - P.malusColpire(att) - malusBarr - malusSguardo;
-    const soglia = Math.min(o.critDa || 20, o.focus && !o.mischia ? 20 : critBaseArma(att), P.sogliaCritContro(dif));
+    /* Occhio della vedetta (pergamena): il primo tiro per colpire di ogni tuo turno ha +1 e critico con 19-20 */
+    const vedetta = !auto && !o.contrattacco && att.buff.vedetta && !att.vedettaUsata ? 1 : 0; if (vedetta) att.vedettaUsata = true;
+    let tot = auto ? null : d + mAtt(att, o) + slancio + bc + vedetta - P.malusColpire(att) - malusBarr - malusSguardo;
+    const soglia = Math.min(vedetta ? 19 : 20, o.critDa || 20, o.focus && !o.mischia ? 20 : critBaseArma(att), P.sogliaCritContro(dif));
     /* Voce del sangue (set di cenere, 4 pezzi, carica): il primo tiro per colpire mancato si rilancia */
     if (!auto && !o.contrattacco && att.cariche && att.cariche.voce && d < soglia && tot <= ca(dif)) {
-      delete att.cariche.voce; const prima = d; d = tiraD20(); tot = d + mAtt(att, o) + slancio + bc - P.malusColpire(att) - malusBarr - malusSguardo;
+      delete att.cariche.voce; const prima = d; d = tiraD20(); tot = d + mAtt(att, o) + slancio + bc + vedetta - P.malusColpire(att) - malusBarr - malusSguardo;
       E.push({ k: "voceDelSangue", chi: att.nome, prima, d });
     }
     const crit = auto || d >= soglia, ok = auto || d >= soglia || tot > ca(dif); /* come nel gioco: il totale deve superare la CA */
@@ -181,6 +183,7 @@
         dopo.push(() => { const e = { k: "specchioRotto" }; return [e, ...danneggia(att, x, "psichico", e, ctx)]; }); }
     }
     if (dif.buff.bastione) { lordo = Math.max(0, lordo - 2); ev.bastione = 2; } /* Bastione */
+    if (dif.buff.campanaro) { lordo = Math.max(0, lordo - 2); ev.campanaro = 2; } /* Passo del campanaro (pergamena) */
     if (dif.buff.eredita) { lordo = meta(lordo); ev.eredita = true; } /* Eredità del sepolcro */
     /* Mantello del Fuggiasco (carica, metà) o, se non c'è, Maglia della Veglia (carica, −4): mai tutte e due sullo stesso colpo */
     const c = dif.cariche || {};
@@ -273,10 +276,14 @@
     if (dif.buff.riflessi) { dif.copie = Math.min(COPIE_MAX, (dif.copie || 0) + 1); E.push({ k: "copia", tot: dif.copie }); } /* Riflessi */
     if (dif.buff.campo && att.pv > 0) { const x = ctx.tira(4), e = { k: "campoDiPeso", tiri: [x] }; E.push(e, ...danneggia(att, x, "forza", e, ctx)); } /* Campo di peso */
     if ((dif.buff.guardiaFeroce || dif.buff.inGuardia) && !(dif.prossimiDadi >= 1)) { dif.prossimiDadi = 1; E.push({ k: "aperturaGuardia" }); }
+    if (dif.buff.presagio) E.push(...presagioScatta(dif, 1)); /* ti manca: +1 dado */
     return E;
   }
+  /* Presagio (pergamena): il primo attacco del nemico nel suo turno decide quanti dadi in più avrà il tuo */
+  function presagioScatta(b, n) { delete b.buff.presagio; b.prossimiDadi = Math.max(b.prossimiDadi || 0, n); return [{ k: "presagio", n }]; }
   function reazioneColpito(att, dif, ctx, o) {
     const E = [];
+    if (dif.buff.presagio) E.push(...presagioScatta(dif, 3)); /* ti colpisce: +3 dadi */
     if (dif.buff.ceneri && !(o && o.focus && !o.mischia)) E.push(...statoSu(dif, att, "applica", ctx, "scottato")); /* Ceneri sul pelo: chi lo colpisce in mischia */
     dif.colpitoUltimo = true;
     /* Amuleto della veglia (carica): il prossimo nemico che ti colpisce subisce 1d6 + livello */
@@ -303,7 +310,10 @@
     if (b.slancioProssimo) { b.slancio = true; b.slancioProssimo = false; }  /* Slancio: vale dal turno successivo */
     b.riduciTick = pezziClasse(b, "penitente") >= 2 ? 1 : 0;              /* Carne domata */
     if (b.immuniTemp) for (const k of Object.keys(b.immuniTemp)) if (--b.immuniTemp[k] <= 0) { delete b.immuniTemp[k]; if (!(b.immuniEquip || []).includes(k)) b.immuni = (b.immuni || []).filter(x => x !== k); }
+    b.nTurno = (b.nTurno || 0) + 1; b.vedettaUsata = false;
     const E = P.inizioTurno(b, ctx.tira);
+    /* Decotto amaro (pergamena): 1d6 salute all'inizio dei tuoi 3 turni successivi */
+    if (b.buff.decotto) { const x = ctx.tira(6); E.push({ ...cura(b, x), k: "decotto", tiri: [x] }); if (--b.buff.decotto.cariche <= 0) delete b.buff.decotto; }
     E.push(...rialzo(b, ctx)); /* un danno continuativo può abbattere Enea: si rialza anche così */
     E.push(...turnoScudo(b));
     /* Sciame putrido: all'inizio dei tuoi 3 turni successivi, 1d6 senza tiro e il veleno applicato (o aggravato) */
@@ -368,7 +378,7 @@
     return P.fineTurno(b);
   }
   /* fine scontro: tornano i poteri per scontro, spariscono effetti e stati; il riposo ricarica i giornalieri */
-  function fineScontro(b) { pronto(b); b.usati.scontro = {}; b.buff = {}; b.stati = {}; b.prossimiDadi = 0; b.marchio = false; b.marchia = false; b.immStordito = 0; b.nonCarica = 0; b.pronto = null;
+  function fineScontro(b) { pronto(b); b.usati.scontro = {}; b.buff = {}; b.stati = {}; b.prossimiDadi = 0; b.nTurno = 0; b.marchio = false; b.marchia = false; b.immStordito = 0; b.nonCarica = 0; b.pronto = null;
     b.scudoPF = null; b.spenti = {}; b.espostoPerenne = false; b.rapidaUsata = false; b.standardSpesa = false; b.secondariaUsata = false; b.velenoPerenne = false;
     b.cariche = {}; b.cinturoneUsato = false; b.segnoAttivo = false;
     b.slancio = false; b.slancioProssimo = false; b.lampo = false; b.lampoAttivo = false; b.radice = false; b.riduciTick = 0;
@@ -663,6 +673,8 @@
     const esito = {}; /* un TS solo per potere */
     const stato = (modo, k, extra2) => E.push(...statoSu(att, dif, modo, ctx, k, esito, extra2));
     const vivo = () => dif.pv > 0;
+    /* pergamene: gli incantatori colpiscono con il focus (lo Sciamano in mischia), come con i poteri di classe */
+    const PG = att.classe === "Sapiente" || att.classe === "Accolito" ? { focus: true } : att.classe === "Forestiero" ? { focus: true, mischia: true } : {};
     const vac = P.vacillante(dif);
     const I = { focus: true }; /* poteri degli incantatori: dado dell'arma (o del focus, se più alto) e tipo del potere */
     const IS = { focus: true, mischia: true }; /* Sciamano (01/12): dado e bonus del focus come gli incantatori, ma colpisce in mischia: Ceneri sul pelo e critico dell'arma valgono ancora */
@@ -874,6 +886,24 @@
         E.push(e, ...danneggia(dif, somma(t), (att.arma && att.arma.tipo) || null, e, ctx));
         if (vivo()) { E.push(...statoSu(att, dif, "applica", ctx, "esposto", null, { senzaTs: true })); if (vivo()) E.push(...statoSu(att, dif, "aggrava", ctx, "esposto", null, { senzaTs: true })); }
         break;
+      }
+      /* ---- le nove pergamene generiche (docs/pergamene.md sez. 10): dado dell'arma e caratteristica di classe,
+         gli incantatori con il loro dado di focus come per i poteri di classe ---- */
+      case "passo_del_campanaro": E.push(buff(att, "campanaro", { ca: 2, turni: 3 })); break;
+      case "colpo_del_cantiniere": r = atk({ ...PG, tipo: "contundente", piuDadi: 1 }); if (r.ok && vivo()) stato(P.ha(dif, "stordito") ? "aggrava" : "applica", "stordito"); break;
+      case "decotto_amaro": {
+        const lieve = Object.keys(att.stati || {}).find(k => P.ha(att, k) && !P.grave(att, k));
+        if (lieve) { const x = P.togli(att, lieve); if (x) E.push(x); }
+        E.push(buff(att, "decotto", { cariche: 3 })); break;
+      }
+      case "voce_dell_altare": r = atk({ ...PG, tipo: "psichico", piuDadi: 3 }); if (r.ok && vivo()) stato("applica", "indebolito"); break;
+      case "occhio_della_vedetta": E.push(buff(att, "vedetta", { turni: 4 })); break; /* 4 = i tuoi 3 turni successivi */
+      case "mossa_studiata": r = atk({ ...PG, tipo: "perforante", piuDadi: 1 }); if (r.ok && vivo()) stato(P.ha(dif, "esposto") ? "aggrava" : "applica", "esposto"); break;
+      case "presagio": E.push(buff(att, "presagio", { finoAlTurno: true })); break;
+      case "non_gioco_piu": stato("applica", "impaurito"); break;
+      case "colpo_dall_ombra": {
+        const primo = (att.nTurno || 0) <= 1;
+        r = atk({ ...PG, tipo: "taglio", piuDadi: primo ? 3 : 1 }); if (primo && r.ok && vivo()) stato("applica", "sanguinante"); break;
       }
       default: E.push({ k: "nonImplementato", id });
     }

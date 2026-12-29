@@ -19,6 +19,17 @@
   const POTERI = {
     /* pergamena Lascito di Dafne (22/11, decisioni_16_novembre sez. 6): si lega a uno slot di potere */
     ultimo_colpo: P("Ultimo colpo", "giornaliero", "Va a segno senza tiro: dado dell'arma + 2 dadi, senza bonus e senza critico; Esposto, poi aggravato in Scoperto, senza TS."),
+    /* le nove pergamene generiche (13/11-29/12, docs/pergamene.md sez. 10): prendono il posto di un potere dello stesso uso,
+       senza risorse di classe; dado dell'arma e caratteristica di classe. Testi 📖, numeri da misurare */
+    passo_del_campanaro: P("Passo del campanaro", "scontro", "Per 3 turni +2 CA e subisci 2 danni in meno da ogni colpo.", { pergamena: true }),
+    colpo_del_cantiniere: P("Colpo del cantiniere", "scontro", "Attacco contundente, +1 dado; Stordito (se c'è già, si aggrava).", { pergamena: true }),
+    decotto_amaro: P("Decotto amaro", "giornaliero", "Togli uno stato lieve; per 3 turni recuperi 1d6 salute all'inizio del tuo turno.", { pergamena: true }),
+    voce_dell_altare: P("Voce dell'altare", "giornaliero", "Attacco psichico, +3 dadi; il nemico è Indebolito.", { pergamena: true }),
+    occhio_della_vedetta: P("Occhio della vedetta", "scontro", "Per 3 turni il primo attacco di ogni turno ha +1 a colpire e critico con 19-20.", { pergamena: true }),
+    mossa_studiata: P("Mossa studiata", "scontro", "Attacco perforante, +1 dado; Esposto (se c'è già, si aggrava).", { pergamena: true }),
+    presagio: P("Presagio", "scontro", "Se nel suo turno il nemico ti colpisce, il tuo prossimo attacco ha +3 dadi; se ti manca, +1 dado.", { pergamena: true }),
+    non_gioco_piu: P("Non gioco più!", "giornaliero", "Il nemico è Impaurito per 2 turni: può usare solo i poteri a volontà.", { pergamena: true }),
+    colpo_dall_ombra: P("Colpo dall'ombra", "giornaliero", "Attacco tagliente: al tuo primo turno +3 dadi e Sanguinante; dopo, solo +1 dado.", { pergamena: true }),
     /* ---- privilegi di classe del livello 5 (poteri attivi) ---- */
     secondo_vento: P("Secondo vento", "scontro", "Costa l'azione: ti curi di 1/4 della salute massima."),
     bevi_elisir: P("Bevi un elisir (Infuso)", "volonta", "Azione rapida: bevi un elisir preparato al riposo e ti curi di 1/4 della salute massima.", { rapida: true }),

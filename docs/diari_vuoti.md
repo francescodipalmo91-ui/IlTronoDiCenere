@@ -1,6 +1,6 @@
 # Il Trono di Cenere — Diari dei vuoti (bozze)
 
-Prima serie del 18/11/2026: **12 diari brevi** su «qualche decina» richiesta da Francesco. Il 19/11 si aggiungono i **4 delle cacce ★★★** (n. 13-16, **approvati da Francesco il 19/11**). I diari 1-12 sono ⚠ bozze con nomi e testi approvati il 18/11; i diari 13-16 sono approvati il 19/11 (restano solo i segnaposto degli aiuti agli enigmi); i diari 17-24 sono **approvati da Francesco il 22/11**. Regole dei diari: `decisioni_16_novembre.md` (sez. 10, in parte superata il 26/11), `decisioni_18_novembre.md`. Tono, lunghezza (brevi, per non annoiare il giocatore) e nomi dei primi 12 **approvati da Francesco il 18/11**.
+Prima serie del 18/11/2026: **12 diari brevi** su «qualche decina» richiesta da Francesco. Il 19/11 si aggiungono i **4 delle cacce ★★★** (n. 13-16, **approvati da Francesco il 19/11**). I diari 1-12 sono ⚠ bozze con nomi e testi approvati il 18/11; i diari 13-16 sono approvati il 19/11 (gli aiuti agli enigmi sono stati inseriti il 29/12); i diari 17-24 sono **approvati da Francesco il 22/11**. Regole dei diari: `decisioni_16_novembre.md` (sez. 10, in parte superata il 26/11), `decisioni_18_novembre.md`. Tono, lunghezza (brevi, per non annoiare il giocatore) e nomi dei primi 12 **approvati da Francesco il 18/11**.
 
 **Date rifatte il 26/11/2026 (regola nuova di Francesco, sera):** i portali si aprono solo a maledizione completata, quindi **ogni ingresso è dopo la 2ª decade del 5º mese, anno 15**. Le date dei vuoti seguono il **calendario di fuori**, che continua a scorrere (il tempo fermo vale solo dentro la casa, per i PNG). Ogni vuoto racconta il suo tempo: alcuni a pochi anni di distanza, altri a secoli. **Cifre arabe** (richiesta di Francesco, 26/11, al posto dei romani). Gli anni sono **scelte di Claude, con veto di Francesco**. Vedi `decisioni_26_novembre.md`, sez. 11.
 
@@ -12,7 +12,7 @@ Prima serie del 18/11/2026: **12 diari brevi** su «qualche decina» richiesta d
 - **Parole del mondo:** niente mesi né giorni della settimana del nostro calendario (maggio, lunedì…): il gioco ha 10 mesi di 5 decadi e le decadi si contano per giorno («il terzo giorno della decade»). Le feste esistenti: **festa del raccolto = festa del mondo** (Francesco, 26/11).
 - **Il perimetro:** giardino, foresta dei pini, cancello, bosco ai piedi dei monti di ferro; animali (cinghiali, anche infernali) e mastini. Nei diari non compaiono i guardiani né gli abitanti della casa: chi li ha visti non ha fatto in tempo a scriverne.
 - **Come si svuotano (sei modi da alternare, per evitare il tic):** (1) ripete una parola; (2) dimentica il proprio nome; (3) scambia i giorni; (4) parla a un morto come se fosse vivo; (5) conta qualcosa; (6) descrive solo oggetti e non più sé stesso. Il vuoto non si arrende.
-- **Aiuti per gli enigmi:** solo i diari di chi ha visto la foresta o la casa possono contenerne. I segnaposto `[AIUTO ENIGMA: …]` vanno collegati quando le pergamene saranno scritte; ogni enigma deve avere il suo aiuto in almeno un diario assegnato dal seme in modo garantito.
+- **Aiuti per gli enigmi:** solo i diari di chi ha visto la foresta o la casa possono contenerne. I nove aiuti delle pergamene generiche sono nei diari 3, 4, 10, 11, 13, 14, 15, 16 e 19 (approvati il 29/12); ogni enigma deve avere il suo aiuto in almeno un diario assegnato dal seme in modo garantito.
 - **Campo «Visto»:** fin dove è arrivato il vuoto (giardino / foresta / casa). Serve al generatore per assegnare i diari; non si mostra al giocatore.
 
 ## I quattro delle cacce ★ e ★★ (ex «Bruto delle cave», «Ladra dei portali», «Cartografo rinnegato», «Penitente flagellante»)
@@ -28,30 +28,30 @@ Le statistiche, le vulnerabilità e le resistenze restano quelle già bilanciate
 
 ### 3 · Baldassarre Tintaverde (elfo delle nebbie, cartografo radiato dalla Gilda), caccia ★★ Mente
 **Ingresso:** 3ª decade, 2º mese, anno 31. **Visto:** giardino, foresta, la casa da lontano. **Si svuota:** dimentica il nome (2).
-> La Gilda ha tolto il mio nome dall'albo per aver disegnato una strada che non esiste. Esiste: l'ho percorsa. I pini ai piedi dei monti di ferro cambiano posto quando smetti di contarli. Ho fatto tre mappe, diverse, tutte giuste. La casa sta a nord solo quando non la guardi. `[AIUTO ENIGMA: da collegare]` Sul margine ho scritto il mio nome per non perderlo. Non lo leggo più.
+> La Gilda ha tolto il mio nome dall'albo per aver disegnato una strada che non esiste. Esiste: l'ho percorsa. I pini ai piedi dei monti di ferro cambiano posto quando smetti di contarli. Ho fatto tre mappe, diverse, tutte giuste. La casa sta a nord solo quando non la guardi. Sulle pietre antiche, quando parla un albero, parla un pezzo alla volta. Sul margine ho scritto il mio nome per non perderlo. Non lo leggo più.
 
 ### 4 · Ottilia dei Sette Digiuni (umana delle valli, penitente errante), caccia ★★ Spirito
 **Ingresso:** 1ª decade, 10º mese, anno 44. **Visto:** foresta, recinto. **Si svuota:** parla a un morto (4).
-> Ho digiunato sette volte per meritare questa strada. Il giardino non vuole la mia pena: il suo dolore è più vecchio del mio. Mi flagello per non sentirlo e lo sento lo stesso. Madre, non torno per la festa del raccolto, perdonami. Madre? Mi hai chiamata? Sì. Arrivo, la tavola è apparecchiata.
+> Ho digiunato sette volte per meritare questa strada. Il giardino non vuole la mia pena: il suo dolore è più vecchio del mio. Mi flagello per non sentirlo e lo sento lo stesso. Sulle tombe piccole non conta il nome, contano i raccolti. Madre, non torno per la festa del raccolto, perdonami. Madre? Mi hai chiamata? Sì. Arrivo, la tavola è apparecchiata.
 
 ## I quattro delle cacce ★★★ (ex «Troll delle radici», «Strega della torbiera», «Lama gemella», «Profeta della cenere», approvati il 19/11)
 Statistiche, archetipi, vulnerabilità e resistenze: `vuoti.md`, sez. 5 e `decisioni_19_novembre.md`, sez. 3. Voci diverse dalle prime otto; i modi di svuotarsi alternano quelli meno usati.
 
 ### 13 · Brunilde Spezzacatena (nana delle fucine, fabbra di catene di Rocca Ferrata), caccia ★★★ Vigore (oro, fascia 3)
 **Ingresso:** 3ª decade, 5º mese, anno 152. **Visto:** giardino, foresta, la casa da lontano. **Si svuota:** dimentica il nome (2). **Archetipo:** Trappolista.
-> Ho forgiato catene per sessant'anni: so quanto tiene un anello, e so dove cede. Qui ho scavato fosse per tre notti e tese corde tra i pini, perché una cosa che si trappola non ti trappola. `[AIUTO ENIGMA: da collegare]` Dalla fucina mi chiamavano con un nome corto, di sillabe dure. Lo cerco tra le catene e trovo solo anelli. Anello. Anello. Anello.
+> Ho forgiato catene per sessant'anni: so quanto tiene un anello, e so dove cede. Qui ho scavato fosse per tre notti e tese corde tra i pini, perché una cosa che si trappola non ti trappola. Il cantiniere marchia muro e botte con lo stesso ferro. Dalla fucina mi chiamavano con un nome corto, di sillabe dure. Lo cerco tra le catene e trovo solo anelli. Anello. Anello. Anello.
 
 ### 14 · Ysolde della Torbiera (elfa degli acquitrini, distillatrice di vapori), caccia ★★★ Mente (oro, fascia 3)
 **Ingresso:** 5ª decade, 2º mese, anno 179. **Visto:** giardino, foresta, la casa (scantinato). **Si svuota:** scambia i giorni (3). **Archetipo:** Veleni e vapori.
-> Nella torbiera i vapori si imparano come le lingue: uno per volta, e poi tutti insieme. La casa ha un respiro suo, più antico, e io l'ho distillato in tre ampolle. Padre, la mia parte di torba è tua; vendila prima dell'inverno. Oggi è il terzo giorno della decade, forse il sesto, comunque il giorno in cui le ampolle sono piene. Il vapore non ha giorni. Io credo di non averne più.
+> Nella torbiera i vapori si imparano come le lingue: uno per volta, e poi tutti insieme. La casa ha un respiro suo, più antico, e io l'ho distillato in tre ampolle. Chi ha fretta non va oltre la porta, chi ha paura si nasconde, chi ha nostalgia guarda casa. Padre, la mia parte di torba è tua; vendila prima dell'inverno. Oggi è il terzo giorno della decade, forse il sesto, comunque il giorno in cui le ampolle sono piene. Il vapore non ha giorni. Io credo di non averne più.
 
 ### 15 · Corvino Due Lame (umano delle coste, duellante di porto), caccia ★★★ Agilità (platino, fascia 4)
 **Ingresso:** 1ª decade, 9º mese, anno 205. **Visto:** giardino, foresta, la casa. **Si svuota:** conta (5). **Archetipo:** Imboscata.
-> Duello numero ottantuno, e l'avversario è il silenzio: lui non respira, io nemmeno. Due lame, due nomi: uno l'ho perso sul pianerottolo, l'altro lo uso per firmare. Rosalba, il prestito del Lesto lo salderai con la lama corta; la lunga è mia. Ottantadue. Ottantatré. Ottantaquattro. Se arrivo a cento, ricordo come mi chiamo. Ottantacinque.
+> Duello numero ottantuno, e l'avversario è il silenzio: lui non respira, io nemmeno. Non guardare i pezzi, guarda il panno: ognuno ha la sua strada. Due lame, due nomi: uno l'ho perso sul pianerottolo, l'altro lo uso per firmare. Rosalba, il prestito del Lesto lo salderai con la lama corta; la lunga è mia. Ottantadue. Ottantatré. Ottantaquattro. Se arrivo a cento, ricordo come mi chiamo. Ottantacinque.
 
 ### 16 · Ezechiele Cenerino (umano di pianura, predicatore itinerante), caccia ★★★ Spirito (platino, fascia 4)
 **Ingresso:** 4ª decade, 3º mese, anno 238. **Visto:** giardino, foresta, la casa. **Si svuota:** ripete una parola (1). **Archetipo:** Fuoco.
-> Predicavo la cenere ai villaggi: «tutto torna cenere, fratelli», e loro mi davano pane. Qui la cenere mi ha preso in parola. Ho acceso un fuoco per scaldare la mia predica e il fuoco ha ascoltato meglio di loro. Sorella Agnese, non aspettarmi per la veglia. `[AIUTO ENIGMA: da collegare]` Cenere. Cenere. Cenere: è l'unica parola che la gola ricorda.
+> Predicavo la cenere ai villaggi: «tutto torna cenere, fratelli», e loro mi davano pane. Qui la cenere mi ha preso in parola. Ho acceso un fuoco per scaldare la mia predica e il fuoco ha ascoltato meglio di loro. Sorella Agnese, non aspettarmi per la veglia. Si mangia quando si sforna, si balla a granaio pieno, si tace per chi non torna: ogni campana ha la sua gente. Cenere. Cenere. Cenere: è l'unica parola che la gola ricorda.
 
 ## Gli otto vuoti degli agguati (bozze)
 «Agguato» = come attaccano, e quindi la prova d'agguato: **Percezione** (si nasconde o tende trappole) o **Intuizione** (carica a testa bassa o finge).
@@ -78,11 +78,11 @@ Statistiche, archetipi, vulnerabilità e resistenze: `vuoti.md`, sez. 5 e `decis
 
 ### 10 · Ginevra Altocolle (umana delle valli, erborista) · vapori e veleni → Percezione
 **Ingresso:** 2ª decade, 3º mese, anno 120. **Visto:** foresta. **Si svuota:** descrive oggetti (6).
-> Ho riconosciuto la muffa dei pini prima del primo passo: la stessa che cresce sui morti. La raccolgo da ore, la chiamo con nomi sbagliati. Mia sorella mi ha scritto di tornare per il suo matrimonio; ho risposto che farò il bouquet con quello che trovo. Il primo fiore è nero. Il secondo è nero. Tutti i fiori hanno lo stesso colore.
+> Ho riconosciuto la muffa dei pini prima del primo passo: la stessa che cresce sui morti. La raccolgo da ore, la chiamo con nomi sbagliati. L'assenzio è d'argento e amaro, la menta pizzica, l'alloro è duro: i topi lo sanno. Mia sorella mi ha scritto di tornare per il suo matrimonio; ho risposto che farò il bouquet con quello che trovo. Il primo fiore è nero. Il secondo è nero. Tutti i fiori hanno lo stesso colore.
 
 ### 11 · Ruggero Cenerino (elfo dell'alba, cantastorie) · tende un tranello con la voce → Percezione
 **Ingresso:** 1ª decade, 6º mese, anno 16 (il più antico: il primo anno dopo il completamento). **Visto:** giardino, foresta. **Si svuota:** perde le parole (2).
-> Una canzone nuova ogni sera, per non far addormentare il bosco. La sera dopo la gente se ne va; il bosco no. Elisa, ti dedico il ritornello. C'era una rima con «foglia». Mi manca una sillaba, poi un'altra, poi la canzone.
+> Una canzone nuova ogni sera, per non far addormentare il bosco. La sera dopo la gente se ne va; il bosco no. Cantavo del pesce che non chiude occhio, del cervo re, del cane sulla soglia. Elisa, ti dedico il ritornello. C'era una rima con «foglia». Mi manca una sillaba, poi un'altra, poi la canzone.
 
 ### 12 · Mirko Zolfanelli (gnomo delle colline, accenditore di lanterne) · fuoco e trappole → Percezione
 **Ingresso:** 2ª decade, 8º mese, anno 135. **Visto:** giardino. **Si svuota:** ripete una parola (1).
@@ -101,7 +101,7 @@ Scritti il 22/11 su richiesta di Francesco (scelta A: «altri diari») e **appro
 
 ### 19 · Ugo Spinalba (elfo delle nebbie, guardiacaccia) · Imboscata → Percezione
 **Ingresso:** 3ª decade, 4º mese, anno 69. **Visto:** foresta. **Si svuota:** conta (5).
-> Il guardiacaccia aspetta, non insegue: me l'ha insegnato mio nonno, che di cervi ne ha presi più di tutti a Valdombra. Mi sono steso sotto le felci, al margine della foresta, e ho contato i passi delle bestie: lupi, cinghiali, cose senza nome. Quando arriva il trentesimo, mi alzo. Ventidue. Ventitré. Il trentesimo non arriva. Ventiquattro.
+> Il guardiacaccia aspetta, non insegue: me l'ha insegnato mio nonno, che di cervi ne ha presi più di tutti a Valdombra. Mi sono steso sotto le felci, al margine della foresta, e ho contato i passi delle bestie: lupi, cinghiali, cose senza nome. La civetta non dorme dove qualcuno ha messo le mani. Quando arriva il trentesimo, mi alzo. Ventidue. Ventitré. Il trentesimo non arriva. Ventiquattro.
 
 ### 20 · Nives Martorana (gnoma delle colline, borsaiola) · Imboscata → Percezione
 **Ingresso:** 1ª decade, 8º mese, anno 84. **Visto:** giardino. **Si svuota:** dimentica il nome (2).
@@ -131,6 +131,6 @@ Scritti il 22/11 su richiesta di Francesco (scelta A: «altri diari») e **appro
 - **26/11:** date degli ingressi rifatte con il calendario di fuori, **cifre arabe** (24 date da 16 a 238, in `gioco.html` e `js/cacce.js`); giorni della settimana e «maggio» sostituiti nei diari 2, 14, 18, 23. Tabella in `decisioni_26_novembre.md`, sez. 11.
 
 ## Da fare
-1. Scrivere altre serie (obiettivo: qualche decina), con **gli aiuti per gli enigmi** (solo per chi ha visto foresta o casa), collegati alle pergamene quando saranno scritte.
+1. Scrivere altre serie (obiettivo: qualche decina), con gli aiuti per le pergamene che restano (solo per chi ha visto foresta o casa). Le nove frasi del 29/12 sono nel codice (IT ed EN); gli agguati danno per primi Ginevra, Ruggero e Ugo.
 2. Assegnare i diari con il seme di partita (oggi nel gioco: a caso).
 3. ~~Aggiungere questo file alla `mappa_progetto.md`~~ → fatto.

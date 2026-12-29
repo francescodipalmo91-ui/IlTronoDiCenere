@@ -43,6 +43,7 @@
   <script src="js/poteri.js"></script>
   <script src="js/specializzazioni.js"></script>
   <script src="js/scontro.js"></script>
+  <script src="js/pergamene.js"></script>
   <script src="js/nemici.js"></script>
   <script src="js/racconto.js"></script>
   <script src="js/cacce.js"></script>
@@ -7459,11 +7460,112 @@
       riposoMotore();
       offriPreparazione();
     }
+    /* =====================================================================
+       PERGAMENE (docs/pergamene.md): prova che dà l'indizio, enigma a tre scelte, scheda e cambio dei poteri.
+       Dati e regole in js/pergamene.js. I testi con 📖 sono provvisori.
+       ===================================================================== */
+    const PE = window.Pergamene;
+    const peT = (x) => x[LINGUA === "en" ? "en" : "it"];
+    const PETX = {
+      it: { lascia: "Lasci tutto dov'è. Potrai tornarci.", trovata: (n) => `📖 La mano trova un rotolo asciutto, legato con uno spago: è ${n}.`,
+        sist: (n, k) => `Pergamena trovata: ${n} (${k} su ${PE.TOTALE}). La trovi nella scheda, sotto i poteri; si può usare al posto di un potere dello stesso tipo, a un riposo.`,
+        sbagliato: "📖 Non è quella giusta: senti la casa che ride di te.", campana: "📖 La campana suona sopra la tua testa, e tutta la tenuta la sente.",
+        gesso: "Segni col gesso la scelta sbagliata: non perdi punti mentali e puoi scegliere di nuovo (un gesso consumato).",
+        persa: "📖 La pergamena si sbriciola tra le dita. Non tornerà.", recupero: "📖 La Casa la reclama: la pergamena non è più qui.",
+        quaderno: "Ricopi le lettere sul quaderno e riprovi (un foglio consumato).",
+        corvino: (n) => `Tra le sue cose c'è una pergamena: ${n}.`,
+        cambio: "Con questo riposo puoi cambiare i poteri: apri la scheda, sotto i poteri.", titolo: "Pergamene", presa: "pergamena",
+        alPosto: (n) => `Al posto di ${n}`, rimetti: (n) => `Rimetti ${n}`, unico: " (unico cambio di tutta la partita)", inUso: (n) => ` · al posto di ${n}` },
+      en: { lascia: "You leave everything where it is. You can come back.", trovata: (n) => `📖 Your hand finds a dry roll tied with string: it is ${n}.`,
+        sist: (n, k) => `Scroll found: ${n} (${k} of ${PE.TOTALE}). It is on your sheet, under your powers; it can replace a power of the same kind, when you rest.`,
+        sbagliato: "📖 That was not the one: you hear the house laughing at you.", campana: "📖 The bell rings above your head, and the whole estate hears it.",
+        gesso: "You chalk a mark on the wrong choice: you lose no mental points and may choose again (one piece of chalk used).",
+        persa: "📖 The scroll crumbles between your fingers. It will not come back.", recupero: "📖 The House claims it: the scroll is no longer here.",
+        quaderno: "You copy the letters into your notebook and try again (one sheet used).",
+        corvino: (n) => `Among his things there is a scroll: ${n}.`,
+        cambio: "This rest lets you change your powers: open your sheet, under your powers.", titolo: "Scrolls", presa: "scroll",
+        alPosto: (n) => `Instead of ${n}`, rimetti: (n) => `Put ${n} back`, unico: " (the only change in the whole game)", inUso: (n) => ` · instead of ${n}` }
+    };
+    const peTx = () => PETX[LINGUA === "en" ? "en" : "it"];
+    const peDifficile = () => modalitaPg() === "difficile";
+    /* la cantina si cerca solo dopo il mastino, con la luce accesa */
+    const peQui = () => PE.aperte(usate, luogo).filter(p => p.id !== "colpo_del_cantiniere" || (usate.cantina_cane === "sconfitto" && !!usate.cantina_luce));
+    const peAttrezzo = (n) => zaino.find(x => x && x.nome === n && Number(x.usi) > 0);
+    function peConsuma(it) { consumaFascina(it); aggiornaZaino(); aggiornaEquip(); modificato(); }
+    function pergamenaDa(t) {
+      const qui = peQui();
+      if (!qui.length || /scalett|ladder/.test(t)) return null;
+      return qui.find(p => p.re.test(t)) || (/\bpergamen|\bscrolls?\b/.test(t) ? qui[0] : null);
+    }
+    /* la prova (CD 12, niente punti mentali): se fallisce si perde solo l'indizio; poi l'enigma */
+    function apriPergamena(p, secondo) {
+      if (scontro) return;
+      const chiave = "perg_" + p.id;
+      if (chiave in usate) return enigmaPergamena(p); /* la prova si tira una volta sola */
+      proponiProva(chiave, { prova: { abilita: p.abilita, dado: 20, cd: PE.CD }, nessunDanno: true, riprova: true,
+        azione: peT(p.azione), successo: [peT(p.successo)], fallimento: [peT(p.fallimento)], lascia: peTx().lascia,
+        poi: (ok) => {
+          const q = !ok && !secondo && p.abilita === "Sapienza" && peAttrezzo("Quaderno e carboncino");
+          if (q) { peConsuma(q); delete usate[chiave]; salvaUsate(); sist(peTx().quaderno); return apriPergamena(p, true); }
+          enigmaPergamena(p);
+        } });
+    }
+    function enigmaPergamena(p) {
+      if (scontro || PE.diChe(usate, p.id)) return;
+      const sol = PE.soluzione(usate, p.id), tolta = PE.stato(usate).tolte[p.id]; salvaUsate();
+      aggiungi({ tipo: "narra", righe: [...(usate["perg_" + p.id] === "ok" ? [peT(p.indizi[sol])] : []), peT(p.domanda)] });
+      scelte([
+        ...p.opzioni.map((o, i) => (i === tolta ? null : { testo: peT(o), fn: () => sceltaPergamena(p, i) })).filter(Boolean),
+        { testo: U.lasciaPerdere, fn: () => { chiudiScelte(); aggiungi({ tipo: "narra", righe: [peTx().lascia] }); } }
+      ]);
+    }
+    function sceltaPergamena(p, i) {
+      chiudiScelte();
+      const g = peAttrezzo("Gesso"), r = PE.scegli(usate, p.id, i, { gesso: !!g, difficile: peDifficile() }), X = peTx();
+      if (r.gesso) peConsuma(g);
+      salvaUsate();
+      logEv("pergamena", { id: p.id, esito: r.esito, gesso: r.gesso });
+      const no = p.id === "passo_del_campanaro" ? X.campana : X.sbagliato;
+      if (r.esito === "presa") {
+        aggiungi({ tipo: "narra", box: "ok", righe: [X.trovata(peT(p.nome)), `«${peT(p.frase)}» — ${peT(p.autore)}`] });
+        sist(X.sist(peT(p.nome), PE.prese(usate).length)); disegnaTecniche(); modificato();
+        return;
+      }
+      if (r.esito === "riprova") { aggiungi({ tipo: "narra", box: "ko", righe: [no, X.gesso] }); return enigmaPergamena(p); }
+      /* scelta sbagliata: la pergamena è persa (o reclamata) e costa un punto mentale */
+      const prima = mentaliAttuali();
+      if (prima > 0 && puoIncrollabile()) offertaIncrollabile = true;
+      const [da, a] = dannoMenteSubito(r.mente); salvaPg();
+      aggiungi({ tipo: "narra", box: "ko", righe: [no, r.esito === "persa" ? X.persa : X.recupero, U.dannoMentale(da, a)] });
+      offriIncrollabile();
+    }
+    /* nella scheda, sotto i poteri: le pergamene trovate e, se il riposo lo permette, il cambio */
+    function disegnaPergamene(box, base, voce) {
+      const mie = PE.prese(usate), X = peTx(), s = PE.stato(usate);
+      if (!mie.length) return;
+      const h = document.createElement("p"); h.className = "livello"; h.textContent = `${X.titolo}: ${mie.length} / ${PE.TOTALE}`; box.append(h);
+      const puo = !scontro && PE.puoCambiare(usate, luogo, peDifficile());
+      mie.forEach(id => {
+        const p = PE.per(id), P0 = MotSP.POTERI[id], vecchio = base.find(k => s.eq[k] === id);
+        const d = voce(peT(p.nome), X.presa + (vecchio ? X.inUso(MotSP.POTERI[vecchio].nome) : ""), `${P0.testo} «${peT(p.frase)}» — ${peT(p.autore)}`);
+        if (!puo) return;
+        const bott = (testo, k, nuovo) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "btn-sec"; b.style.margin = "0 0.4rem 0.4rem 0";
+          b.textContent = testo + (peDifficile() ? X.unico : "");
+          b.addEventListener("click", () => { PE.cambia(usate, k, nuovo, peDifficile()); salvaUsate(); modificato(); disegnaTecniche(); });
+          d.append(b);
+        };
+        if (vecchio) bott(X.rimetti(MotSP.POTERI[vecchio].nome), vecchio, null);
+        else base.filter(k => MotSP.POTERI[k].tipo === P0.tipo).forEach(k => bott(X.alPosto(MotSP.POTERI[s.eq[k] || k].nome), k, id));
+      });
+    }
     function offriPreparazione() { /* chiamata solo dopo un riposo riuscito */
       usate.perRiposo = {}; salvaUsate();
       if (usate.pineta_erbe === "ok" || usate.pineta_cerca === "ok") { delete usate.pineta_erbe; delete usate.pineta_cerca; salvaUsate(); } /* il sottobosco si può cercare di nuovo */
       aggiornaEquip(); modificato(); /* la borsa dei veleni non si riempie più al riposo: gli ingredienti si trovano nella foresta (27/10) */ /* Cataclisma del Filo Rovinato torna disponibile */
-      if (livelliPronti()) return crescitaAlRiposo(offriPreparazione); /* 01/11: il livello si applica al primo riposo utile */
+      if (livelliPronti()) { PE.stato(usate).salito = true; salvaUsate(); return crescitaAlRiposo(offriPreparazione); } /* 01/11: il livello si applica al primo riposo utile */
+      { const s = PE.stato(usate), salito = !!s.salito; s.salito = false; /* pergamene: in facile si cambia solo al primo riposo dopo un livello */
+        const si = PE.dopoRiposo(usate, luogo, peDifficile(), salito); salvaUsate(); disegnaTecniche(); if (si) sist(peTx().cambio); }
       return sceltePendenti(); /* 08/11: le scelte dei poteri del livello */
     }
 
@@ -8633,10 +8735,10 @@
         en: ["Maddalena Quercetti", "elf of the woods, archer", "1st decade, 5th month, year 91", "Three nights now I have waited on the highest branch. No one passes, and I do not come down. My master said an archer is a stone with eyes: I have stopped feeling my legs, and he would have liked that too. Letter to Federico: I aimed at the moon and barely missed. I wait. I wait. I wait."] },
       { id: "pietro", arch: "finto", it: ["Pietro Caglio", "umano delle coste, ex pellegrino", "4ª decade, 7º mese, anno 106", "Camminavo verso il santuario di San Cassiano, ma tutte le strade finivano qui. Ho chiesto aiuto a ogni ombra. Una mi ha risposto: aveva la mia voce. Se chiami e qualcuno ti risponde con la tua voce, non andare. Un bastone. Due sandali. Una borraccia vuota. Ecco cosa ho."],
         en: ["Pietro Caglio", "human of the coasts, former pilgrim", "4th decade, 7th month, year 106", "I was walking to the shrine of San Cassiano, but every road ended here. I asked every shadow for help. One answered me: it had my voice. If you call and someone answers with your own voice, do not go. A staff. Two sandals. An empty flask. That is what I have."] },
-      { id: "ginevra", arch: "veleni", it: ["Ginevra Altocolle", "umana delle valli, erborista", "2ª decade, 3º mese, anno 120", "Ho riconosciuto la muffa dei pini prima del primo passo: la stessa che cresce sui morti. La raccolgo da ore, la chiamo con nomi sbagliati. Mia sorella mi ha scritto di tornare per il suo matrimonio; ho risposto che farò il bouquet con quello che trovo. Il primo fiore è nero. Il secondo è nero. Tutti i fiori hanno lo stesso colore."],
-        en: ["Ginevra Altocolle", "human of the valleys, herbalist", "2nd decade, 3rd month, year 120", "I knew the pine mould before my first step: the same that grows on the dead. I have been gathering it for hours, calling it by the wrong names. My sister wrote to me to come back for her wedding; I answered that I will make the bouquet from what I find. The first flower is black. The second is black. All the flowers are the same colour."] },
-      { id: "ruggero", arch: "trappolista", it: ["Ruggero Cenerino", "elfo dell'alba, cantastorie", "1ª decade, 6º mese, anno 16", "Una canzone nuova ogni sera, per non far addormentare il bosco. La sera dopo la gente se ne va; il bosco no. Elisa, ti dedico il ritornello. C'era una rima con «foglia». Mi manca una sillaba, poi un'altra, poi la canzone."],
-        en: ["Ruggero Cenerino", "elf of the dawn, storyteller", "1st decade, 6th month, year 16", "A new song every evening, so the woods would not fall asleep. The next evening the people leave; the woods do not. Elisa, I dedicate the chorus to you. There was a rhyme with “leaf”. I am missing a syllable, then another, then the song."] },
+      { id: "ginevra", arch: "veleni", it: ["Ginevra Altocolle", "umana delle valli, erborista", "2ª decade, 3º mese, anno 120", "Ho riconosciuto la muffa dei pini prima del primo passo: la stessa che cresce sui morti. La raccolgo da ore, la chiamo con nomi sbagliati. L'assenzio è d'argento e amaro, la menta pizzica, l'alloro è duro: i topi lo sanno. Mia sorella mi ha scritto di tornare per il suo matrimonio; ho risposto che farò il bouquet con quello che trovo. Il primo fiore è nero. Il secondo è nero. Tutti i fiori hanno lo stesso colore."],
+        en: ["Ginevra Altocolle", "human of the valleys, herbalist", "2nd decade, 3rd month, year 120", "I knew the pine mould before my first step: the same that grows on the dead. I have been gathering it for hours, calling it by the wrong names. Wormwood is silver and bitter, mint stings, bay is hard: the mice know it. My sister wrote to me to come back for her wedding; I answered that I will make the bouquet from what I find. The first flower is black. The second is black. All the flowers are the same colour."] },
+      { id: "ruggero", arch: "trappolista", it: ["Ruggero Cenerino", "elfo dell'alba, cantastorie", "1ª decade, 6º mese, anno 16", "Una canzone nuova ogni sera, per non far addormentare il bosco. La sera dopo la gente se ne va; il bosco no. Cantavo del pesce che non chiude occhio, del cervo re, del cane sulla soglia. Elisa, ti dedico il ritornello. C'era una rima con «foglia». Mi manca una sillaba, poi un'altra, poi la canzone."],
+        en: ["Ruggero Cenerino", "elf of the dawn, storyteller", "1st decade, 6th month, year 16", "A new song every evening, so the woods would not fall asleep. The next evening the people leave; the woods do not. I sang of the fish that never shuts its eye, of the stag king, of the dog on the threshold. Elisa, I dedicate the chorus to you. There was a rhyme with “leaf”. I am missing a syllable, then another, then the song."] },
       { id: "mirko", arch: "fuoco", it: ["Mirko Zolfanelli", "gnomo delle colline, accenditore di lanterne", "2ª decade, 8º mese, anno 135", "Nel mio paese mi pagano per accendere le lanterne alla sera. Qui le lanterne sono già accese e non servono a niente. Ho acceso la mia, e ha fatto luce a qualcosa che non voleva essere visto. Mamma, il lavoro c'è sempre, anche qui. La lanterna è calda. La mano è calda. Tutto è caldo."],
         en: ["Mirko Zolfanelli", "gnome of the hills, lamplighter", "2nd decade, 8th month, year 135", "In my village they pay me to light the lanterns at dusk. Here the lanterns are already lit and serve no purpose. I lit mine, and it shed light on something that did not want to be seen. Mama, there is always work, even here. The lantern is warm. My hand is warm. Everything is warm."] },
       /* 22/11: diari 17-24 (Francesco, scelta A: altri diari; approvati il 22/11) */
@@ -8644,8 +8746,8 @@
         en: ["Bertoldo Ferraguzzo", "dwarf of the mines, miner", "2nd decade, 10th month, year 27", "I walked into the woods with my pick on my shoulder, like into a tunnel: keep going until the rock gives. There is no rock here, only grass that will not bend. I charged a cinder boar bare-handed, and it was the one that gave. Gaspare, brother, save my seat in the mess: I will be back for this month's pay. Gaspare? I can hear you breathing in the dark, like when we were trapped under the rockfall. Stay there. I'm coming."] },
       { id: "selvaggia", arch: "carica", it: ["Selvaggia Fontebruna", "umana di pianura, cacciatrice di taglie", "5ª decade, 7º mese, anno 51", "Avevo una taglia da riscuotere: un ladro di cavalli entrato nella foresta dei pini tre settimane fa. L'ho trovato seduto contro un tronco, gli occhi aperti su niente. Il cavallo non c'era. Il magistrato di Pietrarossa paga il primo giorno della decade: oggi è il primo, o lo era ieri, o lo sarà. Corro. Quando corro, i giorni stanno fermi."],
         en: ["Selvaggia Fontebruna", "human of the plains, bounty hunter", "5th decade, 7th month, year 51", "I had a bounty to collect: a horse thief who went into the pine forest three weeks ago. I found him sitting against a trunk, eyes open on nothing. No horse. The magistrate in Pietrarossa pays on the first day of the decade: today is the first, or it was yesterday, or it will be. I run. When I run, the days stand still."] },
-      { id: "ugo", arch: "imboscata", it: ["Ugo Spinalba", "elfo delle nebbie, guardiacaccia", "3ª decade, 4º mese, anno 69", "Il guardiacaccia aspetta, non insegue: me l'ha insegnato mio nonno, che di cervi ne ha presi più di tutti a Valdombra. Mi sono steso sotto le felci, al margine della foresta, e ho contato i passi delle bestie: lupi, cinghiali, cose senza nome. Quando arriva il trentesimo, mi alzo. Ventidue. Ventitré. Il trentesimo non arriva. Ventiquattro."],
-        en: ["Ugo Spinalba", "elf of the mists, gamekeeper", "3rd decade, 4th month, year 69", "A gamekeeper waits, he does not chase: my grandfather taught me that, and he took more deer than anyone in Valdombra. I lay down under the ferns at the edge of the forest and counted the steps of the beasts: wolves, boars, things with no name. When the thirtieth comes, I get up. Twenty-two. Twenty-three. The thirtieth does not come. Twenty-four."] },
+      { id: "ugo", arch: "imboscata", it: ["Ugo Spinalba", "elfo delle nebbie, guardiacaccia", "3ª decade, 4º mese, anno 69", "Il guardiacaccia aspetta, non insegue: me l'ha insegnato mio nonno, che di cervi ne ha presi più di tutti a Valdombra. Mi sono steso sotto le felci, al margine della foresta, e ho contato i passi delle bestie: lupi, cinghiali, cose senza nome. La civetta non dorme dove qualcuno ha messo le mani. Quando arriva il trentesimo, mi alzo. Ventidue. Ventitré. Il trentesimo non arriva. Ventiquattro."],
+        en: ["Ugo Spinalba", "elf of the mists, gamekeeper", "3rd decade, 4th month, year 69", "A gamekeeper waits, he does not chase: my grandfather taught me that, and he took more deer than anyone in Valdombra. I lay down under the ferns at the edge of the forest and counted the steps of the beasts: wolves, boars, things with no name. The little owl does not sleep where someone has put their hands. When the thirtieth comes, I get up. Twenty-two. Twenty-three. The thirtieth does not come. Twenty-four."] },
       { id: "nives", arch: "imboscata", it: ["Nives Martorana", "gnoma delle colline, borsaiola", "1ª decade, 8º mese, anno 84", "Mi sono acquattata dietro una siepe di rose nere ad aspettare il primo che passa con una borsa piena. Qui nessuno ha borse. Ho rubato a un corvo un bottone d'argento e l'ho cucito nel colletto, per avere qualcosa di mio. Zia Rosa diceva che una borsaiola senza nome non la prende nessuno. Avevi ragione, zia. Nessuno mi prende. Nessuno mi chiama."],
         en: ["Nives Martorana", "gnome of the hills, pickpocket", "1st decade, 8th month, year 84", "I crouched behind a hedge of black roses to wait for the first one to pass with a full purse. Nobody here has a purse. I stole a silver button from a crow and sewed it into my collar, to have something of my own. Aunt Rosa used to say nobody catches a pickpocket with no name. You were right, Aunt. Nobody catches me. Nobody calls me."] },
       { id: "ilario", arch: "veleni", it: ["Ilario Pozzoscuro", "umano delle coste, distillatore", "4ª decade, 1º mese, anno 98", "Al porto distillavo grappa di ginepro, ed ero il migliore. Qui ho trovato una muffa che brucia la lingua e l'ho messa nell'alambicco: il fumo esce verde e le bestie scappano. Mi basta. Teresa, ho messo da parte una botticella per le nozze di nostra figlia: aprila tu, se tardo. Teresa? Lo so che sei qui. Ti ho versato un bicchiere. Bevi, che si scalda."],
@@ -8686,7 +8788,8 @@
     const fasciaVuoti = () => Math.max(0, Math.min(4, gradoFermaglio() + 1)); /* -1 nessun fermaglio → fascia 0 */
     function avviaVuoto() {
       const visti = usate.vuoti_visti || [], liberi = VUOTI_AGGUATO.filter(v => !visti.includes(v.id));
-      const v = liberi.length ? aCaso(liberi) : null, arch = v ? v.arch : aCaso(Object.keys(MotN.ARCHETIPI)), f = fasciaVuoti(), X = AV();
+      const aiuti = liberi.filter(x => ["ginevra", "ruggero", "ugo"].includes(x.id)); /* prima i diari con un aiuto agli enigmi delle pergamene */
+      const v = liberi.length ? aCaso(aiuti.length ? aiuti : liberi) : null, arch = v ? v.arch : aCaso(Object.keys(MotN.ARCHETIPI)), f = fasciaVuoti(), X = AV();
       const nome = v ? v[LINGUA === "en" ? "en" : "it"][0] : X.senzaNome;
       ultimaImmagineNemico = null;
       fuoriDallaTendina(() => aggiungi({ tipo: "narra", box: "nem", righe: [LIBRO + X[arch], X.chi] })); /* 📖 aperture provvisorie */
@@ -8702,7 +8805,7 @@
       return { ...o, ca: o.ca + 1, bonus: 1 };
     }
     /* 22/11: la preda della caccia (vuoto élite) lascia il suo diario e risorse; niente equipaggiamento: il premio è il regalo di Aldo (vuoti.md sez. 5).
-       ⚠ Non ancora: la pergamena di fuoco sacro di Ysolde e la pergamena garantita del platino (aspettano le pergamene). */
+       La pergamena garantita del platino (Corvino) è qui sotto. ⚠ Non ancora: quella di fuoco sacro di Ysolde. */
     function bottinoCacciaVuoto(id) {
       const P = PREDE[id], L = LINGUA === "en" ? "en" : "it", X = AV(), righe = [], f = (MotN.CACCE[P.vuoto] || {}).fascia || 0, B = BOTTINO_VUOTO[f] || BOTTINO_VUOTO[0];
       if (P.diario && !zaino.some(x => x.id === "diario_vuoto_" + P.vuoto)) {
@@ -8710,6 +8813,7 @@
         zaino.push({ id: "diario_vuoto_" + P.vuoto, nome: nd, tipo: "nota", testo: X.diarioTesto(n, chi, data, t), alias: ["diario", "diary", n.split(" ")[0].toLowerCase()] });
         aggiornaZaino(); modificato(); righe.push(X.diarioTrovato(nd));
       }
+      if (id === "lama") { const g = PE.daCorvino(usate); if (g) { salvaUsate(); disegnaTecniche(); righe.push(peTx().corvino(peT(PE.per(g).nome))); } } /* la garantita del platino */
       if (Math.random() < B.ris) { const erba = aCaso(["achillea", "eufrasia"]), q = Math.min(tira(2), 10 - qtaMateriale(erba)); if (q > 0) { aggiungiMateriale(erba, q); righe.push(BT.parte(q, Q.oggetti[erba].nome)); } }
       if (righe.length) fuoriDallaTendina(() => aggiungi({ tipo: "sistema", box: "cap", fuori: true, righe }));
     }
@@ -10540,6 +10644,7 @@
       if (id === "cimitero" && (luogo === "giardino" || luogo === "cappella")) usate.cimitero_da = luogo; /* 30/10: dal sentiero o dalla porticina */ /* «torno indietro»: da dove si è entrati */
       if (luogo === "sala_caccia" && id !== "sala_caccia" && usate.caccia_rimprovero) { usate.caccia_rimprovero = false; salvaUsate(); }
       if (luogo !== id) usate.luogo_prec = luogo; /* la fuga riporta qui */
+      if (luogo !== id && usate.perg && usate.perg.finestra) { usate.perg.finestra = null; disegnaTecniche(); } /* il cambio dei poteri si fa dove hai riposato */
       luogo = id; aggiornaSgabuzzino();
       const s = STANZE[id];
       let tornato = visitata(id);
@@ -10575,6 +10680,7 @@
         if (s.ritorno && s.ritorno.length) aggiungi({ tipo: "narra", righe: s.ritorno });
       }
       else aggiungi({ tipo: "narra", ...vista(id), righe: introStanza(id), nota: s.nota });
+      { const v = peQui(); if (v.length) aggiungi({ tipo: "narra", righe: v.map(p => peT(p.vista)) }); } /* ciò che qui può nascondere una pergamena */
       riprendiDialoghi();
       /* Aldo, la caccia, Ettore */
       if (id === "sala_ballo" && tornato) {
@@ -10639,6 +10745,7 @@
           { testo: I.sensi, fn: () => { chiudiScelte(); provaAbilita("Percezione"); } }
         ]);
       }
+      if (!(PROVE_DICHIARATE[luogo] && PROVE_DICHIARATE[luogo][nome])) { const p = peQui().find(x => x.abilita === nome); if (p) return apriPergamena(p); }
       const cand = (PROVE_DICHIARATE[luogo] && PROVE_DICHIARATE[luogo][nome]) ? null : CANDIDATE_ABILITA[nome]; /* se la stanza prevede già quell'abilità, niente scelta tra le vecchie */
       if (cand) {
         const disp = PROVE_DICHIARATE[luogo] || {};
@@ -10793,6 +10900,7 @@
         if (/incantesim|\bspell\b/.test(t)) return aggiungi({ tipo: "narra", righe: [EST.incSconosciuto] });
       }
 
+      { const p = pergamenaDa(t); if (p) return apriPergamena(p); } /* la botte, le campane, le civette… */
       /* 0. prova di abilità dichiarata */
       const ab = PROVE_ABILITA.find(([, re]) => re.test(t));
       if (ab) {
@@ -11715,6 +11823,7 @@
       if (opz.soffioScarico) scontro.soffioPronto = false;
       ultimoNemico = null;
       { /* 08/11: lo scontro lo decide il motore nuovo; il gioco tiene narrazione, musica, resa, fuga, vittoria */
+        if (usate.perg) usate.perg.finestra = null; /* dopo uno scontro i poteri non si cambiano più */
         scontro.N = { pg: combattentePg(), nem: opz.motNem ? MotN.crea(opz.motNem, { nome: CB.nome, ...(opz.motOpz || {}) }) : combattenteNem(id) }; /* 22/11: opz.motNem = chiave del motore (vuoti) */
         if (opz.caMod) scontro.N.nem.caBase += opz.caMod;
         scontro.pv = scontro.pvMax = scontro.N.nem.pv; scontro.svelata = true;
@@ -12015,7 +12124,7 @@
         nome: "Tu", classe: pg.classe, spec: MotSP.ALIAS[pg.spec] || pg.spec, liv, mod: m, modClasse: modAttaccoPg(), pv: pvPg(), pvMax: pvMaxPg(),
         caBase: Number(caAttuale()) || 10, arma: { dado: dadoArmaPg(false), tipo, bonus: bonusArmaPg(), ...(arma && Number(arma.mani) === 2 ? { dueMani: true } : {}), ...(arma && /^Bastone/.test(arma.nome || "") ? { eFocus: true } : {}) }, scudo: !!(scudo && !scudo.focus), /* 15/11: due mani tolgono il focus, tranne il bastone; 19/11: il focus scudo non è uno scudo per In guardia */
         focus: focusPg(), secondaria: secondariaPg(), via, /* focus solo degli incantatori, in mano secondaria (19/11: un oggetto, due forme) */
-        poteri: MotSP.poteriAlLivello(pg.classe, pg.spec, pg.scelte || [], liv), tratti: MotSP.trattiAlLivello(pg.classe, liv), stati: {},
+        poteri: PE.applica(usate, MotSP.poteriAlLivello(pg.classe, pg.spec, pg.scelte || [], liv)), tratti: MotSP.trattiAlLivello(pg.classe, liv), stati: {},
         usati: { scontro: {}, giorno: Object.fromEntries((pg.giornalieriUsati || []).map(k => [k, true])) }, elisir: Number(pg.elisir) || 0
       });
     }
@@ -12248,18 +12357,20 @@
     function disegnaPoteriScheda(box, sez) {
       sez.hidden = false; document.getElementById("tecnicheTit").textContent = "Poteri";
       box.replaceChildren();
-      const liv = livelloPg(), ids = MotSP.poteriAlLivello(pg.classe, pg.spec, pg.scelte || [], liv), usati = new Set(pg.giornalieriUsati || []);
+      const liv = livelloPg(), base = MotSP.poteriAlLivello(pg.classe, pg.spec, pg.scelte || [], liv), ids = PE.applica(usate, base), usati = new Set(pg.giornalieriUsati || []);
       const tipo = { volonta: "a volontà", scontro: "per scontro", giornaliero: "giornaliero" };
       const voce = (nome, sotto, testo) => {
         const d = document.createElement("details"); d.className = "oggetto";
         const su = document.createElement("summary"); su.textContent = nome + (sotto ? " · " + sotto : "");
         const p = document.createElement("p"); p.textContent = testo; p.style.margin = "0.2rem 0 0.4rem"; p.style.fontSize = "0.9em";
         d.append(su, p); box.append(d);
+        return d;
       };
       const sp = MotSP.specDi(pg.classe, pg.spec);
       const t0 = document.createElement("p"); t0.className = "livello"; t0.textContent = `${sp.nome} — ${sp.descr || ""}`; box.append(t0);
       ["volonta", "scontro", "giornaliero"].forEach(tp => ids.filter(id => MotSP.POTERI[id].tipo === tp).forEach(id => voce(MotSP.POTERI[id].nome, tipo[tp] + (usati.has(id) ? " (usato oggi)" : ""), MotSP.POTERI[id].testo)));
       MotSP.trattiAlLivello(pg.classe, liv).forEach(k => voce(MotSP.TRATTI[k].nome, "privilegio di classe", MotSP.TRATTI[k].testo));
+      disegnaPergamene(box, base, voce);
       if (liv >= 2 && !viaPg()) { /* via di prestigio: provvisorio finché non ci sono i dialoghi di Aldo e Guendalina */
         const p = document.createElement("p"); p.textContent = "Via di prestigio (provvisorio, poi dai dialoghi): "; box.append(p);
         [["aldo", "Aldo, la caccia"], ["guendalina", "Guendalina, il focolare"]].forEach(([v, n]) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn-sec"; b.textContent = n; b.style.margin = "0 0.4rem 0.4rem 0"; b.addEventListener("click", () => sceglieVia(v)); box.append(b); });

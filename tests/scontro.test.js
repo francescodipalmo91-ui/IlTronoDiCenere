@@ -266,6 +266,7 @@
     });
     SP.RISERVA.forEach(id => usati.add(id)); /* usciti dal catalogo dello Sciamano il 01/12: riserva per oggetti e pergamene */
     usati.add("ultimo_colpo"); /* potere di pergamena (Lascito di Dafne): non appartiene a una specializzazione */
+    Object.keys(SP.POTERI).filter(id => SP.POTERI[id].pergamena).forEach(id => usati.add(id)); /* le nove generiche: di nessuna specializzazione */
     usati.forEach(id => {
       const g = guerriero({ elisir: 1, placche: 1, copie: 1, ...(id === "ultimo_colpo" ? { poteri: undefined } : {}) });
       const r = S.usa(g, nemico({ pv: 99, pvMax: 99 }), id, { tira: (d) => Math.min(d, 10) }); eq(ev(r, "nonImplementato").length, 0, id);

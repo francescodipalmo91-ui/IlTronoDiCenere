@@ -101,7 +101,7 @@ caso("Prova fallita: si sceglie alla cieca; il gesso salva il primo errore, il s
   eq((await bottoni(page)).filter(t => /vaso/i.test(t)).length, 2, "restano due vasi");
   await premi(page, "dietro la vasca");
   eq(await page.evaluate(() => [pg.dannoMentale, usate.perg.st.presagio]), [1, "recupero"]);
-  eq(await page.evaluate(() => peQui().length), 0, "non si ritenta");
+  eq(await page.evaluate(() => peQui().filter(p => !p.classe).length), 0, "non si ritenta");
   eq(errori, [], "errori in console"); await chiudi();
 });
 caso("Sapienza: col quaderno si tira una seconda volta, una sola", async (b) => {
@@ -129,6 +129,41 @@ caso("Corvino: la caccia lascia il Colpo del cantiniere", async (b) => {
   const { page, errori, chiudi } = await entra(b, "giardino", {});
   await page.evaluate(() => bottinoCacciaVuoto("lama"));
   eq(await page.evaluate(() => PE.prese(usate)), ["colpo_del_cantiniere"]);
+  eq(errori, [], "errori in console"); await chiudi();
+});
+const ESCLUSIVE = [["cripta", "esamino il ceppo", "cambio_di_presa"], ["serra", "guardo le orme nella terra", "tutto_il_peso"], ["pineta_est", "guardo il ramo innestato", "innesto"],
+  ["pineta_ovest", "osservo il cerchio di funghi", "il_bosco_si_risveglia"], ["sala_conversazione", "guardo lo specchio crepato", "specchio_incrinato"],
+  ["sala_ballo", "guardo i segni delle ginocchia", "mano_del_penitente"], ["giardino", "guardo le ciotole di pietra", "ultimo_voto"]];
+caso("Esclusive: etichetta di classe prima della prova, due abilità a scelta, lancio, enigma, pergamena", async (b) => {
+  for (const [luogo, frase, id] of ESCLUSIVE) {
+    const { page, errori, chiudi } = await entra(b, luogo, { ettore: "risparmiato" });
+    await scrivi(page, frase);
+    const prove = (await bottoni(page)).filter(t => /Prova/i.test(t));
+    eq(prove.length, 2, id + ": due abilità (" + (await bottoni(page)).join(" | ") + ")");
+    await premi(page, prove[1]); await tiraDado(page, 18);
+    const i = await page.evaluate((id) => PE.stato(usate).sol[id], id);
+    await premi(page, await page.evaluate(([id, i]) => peT(PE.per(id).opzioni[i]), [id, i]));
+    eq(await page.evaluate(() => PE.prese(usate)), [id], luogo);
+    vero(/Lascito di (un|uno) /.test(await page.evaluate((id) => peT(PE.per(id).vista), id)), "etichetta");
+    eq(errori, [], "errori in console"); await chiudi();
+  }
+});
+caso("Cripta prima di Ettore: il ceppo non c'è; «prova di atletica» sceglie subito l'abilità", async (b) => {
+  const prima = await entra(b, "cripta", {});
+  eq(await prima.page.evaluate(() => peQui().length), 0); await prima.chiudi();
+  const { page, errori, chiudi } = await entra(b, "serra", {});
+  await scrivi(page, "faccio una prova di sopravvivenza");
+  vero((await bottoni(page)).some(t => /Lancia/.test(t)), "lancio: " + (await bottoni(page)).join(" | "));
+  await tiraDado(page, 1); await premi(page, "Lascia");
+  await scrivi(page, "faccio una prova di sopravvivenza");
+  vero(!(await bottoni(page)).some(t => /aiuol|zappa|cartellino/i.test(t)), "già tirata: la prova generica non riapre l'enigma");
+  eq(errori, [], "errori in console"); await chiudi();
+});
+caso("Scheda: l'esclusiva di un'altra classe non si equipaggia", async (b) => {
+  const { page, errori, chiudi } = await entra(b, "cucina", { perg: { st: { mano_del_penitente: "presa" }, sol: {}, tolte: {}, eq: {} } }, {}, { livello: 5 });
+  await page.evaluate(() => { PE.dopoRiposo(usate, "cucina", false, true); disegnaTecniche(); });
+  vero((await page.locator("#tecniche").textContent()).includes("un'altra classe"), "avviso");
+  eq(await page.locator("#tecniche button", { hasText: "Al posto di" }).count(), 0);
   eq(errori, [], "errori in console"); await chiudi();
 });
 (async () => {

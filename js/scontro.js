@@ -616,7 +616,9 @@
 
   /* Raffica (Berserker): finché dura, gli attacchi a volontà si possono fare con l'azione rapida (opz.raffica) */
   const DI_RAFFICA = ["colpo_poderoso", "colpo_di_mestiere"];
-  const conRaffica = (b, id) => !!(b.buff && b.buff.raffica) && DI_RAFFICA.includes(id);
+  /* Il bosco si risveglia (pergamena dello Sciamano): per 3 turni le utilità a volontà costano l'azione rapida */
+  const UTILITA_BOSCO = ["pelle_di_micelio", "radice_inchiodante", "corteccia_viva"];
+  const conRaffica = (b, id) => !!(b.buff && ((b.buff.raffica && DI_RAFFICA.includes(id)) || (b.buff.bosco && UTILITA_BOSCO.includes(id))));
 
   /* ---------- I poteri ---------- */
   /* opz: { sangueVersato: true } per pagare il 10% della salute massima e avere un dado in più (Monaco del Sangue, sopra il 50%).
@@ -629,7 +631,7 @@
     if (opz.auto && conRaffica(att, id) && rapidaLibera(att)) opz = { ...opz, raffica: true };
     if (opz.raffica) {
       if (!conRaffica(att, id)) return { eventi: [{ k: "senzaRaffica", potere: id }], rifiutato: true };
-      const rr = usaRapida(att, "raffica"); if (!rr.ok) return { eventi: rr.eventi, rifiutato: true };
+      const rr = usaRapida(att, att.buff.bosco && UTILITA_BOSCO.includes(id) ? "bosco" : "raffica"); if (!rr.ok) return { eventi: rr.eventi, rifiutato: true };
       E.push(...rr.eventi);
     }
     if (p.tipo === "scontro") att.usati.scontro[id] = true;
@@ -905,6 +907,34 @@
         const primo = (att.nTurno || 0) <= 1;
         r = atk({ ...PG, tipo: "taglio", piuDadi: primo ? 3 : 1 }); if (primo && r.ok && vivo()) stato("applica", "sanguinante"); break;
       }
+      /* ---- le esclusive di classe (29/12, docs/pergamene.md sez. 10-11) ---- */
+      case "cambio_di_presa": {
+        const k = ["sanguinante", "stordito", "esposto"].includes(opz.stato) ? opz.stato : "sanguinante";
+        r = atk({ ...PG, piuDadi: 1 }); if (r.ok && vivo()) stato(P.ha(dif, k) ? "aggrava" : "applica", k); break;
+      }
+      case "tutto_il_peso": atk({ ...PG, piuDadi: Math.min(4, 2 + Object.keys(dif.stati || {}).filter(k => P.ha(dif, k)).length) }); break; /* gli stati restano */
+      case "innesto":
+        r = atk({ ...PG, tipo: "veleno", piuDadi: 1 });
+        if (r.ok && vivo()) {
+          stato("applica", "intossicato");
+          if (!dif.statiCorti) for (const k of Object.keys(dif.stati || {})) if (P.ha(dif, k)) E.push(P.allunga(dif, k, 1)); /* armatura del sovrano: gli stati durano 1 turno */
+        }
+        break;
+      case "il_bosco_si_risveglia": E.push(buff(att, "bosco", { turni: 3 })); break; /* compreso questo, come Raffica */
+      case "specchio_incrinato":
+        r = atk({ ...PG, tipo: "psichico", piuDadi: 1 });
+        if (r.ok) { if (vivo()) stato("applica", "esposto"); att.copie = Math.min(COPIE_MAX, (att.copie || 0) + 1); E.push({ k: "copia", tot: att.copie }); }
+        break;
+      case "mano_del_penitente": {
+        const gia = P.ha(dif, "indebolito");
+        r = atk({ ...PG, tipo: "sangue", piuDadi: gia ? 2 : 1 }); if (r.ok && vivo()) stato("applica", "indebolito"); break;
+      }
+      case "ultimo_voto": { /* l'offerta si paga alla dichiarazione */
+        let n = 2; const costo = Math.ceil(att.pvMax / 5);
+        if (opz.voto === "sangue" && att.pv > costo) { att.pv -= costo; n += 2; E.push({ k: "voto", costo }); }
+        else if (opz.voto === "placche" && att.placche > 0) { const p = Math.min(3, att.placche); n += p; att.placche = 0; E.push({ k: "voto", placche: p }); }
+        atk({ ...PG, tipo: "sangue", piuDadi: n }); break;
+      }
       default: E.push({ k: "nonImplementato", id });
     }
     att.segnoAttivo = false; att.lampoAttivo = false;
@@ -914,8 +944,9 @@
       att.senzaScampoUsato = true; E.push({ k: "senzaScampo" }, ...colpoGratuito(att, dif, ctx, { nome: "senza_scampo" }));
     }
     /* il turno continua dopo un'azione rapida, dopo Raffica (se la rapida è libera) e dopo un colpo rapido di Raffica */
-    if (id === "raffica" && rapidaLibera(att)) att.standardSpesa = true;
-    const continua = !!(p.rapida || (id === "raffica" && att.standardSpesa) || (opz.raffica && !att.standardSpesa));
+    const apreRapide = id === "raffica" || id === "il_bosco_si_risveglia";
+    if (apreRapide && rapidaLibera(att)) att.standardSpesa = true;
+    const continua = !!(p.rapida || (apreRapide && att.standardSpesa) || (opz.raffica && !att.standardSpesa));
     return { eventi: E, continua };
   }
   /* il potere a volontà di offesa (il primo della specializzazione) */

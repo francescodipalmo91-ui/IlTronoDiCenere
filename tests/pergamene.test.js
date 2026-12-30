@@ -12,9 +12,13 @@ const pg = (poteri, o) => S.preparaScontro(Object.assign({ nome: "Tu", classe: "
 const nem = (o) => S.preparaScontro(Object.assign({ nome: "nem", liv: 1, pv: 80, pvMax: 80, modAtt: 2, modDanno: 1, mod: {}, caBase: 12, arma: { dado: 6, tipo: "taglio" }, poteri: [] }, o || {}));
 const ev = (r, k) => (r.eventi || r).filter(e => e && e.k === k);
 
-caso("Dati: nove pergamene, una per abilità, ognuna con il suo potere dello stesso uso", () => {
-  assert.strictEqual(PE.PERGAMENE.length, 9);
-  assert.strictEqual(new Set(PE.PERGAMENE.map(p => p.abilita)).size, 9);
+const GENERICHE = PE.PERGAMENE.filter(p => !p.classe), ESCLUSIVE = PE.PERGAMENE.filter(p => p.classe);
+caso("Dati: nove generiche (una per abilità) e sette esclusive (due abilità), ognuna con il suo potere dello stesso uso", () => {
+  assert.strictEqual(GENERICHE.length, 9);
+  assert.strictEqual(new Set(GENERICHE.map(p => p.abilita)).size, 9);
+  assert.strictEqual(ESCLUSIVE.length, 7);
+  for (const p of ESCLUSIVE) assert.strictEqual(new Set(p.abilita).size, 2, p.id);
+  assert.deepStrictEqual(ESCLUSIVE.map(p => p.classe + " " + p.uso).sort(), ["Accolito giornaliero", "Accolito scontro", "Forestiero giornaliero", "Forestiero scontro", "Sapiente scontro", "Soldato giornaliero", "Soldato scontro"]);
   for (const p of PE.PERGAMENE) {
     assert(SP.POTERI[p.id] && SP.POTERI[p.id].pergamena, p.id);
     assert.strictEqual(SP.POTERI[p.id].tipo, p.uso, p.id);
@@ -34,7 +38,7 @@ caso("Enigma: giusta = presa; sbagliata = persa (difficile) o da Aldo (facile), 
     assert.strictEqual(PE.scegli(u, "presagio", sol, { difficile }).esito, esito);
   }
   const u = {}; assert.strictEqual(PE.scegli(u, "presagio", PE.soluzione(u, "presagio")).esito, "presa");
-  assert.deepStrictEqual(PE.aperte(u, "serra"), []);
+  assert(!PE.aperte(u, "serra").some(p => !p.classe));
 });
 caso("Gesso: il primo errore non costa e si sceglie di nuovo, il secondo sì", () => {
   const u = {}; const sol = PE.soluzione(u, "mossa_studiata", () => 0);
@@ -65,7 +69,7 @@ caso("Corvino: dà il Colpo del cantiniere se non l'hai; in difficile se è pers
 });
 
 /* ---- i poteri nel motore ---- */
-caso("Tutti e nove si usano con ogni classe senza eventi mancanti", () => {
+caso("Tutti si usano con ogni classe senza eventi mancanti", () => {
   for (const [classe, spec] of [["Soldato", "berserker"], ["Forestiero", "veleno"], ["Sapiente", "realta"], ["Accolito", "sangue"]]) {
     for (const p of PE.PERGAMENE) {
       const a = pg([p.id], { classe, spec, focus: { dado: 6 } }), b = nem();
@@ -109,6 +113,59 @@ caso("Colpo dall'ombra: al primo turno +3 dadi e Sanguinante, dopo +1", () => {
   const c = pg(["colpo_dall_ombra"]), d = nem();
   S.inizioTurno(c, d, ctx([])); S.inizioTurno(c, d, ctx([]));
   S.usa(c, d, "colpo_dall_ombra", ctx([15, 1, 1])); assert(!P.ha(d, "sanguinante"));
+});
+
+/* ---- le esclusive di classe ---- */
+/* il primo d20 è il tiro per colpire, i successivi i tiri salvezza del nemico (falliti) */
+const colpisce = () => { let primo = true; return (d) => { if (d !== 20) return 1; const v = primo ? 15 : 1; primo = false; return v; }; };
+caso("Cambio di presa: +1 dado e lo stato scelto, poi lo aggrava", () => {
+  const a = pg(["cambio_di_presa"]), b = nem();
+  S.usa(a, b, "cambio_di_presa", { tira: colpisce() }, { stato: "esposto" });
+  assert(P.ha(b, "esposto")); assert.strictEqual(80 - b.pv, 1 + 1 + 3);
+});
+caso("Tutto il peso: 2 dadi più uno per stato, al massimo 4; gli stati restano", () => {
+  for (const [stati, dadiTot] of [[[], 3], [["indebolito"], 4], [["indebolito", "esposto", "sanguinante"], 5]]) {
+    const a = pg(["tutto_il_peso"]), b = nem();
+    stati.forEach(k => P.applica(b, k, { senzaTs: true }));
+    let n = 0; const r = S.usa(a, b, "tutto_il_peso", { tira: (d) => (d === 20 ? 15 : (n++, 1)) }, {});
+    assert.strictEqual(n, dadiTot, stati.join()); assert(ev(r, "attacco")[0].ok);
+    stati.forEach(k => assert(P.ha(b, k), k));
+  }
+});
+caso("Innesto: Intossicato e un turno in più a tutti gli stati", () => {
+  const a = pg(["innesto"], { classe: "Forestiero", spec: "veleno" }), b = nem();
+  P.applica(b, "indebolito", { senzaTs: true, turni: 2 });
+  const r = S.usa(a, b, "innesto", { tira: colpisce() }, {});
+  assert(P.ha(b, "intossicato")); assert.strictEqual(b.stati.indebolito.turni, 3); assert.strictEqual(ev(r, "allungato").length, 2);
+});
+caso("Il bosco si risveglia: le utilità a volontà vanno con la rapida, poi resta l'azione standard; finisce in 3 turni", () => {
+  const a = pg(["il_bosco_si_risveglia", "radice_inchiodante", "puntura_di_mandragora"], { classe: "Forestiero", spec: "veleno" }), b = nem();
+  S.inizioTurno(a, b, ctx([]));
+  assert(S.usa(a, b, "il_bosco_si_risveglia", ctx([]), {}).continua, "come Raffica: resta la rapida anche in questo turno");
+  S.inizioTurno(a, b, ctx([]));
+  const r = S.usa(a, b, "radice_inchiodante", { tira: () => 1 }, { auto: true });
+  assert(r.continua && !a.standardSpesa); assert(P.ha(b, "indebolito"));
+  assert(!S.usa(a, b, "puntura_di_mandragora", { tira: () => 4 }, { auto: true }).continua);
+  S.inizioTurno(a, b, ctx([])); S.inizioTurno(a, b, ctx([])); assert(!a.buff.bosco);
+});
+caso("Specchio incrinato: se colpisce, Esposto e una Copia; se manca, niente Copia", () => {
+  const a = pg(["specchio_incrinato"], { classe: "Sapiente", spec: "illusione", focus: { dado: 6 } }), b = nem();
+  S.usa(a, b, "specchio_incrinato", { tira: colpisce() }, {}); assert(P.ha(b, "esposto")); assert.strictEqual(a.copie, 1);
+  const c = pg(["specchio_incrinato"], { classe: "Sapiente", spec: "illusione", focus: { dado: 6 } });
+  S.usa(c, nem(), "specchio_incrinato", { tira: (d) => (d === 20 ? 2 : 1) }, {}); assert(!c.copie);
+});
+caso("Mano del penitente: un dado in più se è già Indebolito", () => {
+  const a = pg(["mano_del_penitente"], { classe: "Accolito", spec: "sangue", focus: { dado: 6 } }), b = nem();
+  P.applica(b, "indebolito", { senzaTs: true });
+  let n = 0; S.usa(a, b, "mano_del_penitente", { tira: (d) => (d === 20 ? 15 : (n++, 1)) }, {}); assert.strictEqual(n, 3);
+});
+caso("Ultimo voto: offrire salute o placche aggiunge dadi e si paga", () => {
+  for (const [voto, o, dadiTot, pv, placche] of [[undefined, {}, 3, 40, 0], ["sangue", {}, 5, 32, 0], ["placche", { placche: 3 }, 6, 40, 0], ["sangue", { pv: 8 }, 3, 8, 0]]) {
+    const a = pg(["ultimo_voto"], { classe: "Accolito", spec: "ossa", focus: { dado: 6 }, ...o }), b = nem();
+    a.placche = o.placche || 0;
+    let n = 0; S.usa(a, b, "ultimo_voto", { tira: (d) => (d === 20 ? 15 : (n++, 1)) }, { voto });
+    assert.deepStrictEqual([n, a.pv, a.placche], [dadiTot, pv, placche], String(voto));
+  }
 });
 
 let ko = 0;

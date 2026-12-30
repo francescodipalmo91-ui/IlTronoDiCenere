@@ -15,7 +15,7 @@
     armaturaOssa: "Armatura d'ossa", sepolcro: "Armatura del sepolcro", bastione: "Bastione", preda: "Marchio della preda", raffica: "Raffica", lente: "Lente di frattura", barricata: "Barricata di costole",
     spezzata: "Armatura spezzata", eredita: "Eredità del sepolcro", soglia: "La soglia di casa", ceneri: "Ceneri sul pelo",
     schiva: "«L'ho già vista» (schiva con 17+)", guardiaBoss: "Guardia", scovata: "Scovata",
-    campanaro: "Passo del campanaro", decotto: "Decotto amaro", vedetta: "Occhio della vedetta", presagio: "Presagio" };
+    campanaro: "Passo del campanaro", decotto: "Decotto amaro", vedetta: "Occhio della vedetta", presagio: "Presagio", bosco: "Il bosco si risveglia" };
   const ICONA = { attacco: "🗡️ ", carica: "🗡️ ", difesa: "🛡️ " }; /* 15/11: la spada caricata vibra nella pagina (classe ico-carica) */
   const lato = (nome) => (nome === "Tu" ? "pg" : "nem");
   /* 01/12: i valori temporanei (scudi di PF, CA, mente) si marcano con ⟦ ⟧: il gioco li scrive nel giallo del camino (.temp), la sala di prova li toglie */
@@ -96,6 +96,7 @@
       case "scudoPieno": return [`Lo scudo torna al massimo (${T(e.pf + " PF")}).`, "bene"];
       case "cortecciaRegge": return [`La corteccia regge il colpo intero.`, "bene"];
       case "spento": return [`${e.su === "Tu" ? "Si spegne il tuo potere" : e.su + " perde"} ${SP.POTERI[e.potere] ? SP.POTERI[e.potere].nome : e.potere} fino a fine scontro.`, e.su === "Tu" ? "nem esito" : "bene"];
+      case "voto": return [e.costo ? `Offri ${e.costo} punti salute al voto: due dadi in più.` : `Offri le tue placche d'ossa al voto: ${e.placche} ${e.placche === 1 ? "dado" : "dadi"} in più.`, "pg"];
       case "rapida": return [`Azione rapida.`, "sis"];
       case "elisirStato": return [`${e.chi === "Tu" ? "Bevi" : e.chi + " beve"} un elisir ${e.raro ? "raro" : "comune"} contro ${P && P.nomeStato ? P.nomeStato(e.fam, 1) : e.fam}${e.raro ? ": curato e immune per 3 turni" : ": curato"}.`, "buono"];
       case "elisirDebole": return [`L'elisir comune non basta contro la forma grave.`, "sis"];

@@ -30,6 +30,14 @@
     presagio: P("Presagio", "scontro", "Se nel suo turno il nemico ti colpisce, il tuo prossimo attacco ha +3 dadi; se ti manca, +1 dado.", { pergamena: true }),
     non_gioco_piu: P("Non gioco più!", "giornaliero", "Il nemico è Impaurito per 2 turni: può usare solo i poteri a volontà.", { pergamena: true }),
     colpo_dall_ombra: P("Colpo dall'ombra", "giornaliero", "Attacco tagliente: al tuo primo turno +3 dadi e Sanguinante; dopo, solo +1 dado.", { pergamena: true }),
+    /* le esclusive di classe: le usa solo la classe dell'autore */
+    cambio_di_presa: P("Cambio di presa", "scontro", "Un attacco con l'arma con un dado in più; scegli tu lo stato da applicare o aggravare: Sanguinante, Stordito o Esposto.", { pergamena: true }),
+    tutto_il_peso: P("Tutto il peso", "giornaliero", "Un attacco con due dadi in più, più un dado per ogni stato diverso sul bersaglio (massimo quattro in tutto). Gli stati restano.", { pergamena: true }),
+    innesto: P("Innesto", "scontro", "Un attacco di veleno con un dado in più: applica Intossicato e allunga di 1 turno tutti gli stati sul bersaglio.", { pergamena: true }),
+    il_bosco_si_risveglia: P("Il bosco si risveglia", "giornaliero", "Per 3 turni, compreso questo, le tue difese e i tuoi controlli a volontà senza attacco costano un'azione rapida.", { pergamena: true }),
+    specchio_incrinato: P("Specchio incrinato", "scontro", "Un attacco psichico con un dado in più: se va a segno applica Esposto e nasce una Copia.", { pergamena: true }),
+    mano_del_penitente: P("Mano del penitente", "scontro", "Un attacco di sangue con un dado in più: applica Indebolito; se il bersaglio lo è già, un altro dado.", { pergamena: true }),
+    ultimo_voto: P("Ultimo voto", "giornaliero", "Un attacco di sangue con due dadi in più. Puoi offrire un quinto della salute massima (altri due dadi) oppure tutte le placche (un dado per placca, massimo tre).", { pergamena: true }),
     /* ---- privilegi di classe del livello 5 (poteri attivi) ---- */
     secondo_vento: P("Secondo vento", "scontro", "Costa l'azione: ti curi di 1/4 della salute massima."),
     bevi_elisir: P("Bevi un elisir (Infuso)", "volonta", "Azione rapida: bevi un elisir preparato al riposo e ti curi di 1/4 della salute massima.", { rapida: true }),

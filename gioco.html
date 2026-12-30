@@ -7475,7 +7475,7 @@
         quaderno: "Ricopi le lettere sul quaderno e riprovi (un foglio consumato).",
         corvino: (n) => `Tra le sue cose c'è una pergamena: ${n}.`,
         cambio: "Con questo riposo puoi cambiare i poteri: apri la scheda, sotto i poteri.", titolo: "Pergamene", presa: "pergamena",
-        alPosto: (n) => `Al posto di ${n}`, rimetti: (n) => `Rimetti ${n}`, unico: " (unico cambio di tutta la partita)", inUso: (n) => ` · al posto di ${n}` },
+        alPosto: (n) => `Al posto di ${n}`, rimetti: (n) => `Rimetti ${n}`, unico: " (unico cambio di tutta la partita)", inUso: (n) => ` · al posto di ${n}`, nonTua: " · esclusiva di un'altra classe: per te non si usa" },
       en: { lascia: "You leave everything where it is. You can come back.", trovata: (n) => `📖 Your hand finds a dry roll tied with string: it is ${n}.`,
         sist: (n, k) => `Scroll found: ${n} (${k} of ${PE.TOTALE}). It is on your sheet, under your powers; it can replace a power of the same kind, when you rest.`,
         sbagliato: "📖 That was not the one: you hear the house laughing at you.", campana: "📖 The bell rings above your head, and the whole estate hears it.",
@@ -7484,12 +7484,14 @@
         quaderno: "You copy the letters into your notebook and try again (one sheet used).",
         corvino: (n) => `Among his things there is a scroll: ${n}.`,
         cambio: "This rest lets you change your powers: open your sheet, under your powers.", titolo: "Scrolls", presa: "scroll",
-        alPosto: (n) => `Instead of ${n}`, rimetti: (n) => `Put ${n} back`, unico: " (the only change in the whole game)", inUso: (n) => ` · instead of ${n}` }
+        alPosto: (n) => `Instead of ${n}`, rimetti: (n) => `Put ${n} back`, unico: " (the only change in the whole game)", inUso: (n) => ` · instead of ${n}`, nonTua: " · another class's exclusive: you cannot use it" }
     };
     const peTx = () => PETX[LINGUA === "en" ? "en" : "it"];
     const peDifficile = () => modalitaPg() === "difficile";
-    /* la cantina si cerca solo dopo il mastino, con la luce accesa */
-    const peQui = () => PE.aperte(usate, luogo).filter(p => p.id !== "colpo_del_cantiniere" || (usate.cantina_cane === "sconfitto" && !!usate.cantina_luce));
+    const peAbilita = (p) => [].concat(p.abilita); /* le esclusive si prendono con una di due abilità */
+    /* la cantina si cerca solo dopo il mastino, con la luce; il ceppo nella cripta solo dopo Ettore */
+    const peQui = () => PE.aperte(usate, luogo).filter(p => (p.id !== "colpo_del_cantiniere" || (usate.cantina_cane === "sconfitto" && !!usate.cantina_luce))
+      && (p.id !== "cambio_di_presa" || usate.ettore === "morto" || usate.ettore === "risparmiato"));
     const peAttrezzo = (n) => zaino.find(x => x && x.nome === n && Number(x.usi) > 0);
     function peConsuma(it) { consumaFascina(it); aggiornaZaino(); aggiornaEquip(); modificato(); }
     function pergamenaDa(t) {
@@ -7498,15 +7500,20 @@
       return qui.find(p => p.re.test(t)) || (/\bpergamen|\bscrolls?\b/.test(t) ? qui[0] : null);
     }
     /* la prova (CD 12, niente punti mentali): se fallisce si perde solo l'indizio; poi l'enigma */
-    function apriPergamena(p, secondo) {
+    function apriPergamena(p, secondo, con) {
       if (scontro) return;
       const chiave = "perg_" + p.id;
       if (chiave in usate) return enigmaPergamena(p); /* la prova si tira una volta sola */
-      proponiProva(chiave, { prova: { abilita: p.abilita, dado: 20, cd: PE.CD }, nessunDanno: true, riprova: true,
+      const abilita = con || (peAbilita(p).length === 1 ? peAbilita(p)[0] : null);
+      if (!abilita) return scelte([
+        ...peAbilita(p).map(a => ({ testo: U.prova(N("abilita", a)), fn: () => { chiudiScelte(); apriPergamena(p, false, a); } })),
+        { testo: U.lasciaPerdere, fn: () => { chiudiScelte(); aggiungi({ tipo: "narra", righe: [peTx().lascia] }); } }
+      ]);
+      proponiProva(chiave, { prova: { abilita, dado: 20, cd: PE.CD }, nessunDanno: true, riprova: true,
         azione: peT(p.azione), successo: [peT(p.successo)], fallimento: [peT(p.fallimento)], lascia: peTx().lascia,
         poi: (ok) => {
-          const q = !ok && !secondo && p.abilita === "Sapienza" && peAttrezzo("Quaderno e carboncino");
-          if (q) { peConsuma(q); delete usate[chiave]; salvaUsate(); sist(peTx().quaderno); return apriPergamena(p, true); }
+          const q = !ok && !secondo && abilita === "Sapienza" && peAttrezzo("Quaderno e carboncino");
+          if (q) { peConsuma(q); delete usate[chiave]; salvaUsate(); sist(peTx().quaderno); return apriPergamena(p, true, abilita); }
           enigmaPergamena(p);
         } });
     }
@@ -7547,8 +7554,9 @@
       const puo = !scontro && PE.puoCambiare(usate, luogo, peDifficile());
       mie.forEach(id => {
         const p = PE.per(id), P0 = MotSP.POTERI[id], vecchio = base.find(k => s.eq[k] === id);
-        const d = voce(peT(p.nome), X.presa + (vecchio ? X.inUso(MotSP.POTERI[vecchio].nome) : ""), `${P0.testo} «${peT(p.frase)}» — ${peT(p.autore)}`);
-        if (!puo) return;
+        const tua = !p.classe || p.classe === pg.classe;
+        const d = voce(peT(p.nome), X.presa + (vecchio ? X.inUso(MotSP.POTERI[vecchio].nome) : "") + (tua ? "" : X.nonTua), `${P0.testo} «${peT(p.frase)}» — ${peT(p.autore)}`);
+        if (!puo || !tua) return;
         const bott = (testo, k, nuovo) => {
           const b = document.createElement("button"); b.type = "button"; b.className = "btn-sec"; b.style.margin = "0 0.4rem 0.4rem 0";
           b.textContent = testo + (peDifficile() ? X.unico : "");
@@ -10745,7 +10753,7 @@
           { testo: I.sensi, fn: () => { chiudiScelte(); provaAbilita("Percezione"); } }
         ]);
       }
-      if (!(PROVE_DICHIARATE[luogo] && PROVE_DICHIARATE[luogo][nome])) { const p = peQui().find(x => x.abilita === nome); if (p) return apriPergamena(p); }
+      if (!(PROVE_DICHIARATE[luogo] && PROVE_DICHIARATE[luogo][nome])) { const p = peQui().find(x => peAbilita(x).includes(nome) && !(("perg_" + x.id) in usate)); if (p) return apriPergamena(p, false, nome); }
       const cand = (PROVE_DICHIARATE[luogo] && PROVE_DICHIARATE[luogo][nome]) ? null : CANDIDATE_ABILITA[nome]; /* se la stanza prevede già quell'abilità, niente scelta tra le vecchie */
       if (cand) {
         const disp = PROVE_DICHIARATE[luogo] || {};
@@ -12173,7 +12181,7 @@
       const M = scontro.N, P0 = MotSP.POTERI[id], d = MotS.disponibile(M.pg, id);
       if (!d.ok) return sist(`Non puoi usare ${P0 ? P0.nome : id} adesso.`);
       primaDelMotore();
-      const sv = document.getElementById("sangueVersato"), r = MotS.usa(M.pg, M.nem, id, { tira }, { sangueVersato: !!(sv && sv.checked), auto: true });
+      const sv = document.getElementById("sangueVersato"), r = MotS.usa(M.pg, M.nem, id, { tira }, { sangueVersato: !!(sv && sv.checked), auto: true, stato: (document.getElementById("peStato") || {}).value, voto: (document.getElementById("peVoto") || {}).value });
       segnaTurno(P0.nome); narraMotore(r.eventi); sincronizzaMotore(); scuotiNemico();
       /* azione rapida (elisir) o Raffica: il turno continua, salvo che lo scontro sia già deciso */
       if (r.continua && scontro.pv > 0 && pvPg() > 0) { barraScontro(); return; }
@@ -12260,6 +12268,10 @@
       const tx = document.createElement("span"); tx.textContent = P0.testo + (d.ok ? "" : ` (${motivi[d.motivo] || d.motivo})`);
       det.append(tit, tx);
       if (M.pg.spec === "sangue") { const l = document.createElement("label"); l.style.display = "block"; Sicuro.html(l, `<input type="checkbox" id="sangueVersato"> Sangue versato (${Math.ceil(M.pg.pvMax / 10)} salute per un dado in più, sopra il 50%)`); det.append(l); }
+      const scelta = (id, etichetta, voci) => { const l = document.createElement("label"); l.style.display = "block"; l.textContent = etichetta + " "; const s = document.createElement("select"); s.id = id;
+        voci.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; s.append(o); }); l.append(s); det.append(l); };
+      if (scontro.potSel === "cambio_di_presa") scelta("peStato", "Stato:", [["sanguinante", "Sanguinante"], ["stordito", "Stordito"], ["esposto", "Esposto"]]);
+      if (scontro.potSel === "ultimo_voto") scelta("peVoto", "Offri:", [["", "Niente"], ["sangue", `${Math.ceil(M.pg.pvMax / 5)} salute (due dadi)`], ...(M.pg.placche > 0 ? [["placche", `Le placche (${Math.min(3, M.pg.placche)} dadi)`]] : [])]);
       const u = document.createElement("button"); u.type = "button"; u.textContent = "Usa " + P0.nome; u.disabled = !d.ok;
       u.addEventListener("click", () => usaPotereNuovo(scontro.potSel));
       det.append(document.createElement("br"), u); box.append(det);

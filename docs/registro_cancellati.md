@@ -63,6 +63,8 @@ Regola di igiene (16/11/2026): ogni volta che si cancella o sostituisce qualcosa
 | Pezzo 2 dei set da qualsiasi vuoto, cacce comprese | SCARTATO | solo dai vuoti degli agguati | 18/11 | nessuno |
 | Vuoti con razze diverse e effetti propri | SCARTATI | varianti di razza solo di colore (nano delle montagne, ecc.) | 18/11 | nessuno |
 | Bottino delle cacce con oggetto casuale garantito; azzeramento del Non comune in fascia 0 | SCARTATI | cacce senza equipaggiamento casuale (premio di Aldo); Non comune valido anche in fascia 0 | 18/11 | nessuno |
+| **Prova di Acrobazia nella galleria della sala da ballo** (tre spartiti, potere *Passo del corteo*) | SOSTITUITA | **Campanile della cappella**, *Passo del campanaro* (`pergamene.md` sez. 10) | 28/12 | nessuno |
+| **Prova di Socialità in cucina con Guendalina** (nascondigli, potere *Voce che gela*) | SOSTITUITA | **Cameretta con Agnese**, *Non gioco più!* (`pergamene.md` sez. 10) | 28/12 | nessuno |
 
 ## Stati ancora aperti (non cancellati, da non dare per chiusi)
 - **Cacce ★★★:** nomi, archetipi, vulnerabilità e diari 13-16 decisi il 19/11, diari 13-16 approvati; nomi riversati lo stesso giorno in tutti i documenti (vedi le quattro righe del 19/11 sopra). Percezione/Intuizione per i vuoti: chiuso il 18/11 (per archetipo, `vuoti.md`).

@@ -234,6 +234,10 @@
     if (pezzi >= 5) { for (const k of Object.keys(r)) if (r[k] !== "vuln") delete r[k]; }
     return r;
   }
+  /* 31/12: gli oggetti recuperati (medaglione, anello, corno, corona, disegno del collier riunito) incrinano l'armatura prima dello scontro:
+     3-4 oggetti una crepa (cenere 62), 5 due crepe (54). La Rabbia comincia sopra 47: si gioca sempre (docs/camere.md) */
+  const PF_CREPA = 8, CREPE_MAX = 2;
+  const crepeDa = (oggetti) => (oggetti >= 5 ? 2 : oggetti >= 3 ? 1 : 0);
   function creaBoss(id, o) {
     const d = BOSS[id]; o = o || {};
     const n = S.preparaScontro({
@@ -242,6 +246,7 @@
       volonta: [], scontro: [], elite: false, fuggeAlTurno: 0, rune: false, turno: 0, stati: {}, buff: {},
       guardiano: true, fase: -1, coda: [], rialzo: d.rialzo || 0, conteggio: 0, ...o
     });
+    if (id === "sovrano" && o.crepe) n.pv -= PF_CREPA * Math.min(CREPE_MAX, o.crepe); /* 31/12: solo sulla cenere, la Rabbia non salta mai */
     if (id === "dafne") { n.faseDafne = o.scovata ? 2 : 0; if (o.scovata) n.buff.scovata = { ca: -2, turni: 1 }; } /* Furtività riuscita: salta nascosta e stacco, −2 CA nel primo turno */
     entraInFase(n, true);
     return n;
@@ -531,7 +536,7 @@
 
   /* le due barre del sovrano, per la scheda */
   const barreSovrano = (n) => (n.id === "sovrano" ? { cenere: Math.max(0, n.pv - 40), cenereMax: 70, carne: Math.min(40, Math.max(0, n.pv)), carneMax: 40 } : null);
-  const API = { clausoleCenere, iconaDi, POTERI, NEMICI, BOSS, FASCE_VUOTI, ARCHETIPI, CACCE, creaVuoto, creaCaccia, provaAgguato, crea, creaBoss, creaGenerico, scegli, agisci, esegui, statoRune, descrivi, REGOLA_SCELTA, cercaDafne, fineStacco, faseCorrente, barreSovrano };
+  const API = { crepeDa, clausoleCenere, iconaDi, POTERI, NEMICI, BOSS, FASCE_VUOTI, ARCHETIPI, CACCE, creaVuoto, creaCaccia, provaAgguato, crea, creaBoss, creaGenerico, scegli, agisci, esegui, statoRune, descrivi, REGOLA_SCELTA, cercaDafne, fineStacco, faseCorrente, barreSovrano };
   root.Nemici = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);

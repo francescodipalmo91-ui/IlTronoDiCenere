@@ -224,7 +224,7 @@
   const API = {
     DURATA, DURATA_IMPAURITO, DURATA_STORDITO, IMMUNITA_STORDITO, CD_BASE, CONFIG, STATI, TIPI,
     nomeStato, ha, grave, vacillante, malusCA, malusColpire, sogliaCritContro, puoAgire, puoAzioneRapida, soloAVolonta, immuneStordito, fattoreCure,
-    cd, durataBase, modificaDanno, subisci, scudoAttivo, creaScudo, assorbi,
+    cd, durataBase, modificaDanno, subisci, scudoAttivo, creaScudo, assorbi, metti,
     tiroSalvezza: conChi(tiroSalvezza), applica: conChi(applica), aggrava: conChi(aggrava), tick: conChi(tick), allunga: conChi(allunga),
     togli: conChi(togli), togliTutti: conChi(togliTutti), inizioTurno: conChi(inizioTurno), fineTurno: conChi(fineTurno)
   };

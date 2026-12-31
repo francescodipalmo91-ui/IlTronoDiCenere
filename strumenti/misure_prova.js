@@ -3,7 +3,8 @@
    per il nemico scelto (casella predefinita), resto dei valori predefiniti della sala.
    Uso: python3 -m http.server 8765 --bind 127.0.0.1, poi  N=400 node strumenti/misure_prova.js
    Arma +0 / +1 / +2 / +3 / +3 dal livello 1 al 5, via di Guendalina dal livello 2 (VIA=aldo per l'altra), 2 elisir rari per famiglia, 2 pozioni.
-   Opzioni: PORT, CHROME (percorso di Chrome), SET_CLASSE=1 (aggiunge i 3 pezzi del set di classe), SOLO=berserker,ossa, BOSS=ettore,atena */
+   Opzioni: PORT, CHROME (percorso di Chrome), SET_CLASSE=1 (aggiunge i 3 pezzi del set di classe), SOLO=berserker,ossa, BOSS=ettore,atena,
+   CREPE=0|1|2 (crepe del sovrano), SCUDO=1 (scudo di Tommaso) */
 const { chromium } = require("playwright");
 const N = Number(process.env.N || 400);
 const BOSS = (process.env.BOSS || "ettore:1,enea:2,dafne:3,atena:4,sovrano:5").split(",").map(x => x.split(":")).map(([id, liv]) => ({ id, liv: liv || { ettore: 1, enea: 2, dafne: 3, atena: 4, sovrano: 5 }[id] }));
@@ -23,7 +24,7 @@ const SET = { Soldato: [["guanti", "guanti_del_valoroso"], ["stivali", "stivali_
     if (solo && !solo.includes(spec)) continue;
     const r = [nome];
     for (const { id, liv } of BOSS) {
-      const pct = await p.evaluate(async ([classe, spec, id, liv, N, set, process_via]) => {
+      const pct = await p.evaluate(async ([classe, spec, id, liv, N, set, process_via, extra]) => {
         const $ = (x) => document.getElementById(x), ev = (x) => x.dispatchEvent(new Event("change"));
         $("classe").value = classe; ev($("classe")); $("spec").value = spec; ev($("spec")); $("liv").value = String(liv); ev($("liv"));
         $("nemico").value = id; ev($("nemico"));
@@ -36,9 +37,10 @@ const SET = { Soldato: [["guanti", "guanti_del_valoroso"], ["stivali", "stivali_
           const f = document.querySelector("input[name=mano2][value=focus]"); if (f) { f.checked = true; ev(f); }
           $("focusTipo").value = classe === "Accolito" ? "focus_del_penitente" : "focus_del_pellegrino"; ev($("focusTipo"));
         }
+        $("crepe").value = extra.crepe; $("scudoTommaso").checked = extra.scudo; /* 31/12: solo sovrano */
         $("simN").value = N; $("simula").click(); await new Promise(r => setTimeout(r, 50));
         const m = /vittorie\s+(\d+)%/.exec($("simEsito").textContent); return m ? +m[1] : null;
-      }, [classe, spec, id, liv, N, process.env.SET_CLASSE ? SET[classe] : null, process.env.VIA || ""]);
+      }, [classe, spec, id, liv, N, process.env.SET_CLASSE ? SET[classe] : null, process.env.VIA || "", { crepe: process.env.CREPE || "0", scudo: !!process.env.SCUDO }]);
       r.push(pct);
     }
     righe.push(r); console.log(r.join("\t"));

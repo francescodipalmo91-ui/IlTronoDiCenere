@@ -217,6 +217,8 @@
         <div class="campo"><label>Set del sovrano di carne <select id="setCarne"><option value="0">0 pezzi</option><option value="1">1 pezzi</option><option value="2">2 pezzi</option><option value="3">3 pezzi</option><option value="4">4 pezzi</option><option value="5">5 pezzi</option></select></label></div>
         <div class="campo"><label>Set del sovrano di cenere <select id="setCenere"><option value="0">0 pezzi</option><option value="1">1 pezzi</option><option value="2">2 pezzi</option><option value="3">3 pezzi</option><option value="4">4 pezzi</option><option value="5">5 pezzi</option></select></label></div>
         <div class="campo" id="testaRiga"><span class="nota">Testa al sovrano:</span> <label><input type="radio" name="testa" value="elmo" checked> elmo (carne 5, cenere 3)</label> <label><input type="radio" name="testa" value="corona"> corona (carne 4, cenere 4)</label></div>
+        <div class="campo" id="sovranoRiga"><label>Oggetti recuperati contro il sovrano <select id="crepe"><option value="0">0-2 (nessuna crepa, cenere 70)</option><option value="1">3-4 (una crepa, cenere 62)</option><option value="2">5 (due crepe, cenere 54)</option></select></label>
+          <label><input type="checkbox" id="scudoTommaso"> Scudo di Tommaso (6 danni, una volta)</label></div>
         <div id="setInfo" class="info"></div>
         <div class="campo"><label>Elisir di stato <select id="borsa"><option value="raro" selected>2 rari per famiglia</option><option value="comune">2 comuni per famiglia</option><option value="">nessuno</option></select></label>
           <label>Pozioni di salute <input type="number" id="pozioni" value="2" min="0" max="6" style="width:4em"></label></div>
@@ -572,7 +574,7 @@
   };
   function aggiornaSet() {
     const id = $("nemico").value, st = PEZZI_STORIA[id], storia = $("setStoria").checked;
-    $("testaRiga").style.display = id === "sovrano" ? "" : "none";
+    $("testaRiga").style.display = $("sovranoRiga").style.display = id === "sovrano" ? "" : "none";
     if (storia) {
       const testa = (document.querySelector("input[name=testa]:checked") || {}).value || "elmo";
       const [c, e] = st ? (Array.isArray(st) ? st : st[testa]) : [0, 2];
@@ -585,7 +587,8 @@
   }
   const setScelto = () => ({ carne: +$("setCarne").value, cenere: +$("setCenere").value });
   const borsaScelta = () => { const t = $("borsa").value; return t ? Object.fromEntries(S.FAMIGLIE_ELISIR.map(f => [f, { [t]: 2 }])) : {}; };
-  const creaNemico = (id) => N.crea(id, id === "sovrano" ? { setCenere: setScelto().cenere } : undefined);
+  const creaNemico = (id) => N.crea(id, id === "sovrano" ? { setCenere: setScelto().cenere, crepe: +$("crepe").value } : undefined);
+  const daiScudoTommaso = (p) => { p.scudoTommaso = $("nemico").value === "sovrano" && $("scudoTommaso").checked ? 6 : 0; };
   ["setStoria", "setCarne", "setCenere", "nemico"].forEach(id => $(id).addEventListener("change", aggiornaSet));
   document.querySelectorAll("input[name=testa]").forEach(r => r.addEventListener("change", aggiornaSet));
 
@@ -869,7 +872,7 @@
     if (!pg || $("nuovoPg").checked) { const p = creaPg(); if (!p) return; pg = p; }
     chiudiSetup();
     if (LOG && LOG.aperto()) LOG.chiudi("interrotto");
-    S.fineScontro(pg); S.preparaScontro(pg); pg.pozioni = 2; pg.arma = pg.armi[0]; /* sala di prova: si riparte con 2 pozioni e la prima arma in mano */
+    S.fineScontro(pg); S.preparaScontro(pg); daiScudoTommaso(pg); pg.pozioni = 2; pg.arma = pg.armi[0]; /* sala di prova: si riparte con 2 pozioni e la prima arma in mano */
     nem = creaNemico($("nemico").value); turno = 0; finito = false; riserva = null; staccoTurni = 0;
     if (LOG) LOG.inizia(pg, nem);
     log(`══ Nuovo scontro: ${CLASSI[pg.classe].nome} ${SP.specDi(pg.classe, pg.spec).nome} (liv. ${pg.liv}, salute ${pg.pv}/${pg.pvMax}) contro ${nem.nome} (liv. ${nem.liv}, salute ${nem.pv}) ══`, "turno");
@@ -934,7 +937,7 @@
       const p = creaPg(); let vintoTutto = true, t = 0, n = null;
       for (let k = 0; k < fila && vintoTutto; k++) {
       if (k > 0) S.fineScontro(p); /* agguato dopo agguato: salute e pozioni restano quelle */
-      const boss = creaNemico(n0); t = 0; n = boss; let ris = null, st = 0;
+      const boss = creaNemico(n0); if (k === 0) daiScudoTommaso(p); t = 0; n = boss; let ris = null, st = 0;
       /* agguato dei vuoti: prova contrapposta; persa = il vuoto agisce per primo */
       let agg = null;
       if (n.vuoto && !n.caccia) {

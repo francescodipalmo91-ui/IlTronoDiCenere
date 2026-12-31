@@ -44,6 +44,7 @@
   <script src="js/specializzazioni.js"></script>
   <script src="js/scontro.js"></script>
   <script src="js/pergamene.js"></script>
+  <script src="js/secondo_piano.js"></script>
   <script src="js/nemici.js"></script>
   <script src="js/racconto.js"></script>
   <script src="js/cacce.js"></script>
@@ -746,9 +747,9 @@
           },
           divani: {
             azione: "Ti muovi con cautela tra i divani mentre perdi la cognizione del tempo. Tasti la stoffa spessa e sorprendentemente calda, cercando una cucitura allentata, uno strappo o una vecchia macchia di sangue.", fisso: [],
-            successo: ["La suola s'inchioda con un sordo scricchiolio tra il divano e le finestre. Sotto il tuo peso: figurine di legno intagliato, piccoli omini rigidi e scheggiati, null'altro che giocattoli."],
+            successo: ["La suola s'inchioda con un sordo scricchiolio tra il divano e le finestre. Sotto il tuo peso c'è una marionetta di legno: un signore con la giacca blu, i fili aggrovigliati, un braccio scheggiato."],
             fallimento: ["Niente. Il tessuto è intatto e perfetto, un dettaglio che in questo posto ti mette solo addosso una gran paranoia."],
-            gia: { ok: "Hai già frugato ovunque tra divani e tavolino: oltre ai giocattoli di legno non c'è altro da trovare.", ko: "Hai già frugato ovunque tra divani e tavolino: non c'è altro da trovare." }, lascia: LASCIA_SALA
+            gia: { ok: "Hai già frugato ovunque tra divani e tavolino: oltre alla marionetta non c'è altro da trovare.", ko: "Hai già frugato ovunque tra divani e tavolino: non c'è altro da trovare." }, lascia: LASCIA_SALA
           },
           quadri: {
             azione: "Studi i quadri alle pareti e guardi fuori dalla finestra, cercando qualcosa che non torni.", fisso: QUADRI,
@@ -853,9 +854,9 @@
           conv_indagare: {
             fisso: [],
             azione: "Ti aggiri per la sala con attenzione, deciso a non lasciarti sfuggire alcun dettaglio.",
-            successo: ["Ti muovi con attenzione nella penombra della sala. Due divani di velluto scuro si fronteggiano attorno a un tavolino basso, coperto da un velo sottile di cenere; ai lati, poltrone dai braccioli consumati e tappeti spessi che attutiscono ogni passo. Il braciere in un angolo e il camino sotto il grande ritratto gettano sulle pareti una luce rossastra che fa sembrare vivi i quadri e le tende pesanti.", "Sul tavolino ci sono bicchieri di cristallo vuoti e un candelabro spento. Nulla qui sembra toccato da anni, eppure nulla è davvero impolverato: la cenere si posa soltanto dove nessuno ha mai camminato.", "La suola s'inchioda con un sordo scricchiolio tra il divano e le finestre. Sotto il tuo peso: figurine di legno intagliato, piccoli omini rigidi e scheggiati, null'altro che giocattoli."],
+            successo: ["Ti muovi con attenzione nella penombra della sala. Due divani di velluto scuro si fronteggiano attorno a un tavolino basso, coperto da un velo sottile di cenere; ai lati, poltrone dai braccioli consumati e tappeti spessi che attutiscono ogni passo. Il braciere in un angolo e il camino sotto il grande ritratto gettano sulle pareti una luce rossastra che fa sembrare vivi i quadri e le tende pesanti.", "Sul tavolino ci sono bicchieri di cristallo vuoti e un candelabro spento. Nulla qui sembra toccato da anni, eppure nulla è davvero impolverato: la cenere si posa soltanto dove nessuno ha mai camminato.", "La suola s'inchioda con un sordo scricchiolio tra il divano e le finestre. Sotto il tuo peso c'è una marionetta di legno: un signore con la giacca blu, i fili aggrovigliati, un braccio scheggiato."],
             fallimento: ["Ti aggiri per la sala in cerca di qualcosa di utile, di indizi. Due divani di velluto scuro si fronteggiano attorno a un tavolino basso, coperto da un velo di cenere; poltrone consumate, tappeti spessi, un camino sotto un grande ritratto. Ma vieni rapito dal tepore del braciere che arde allegro e avvicini le mani come a volerti scaldare. Il ricordo di casa ti assale e riprendi la ricerca, di cosa in fondo non lo sai nemmeno tu."],
-            gia: { ok: "Hai già frugato la sala da cima a fondo: oltre alle figurine di legno non c'è altro.", ko: "Hai già frugato la sala senza trovare nulla." },
+            gia: { ok: "Hai già frugato la sala da cima a fondo: oltre alla marionetta non c'è altro.", ko: "Hai già frugato la sala senza trovare nulla." },
             lascia: "Lasci perdere la ricerca."
           },
           /* PROVVISORIO: dettagli dell'accampamento fuori dal dungeon */
@@ -866,14 +867,13 @@
           portone: { fisso: ["📖 Alle tue spalle, dove prima si apriva l'ingresso della grotta, si erge un imponente portone d'ingresso in legno scuro. I battenti sono finemente intagliati: tralci, stemmi e figure che si intrecciano fino all'architrave, così fitti che lo sguardo vi si perde.", "Della grotta e della foresta non resta alcuna traccia."] }, /* PROVVISORIO */
           foresta_campo: { fisso: ["📖 Il tuo accampamento è tutto lì: la coperta a righe stesa sull'erba, lo zaino da esploratore con il giaciglio arrotolato, il pugnale posato su un ciocco e la spada appoggiata alla roccia, vicino al fuoco.", "Ogni cosa è al suo posto, come se avessi voluto rimandare ancora un po' il momento di entrare."] }
         },
-        giocattoli: {
-          nome: "Giocattoli di legno",
-          desc: "Piccoli animali di legno intagliati a mano.",
-          domanda: "Vuoi prendere i giocattoli di legno?", si_btn: "Sì, li prendo", no_btn: "No, li lascio lì",
-          presi: ["Raccogli le figurine una a una e le riponi nello zaino."],
-          lasciati: ["Lasci le figurine dove sono, sul pavimento tra il divano e le finestre."],
-          giaPresi: "I giocattoli di legno sono già nel tuo zaino.",
-          nonVisti: "Non vedi nessun giocattolo, qui intorno."
+        giocattoli: { /* 31/12: la marionetta di Rodolfo (js/secondo_piano.js) */
+          nome: SecondoPiano.T.it.marionette.rodolfo.nome, desc: SecondoPiano.T.it.marionette.rodolfo.testo,
+          domanda: "Vuoi prendere la marionetta?", si_btn: "Sì, la prendo", no_btn: "No, la lascio lì",
+          presi: ["Sciogli i fili con pazienza e la riponi nello zaino."],
+          lasciati: ["La lasci dov'è, sul pavimento tra il divano e le finestre."],
+          giaPresi: "La marionetta che era tra i divani l'hai già presa.",
+          nonVisti: "Non vedi nessuna marionetta, qui intorno."
         },
         /* Foresta (esterno del dungeon) e buio della grotta */
         esterno: {
@@ -1179,9 +1179,9 @@
           },
           divani: {
             azione: "You move cautiously among the sofas as you lose all sense of time. You feel the thick, surprisingly warm fabric, searching for a loose seam, a tear or an old bloodstain.", fisso: [],
-            successo: ["Your sole jams with a dull creak between the sofa and the windows. Under your weight: carved wooden figurines, little stiff, chipped men, nothing more than toys."],
+            successo: ["Your sole jams with a dull creak between the sofa and the windows. Under your weight is a wooden puppet: a gentleman in a blue jacket, his strings tangled, one arm chipped."],
             fallimento: ["Nothing. The upholstery is intact and flawless, a detail that in this place only fills you with deep paranoia."],
-            gia: { ok: "You have already searched every inch of the sofas and the table: beyond the wooden toys there is nothing more to find.", ko: "You have already searched every inch of the sofas and the table: there is nothing more to find." }, lascia: LASCIA_SALA
+            gia: { ok: "You have already searched every inch of the sofas and the table: beyond the puppet there is nothing more to find.", ko: "You have already searched every inch of the sofas and the table: there is nothing more to find." }, lascia: LASCIA_SALA
           },
           quadri: {
             azione: "You study the paintings on the walls and look out of the window, searching for something that doesn't add up.", fisso: QUADRI,
@@ -1279,9 +1279,9 @@
           conv_indagare: {
             fisso: [],
             azione: "You move around the room carefully, determined not to let a single detail escape you.",
-            successo: ["You move carefully through the half-light of the room. Two dark velvet sofas face each other around a low table covered with a thin veil of ash; at the sides, armchairs with worn arms and thick rugs that muffle every step. The brazier in a corner and the fireplace beneath the great portrait cast a reddish light on the walls that makes the paintings and heavy curtains seem alive.", "On the table there are empty crystal glasses and an unlit candelabra. Nothing here seems to have been touched in years, yet nothing is truly dusty: the ash settles only where no one has ever walked.", "Your sole jams with a dull creak between the sofa and the windows. Under your weight: carved wooden figurines, little stiff, chipped men, nothing more than toys."],
+            successo: ["You move carefully through the half-light of the room. Two dark velvet sofas face each other around a low table covered with a thin veil of ash; at the sides, armchairs with worn arms and thick rugs that muffle every step. The brazier in a corner and the fireplace beneath the great portrait cast a reddish light on the walls that makes the paintings and heavy curtains seem alive.", "On the table there are empty crystal glasses and an unlit candelabra. Nothing here seems to have been touched in years, yet nothing is truly dusty: the ash settles only where no one has ever walked.", "Your sole jams with a dull creak between the sofa and the windows. Under your weight is a wooden puppet: a gentleman in a blue jacket, his strings tangled, one arm chipped."],
             fallimento: ["You wander the room looking for something useful, for clues. Two dark velvet sofas face each other around a low table covered with a veil of ash; worn armchairs, thick rugs, a fireplace beneath a great portrait. But you are caught by the warmth of the brazier burning merrily and you hold out your hands as if to warm them. The memory of home overwhelms you and you resume your search, though for what, deep down, you don't even know."],
-            gia: { ok: "You have already searched the room from top to bottom: beyond the wooden figurines there is nothing else.", ko: "You have already searched the room and found nothing." },
+            gia: { ok: "You have already searched the room from top to bottom: beyond the puppet there is nothing else.", ko: "You have already searched the room and found nothing." },
             lascia: "You give up the search."
           },
           foresta_falo: { fisso: ["You crouch by the campfire and hold your hands out to the flames. The wood crackles and spits sparks that rise towards the mouth of the cave, then die in the dark. It is the last warmth you will feel for a long time.", "More wood is stacked beside the fire: dry branches, a few of them straight and sturdy enough to make a torch."] },
@@ -1292,13 +1292,12 @@
           foresta_campo: { fisso: ["Your whole camp is right there: the striped blanket spread on the grass, the explorer's pack with its rolled bedroll, the dagger resting on a log and the sword leaning against the rock, near the fire.", "Everything is in its place, as if you had wanted to put off the moment of going in a little longer."] }
         },
         giocattoli: {
-          nome: "Wooden toys",
-          desc: "Small wooden animals, carved by hand.",
-          domanda: "Do you want to take the wooden toys?", si_btn: "Yes, I take them", no_btn: "No, I leave them",
-          presi: ["You pick up the figurines one by one and put them in your pack."],
-          lasciati: ["You leave the figurines where they are, on the floor between the sofa and the windows."],
-          giaPresi: "The wooden toys are already in your pack.",
-          nonVisti: "You see no toys around here."
+          nome: SecondoPiano.T.en.marionette.rodolfo.nome, desc: SecondoPiano.T.en.marionette.rodolfo.testo,
+          domanda: "Do you want to take the puppet?", si_btn: "Yes, I take it", no_btn: "No, I leave it there",
+          presi: ["You patiently untangle the strings and put it in your pack."],
+          lasciati: ["You leave it where it is, on the floor between the sofa and the windows."],
+          giaPresi: "You have already taken the puppet that lay by the sofas.",
+          nonVisti: "You see no puppet around here."
         },
         esterno: {
           torciaPresa: ["From the wood stacked beside the campfire you pick a straight, sturdy branch. You tear a strip from the blanket, wrap it tightly around one end and soak it with oil from the lantern.", "The result is a crude torch: it will give light, but not for long."],
@@ -2125,7 +2124,7 @@
           infoScaletta: ["Guendalina si avvicina per consegnarti la tua meritata ricompensa. Superando ogni limite di confidenza, si china verso di te fino a farti sentire il suo fiato sul collo e sussurra:",
             "«La scaletta ti servirà ancora... ti sarà utile nella sala da conversazione. Quando ti occorre, non hai che da chiederla.»"],
           missione2: ["Missione accettata: «Il Vincolo del Silenzio»",
-            "Ritrova le tracce dei figli della Signora: il diario del figlio maggiore, i giocattoli della piccola Agnese e il medaglione di famiglia. Insieme apriranno la via verso le stanze della Signora.",
+            "Ritrova le tracce dei figli della Signora: il diario del figlio maggiore, le marionette della piccola Agnese e il medaglione di famiglia. Insieme apriranno la via verso le stanze della Signora.",
             "Gli indizi si trovano nell'Ala Est, sorvegliata dall'ombra del maggiordomo. In questa versione di prova l'Ala Est non è ancora raggiungibile: la missione resta nella scheda, alla voce «Missioni»."],
           missione3: ["Missione accettata: «Il Blasone dei Vespera»",
             "Il Blasone d'Argento è disperso da qualche parte in Casa Vespera: nessuno sa dove. Tieni gli occhi aperti mentre esplori la casa.",
@@ -2284,7 +2283,7 @@
             ] },
           q2: { nome: "Il Vincolo del Silenzio", da: "Da: Guendalina, la governante", riassunto: "Ritrova le tracce dei figli della Signora nell'Ala Est: i loro indizi apriranno la via verso le sue stanze, senza che Guendalina debba infrangere il suo patto di sangue.",
             consiglio: "In questa versione di prova l'Ala Est non è ancora raggiungibile.",
-            obiettivi: ["Trova i ragazzi", "Trova il diario del figlio maggiore", "Trova i giocattoli della piccola Agnese", "Trova il medaglione di famiglia", "Apri il passaggio verso le stanze della Signora"],
+            obiettivi: ["Trova i ragazzi", "Trova il diario del figlio maggiore", "Trova almeno tre marionette della piccola Agnese", "Trova il medaglione di famiglia", "Apri il passaggio verso le stanze della Signora"],
             testo: [
               "Guendalina si guarda attorno terrorizzata, si avvicina al focolare e ti fa segno di avvicinarti.",
               "«Potete liberarla, non è così? Potete aiutare la Signora Adele? Io sono l'unica a sapere come arrivare alle sue stanze, ma non posso condividere alcuna informazione. Per volere del Signore, su di me grava un vincolo di sangue: se solo provassi a rivelarvi la via, la mia vita svanirebbe in un istante prima che possa finire la frase.»",
@@ -2508,7 +2507,7 @@
             ] },
           q2: { nome: "The Bond of Silence", da: "From: Guendalina, the housekeeper", riassunto: "Find the traces of the Lady's children in the East Wing: their clues will open the way to her rooms, without Guendalina having to break her blood pact.",
             consiglio: "In this test version the East Wing cannot be reached yet.",
-            obiettivi: ["Find the children", "Find the elder son's diary", "Find little Agnese's toys", "Find the family locket", "Open the passage to the Lady's rooms"],
+            obiettivi: ["Find the children", "Find the elder son's diary", "Find at least three of little Agnese's puppets", "Find the family locket", "Open the passage to the Lady's rooms"],
             testo: [
               "Guendalina looks around in terror, moves closer to the hearth and beckons you to come near.",
               "«You can free her, can't you? You can help Lady Adele? I am the only one who knows how to get to her rooms, but I cannot share anything. By the Master's will, a blood bond weighs upon me: if I so much as tried to reveal the way to you, my life would vanish in an instant, before I could finish the sentence.»",
@@ -3680,14 +3679,14 @@
             "«Oggi, nella cappella, ho trovato il libro del primo Vespera, nascosto sotto il leggio. Parla di un fuoco che non consuma, il fuoco eterno, capace di bruciare il male lasciando intatta la carne. Rodolfo me l'ha strappato di mano e mi ha fatto giurare di dimenticarlo.»",
             "«Ho giurato. Ma ho ricopiato la formula, parola per parola, prima che lui lo chiudesse a chiave.»"
           ] },
+          /* 31/12: III e IV unite, due momenti in una pagina. La custodisce Atena nel suo forziere: chi scriverà il sottotetto chiami trovaPagina(3) dopo la terza lacrima */
           { titolo: "Pagina III — Anno 15 della luna crescente, 2º mese, 1ª decade. La notte della festa", testo: [
             "«Erano tutti in giardino, sotto il grande albero: la musica, le lanterne, Guendalina che rideva con il vassoio in mano. Io sono salita da Lorenzo con la formula stretta nel pugno.»",
             "«Il fuoco si è acceso azzurro, freddo, bellissimo. Per un istante ha smesso di tossire. Poi la fiamma è salita lungo le tende, lungo le travi, lungo i muri, e non obbediva più a nessuna parola.»",
-            "«Sono stata io. Non scriverò altro su quella notte. Non ne sono capace.»"
-          ] },
-          { titolo: "Pagina IV — Non so più che giorno sia", testo: [
-            "«Non so quanto tempo sia passato. Rodolfo mi ha chiusa qui perché non sopporta di guardarmi, e non sopporta di perdermi.»",
-            "«Ho visto la sua rabbia uscire da lui come un fumo e farsi catena. Non l'ha scelta e non la vuole: è nata dal dolore, il giorno del funerale di Lorenzo, e ha continuato a crescere. Ora la casa non muore più: nessuno di noi può morire, né andarsene, e lui siede su un trono che non brucia mai.»",
+            "«Sono stata io. Non scriverò altro su quella notte. Non ne sono capace.»",
+            "Più in basso l'inchiostro cambia, e la grafia si fa più lenta. Al posto della data c'è scritto: «Non so più che giorno sia.»",
+            "«Rodolfo mi ha chiusa qui perché non sopporta di guardarmi, e non sopporta di perdermi. Ho visto la sua rabbia uscire da lui come un fumo e farsi catena. Non l'ha scelta e non la vuole: è nata dal dolore, il giorno del funerale di Lorenzo, e ha continuato a crescere.»",
+            "«Ho avuto tempo per imparare. Oggi ho acceso una fiamma e l'ho spenta quando ho voluto io. Poi lo zaffiro è diventato gelido, e la stanza con lui, e questo non l'avevo voluto.»",
             "«Le mie lacrime scendono ancora nella fontana, come gli avevo promesso: è l'unica cosa che ancora gli posso dare.»",
             "«L'uomo che amavo è ancora lì dentro, sotto la cenere. Se lo incontrerai, non odiarlo. Ma non avere pietà: finché quella catena regge, nessuno di noi può morire, né andarsene.»"
           ] }
@@ -3722,13 +3721,13 @@
           giardino_siepi_indaga: {
             fisso: ["Allunghi il passo verso le siepi e le tocchi. Disinteressandoti della loro fittezza, provi a forzarle per passarvi attraverso, ma sono un muro impenetrabile; i rami robusti ti graffiano e arrivano a strapparti il tessuto dei pantaloni."],
             azione: "Ti sporgi in avanti più che puoi, scostando i rami con le mani, e frughi con lo sguardo dentro il fogliame.",
-            successo: ["Ti sporgi in avanti il più possibile, scrutando tra il fogliame, e lo vedi: un giocattolo in legno, un piccolo animaletto intagliato a mano."],
+            successo: ["Ti sporgi in avanti il più possibile, scrutando tra il fogliame, e la vedi: una marionetta di legno, un bambino, seduta tra i rami come se qualcuno l'avesse messa al riparo."],
             fallimento: ["Frughi tra i rami finché le mani non ti bruciano di graffi, ma dentro la siepe non trovi altro che foglie dure come pietra."],
-            gia: {"ok": "Tra il fogliame, dove hai trovato il giocattolo, non c'è altro.", "ko": "Hai già frugato tra le siepi senza trovare nulla."},
+            gia: {"ok": "Tra il fogliame, dove hai trovato la marionetta, non c'è altro.", "ko": "Hai già frugato tra le siepi senza trovare nulla."},
             lascia: "Ritrai le mani dalle siepi."
           },
           giardino_percezione: { fisso: ["Un'unica via conduce alla cappella e, di fronte a te, si apre un panorama mozzafiato: le quattro lune diffondono una luce spettrale, trasformando l'intero giardino in un luogo surreale. La fontana, colpita da quel chiarore, brilla di riflessi iridescenti, quasi fosse davvero incantata.", "Tutto intorno, però, regna un'immobilità assoluta: non c'è vento, né il minimo sibilo. Persino i ciottoli, che dovrebbero scricchiolare sotto i tuoi stivali, tacciono ostinatamente, senza emettere il benché minimo suono. L'unica cosa che puoi udire è lo scrosciare vivo dell'acqua nella vasca."] },
-          giardino_extra: {"beviDomanda": "Vuoi bere dalla fontana?", "beviSi": "Sì, bevo", "beviNo": "No, per ora no", "beviNon": ["Ritrai la mano dall'acqua. Per ora ti basta sapere che è lì."], "leggiDomanda": "Vuoi leggere il foglio?", "leggiSi": "Sì, lo leggo", "leggiNo": "No, lo metto via", "nonLetta": "Hai messo il foglio nel «Diario di Adele», nello zaino: potrai leggerlo quando vorrai.", "gioc": {"nome": "Animaletto di legno", "desc": "Un piccolo animale di legno intagliato a mano, consumato dalle carezze di dita piccole.", "domanda": "Vuoi prendere il giocattolo?", "si": "Sì, lo prendo", "no": "No, lo lascio lì", "presi": ["Allunghi il braccio tra i rami, ignorando i graffi, e lo stringi tra le dita. Lo riponi nello zaino."], "lasciati": ["Lasci il giocattolo dov'è, tra il fogliame."], "giaPreso": "Il giocattolo che era tra le siepi è già nel tuo zaino.", "nonVisto": "Non vedi nessun giocattolo tra le siepi."}},
+          giardino_extra: {"beviDomanda": "Vuoi bere dalla fontana?", "beviSi": "Sì, bevo", "beviNo": "No, per ora no", "beviNon": ["Ritrai la mano dall'acqua. Per ora ti basta sapere che è lì."], "leggiDomanda": "Vuoi leggere il foglio?", "leggiSi": "Sì, lo leggo", "leggiNo": "No, lo metto via", "nonLetta": "Hai messo il foglio nel «Diario di Adele», nello zaino: potrai leggerlo quando vorrai.", "gioc": {"nome": SecondoPiano.T.it.marionette.lorenzo.nome, "desc": SecondoPiano.T.it.marionette.lorenzo.testo, "domanda": "Vuoi prendere la marionetta?", "si": "Sì, la prendo", "no": "No, la lascio lì", "presi": ["Allunghi il braccio tra i rami, ignorando i graffi, e la tiri fuori piano."], "lasciati": ["La lasci dov'è, tra il fogliame."], "giaPreso": "La marionetta che era tra le siepi l'hai già presa.", "nonVisto": "Non vedi nessuna marionetta tra le siepi."}},
           giardino_statue: {
             fisso: ["Provi ad avvicinarti alle statue, ma le siepi fanno da scudo, così fitte e impenetrabili da impedirti qualsiasi progresso. Non c'è modo di oltrepassarle né di raggiungere i simulacri per poterli osservare da vicino."],
             azione: "Ti fermi a distanza e aguzzi la vista sulle statue, una dopo l'altra, in cerca di un qualsiasi indizio.",
@@ -3781,12 +3780,12 @@
           cripta_tomba: { fisso: [ /* Francesco, 28/10 */
             "Ai piedi del sarcofago di Rodolfo e Adele, parzialmente occultata da un drappo, c'è una tomba ben più piccola delle altre. Troppo piccola. Sul coperchio è inciso un unico nome: «Lorenzo». Nessuna data. Ai piedi del sepolcro qualcuno ha deposto un cavallino di legno, intagliato a mano. È l'unico oggetto, nell'intera cripta, a non essere velato di polvere."
           ] },
-          cripta_tomba_pagina: ["Sollevi il cavallino di legno. Nascosta sotto la statuetta, ripiegata in quattro, c'è una pagina strappata da un diario. La carta reca l'impronta di alcune gocce rotonde, ormai secche da tempo."],
+          cripta_tomba_impronta: ["Sollevi il cavallino di legno. Sotto, nella pietra, c'è l'impronta chiara di un foglio piegato in quattro. Qualcuno è arrivato prima di te, e lo ha portato via."], /* 31/12: la pagina III la custodisce Atena */
           cripta_nicchie: { /* le nicchie non ci sono più (Francesco, 28/10): la prova è sul sarcofago di Rodolfo e Adele. Testi PROVVISORI */
             fisso: ["Il sarcofago di Rodolfo e Adele ha il coperchio leggermente socchiuso, e la lastra non riporta alcuna data di morte."],
             azione: "Ti avvicini al sarcofago di Rodolfo e Adele, infili le dita nella fessura del coperchio e lo ispezioni con cura, cercando segni, incisioni, qualcosa di nascosto.",
             successo: [
-              "Dalla fessura non sale odore di morte: il sarcofago è vuoto. Eppure la pietra non è fredda allo stesso modo: dalla parte di Rodolfo è tiepida, come un focolare spento da poco, e sa di cenere; dalla parte di Adele è gelida, velata di brina. Sotto la brina, schiacciata contro la pietra, c'è una pagina di diario, intatta come se il freddo l'avesse protetta.",
+              "Dalla fessura non sale odore di morte: il sarcofago è vuoto. Eppure la pietra non è fredda allo stesso modo: dalla parte di Rodolfo è tiepida, come un focolare spento da poco, e sa di cenere; dalla parte di Adele è gelida, velata di brina.",
               "Nessuno dei due è mai stato sepolto qui. Lui è diventato fuoco; lei, lacrime."
             ],
             fallimento: ["Passi le dita lungo la fessura del coperchio, ma senti soltanto il freddo umido della pietra. Eppure, ritraendo la mano, ti sembra di sentire un respiro alle tue spalle."],
@@ -3875,11 +3874,10 @@
           { titolo: "Page III — Year 15 of the waxing moon, second month, first decade. The night of the festival", testo: [
             "«They were all in the garden, under the great tree: the music, the lanterns, Guendalina laughing with the tray in her hands. I went up to Lorenzo with the formula clenched in my fist.»",
             "«The fire kindled blue, cold, beautiful. For an instant he stopped coughing. Then the flame climbed the curtains, the beams, the walls, and it would obey no word any more.»",
-            "«It was me. I will write nothing more about that night. I cannot.»"
-          ] },
-          { titolo: "Page IV — I no longer know what day it is", testo: [
-            "«I do not know how long it has been. Rodolfo locked me here because he cannot bear to look at me, and cannot bear to lose me.»",
-            "«I saw his rage leave him like smoke and become a chain. He did not choose it and he does not want it: it was born of grief, on the day of Lorenzo's funeral, and it has kept growing. Now the house no longer dies: none of us can die, nor leave, and he sits on a throne that never burns.»",
+            "«It was me. I will write nothing more about that night. I cannot.»",
+            "Further down the ink changes, and the handwriting slows. Where the date should be, it reads: «I no longer know what day it is.»",
+            "«Rodolfo locked me here because he cannot bear to look at me, and cannot bear to lose me. I saw his rage leave him like smoke and become a chain. He did not choose it and he does not want it: it was born of grief, on the day of Lorenzo's funeral, and it has kept growing.»",
+            "«I have had time to learn. Today I lit a flame and put it out when I chose to. Then the sapphire turned icy, and the room with it, and that I had not chosen.»",
             "«My tears still fall into the fountain, as I promised him: it is the only thing I can still give him.»",
             "«The man I loved is still in there, beneath the ash. If you meet him, do not hate him. But show no mercy: as long as that chain holds, none of us can die, nor leave.»"
           ] }
@@ -3914,13 +3912,13 @@
           giardino_siepi_indaga: {
             fisso: ["You stride towards the hedges and touch them. Ignoring how dense they are, you try to force your way through, but they are an impenetrable wall; the sturdy branches scratch you and even tear the cloth of your trousers."],
             azione: "You lean forward as far as you can, pushing the branches aside with your hands, and search the foliage with your eyes.",
-            successo: ["You lean forward as far as you can, peering through the foliage, and there it is: a wooden toy, a small hand-carved animal."],
+            successo: ["You lean forward as far as you can, peering through the foliage, and there it is: a wooden puppet, a little boy, sitting among the branches as if someone had put him in shelter."],
             fallimento: ["You rummage through the branches until your hands sting with scratches, but inside the hedge you find nothing but leaves as hard as stone."],
-            gia: {"ok": "In the foliage where you found the toy there is nothing else.", "ko": "You have already searched through the hedges and found nothing."},
+            gia: {"ok": "In the foliage where you found the puppet there is nothing else.", "ko": "You have already searched through the hedges and found nothing."},
             lascia: "You draw your hands back from the hedges."
           },
           giardino_percezione: { fisso: ["A single path leads to the chapel and, before you, a breathtaking view opens up: the four moons pour out a ghostly light, turning the whole garden into an unreal place. The fountain, struck by that glow, shines with iridescent reflections, as if it were truly enchanted.", "All around, however, reigns an absolute stillness: no wind, not the faintest whisper. Even the pebbles, which should crunch under your boots, stubbornly stay silent. The only thing you can hear is the lively splash of the water in the basin."] },
-          giardino_extra: {"beviDomanda": "Do you want to drink from the fountain?", "beviSi": "Yes, I drink", "beviNo": "No, not now", "beviNon": ["You draw your hand back from the water. For now it is enough to know it is there."], "leggiDomanda": "Do you want to read the sheet?", "leggiSi": "Yes, I read it", "leggiNo": "No, I put it away", "nonLetta": "You have put the sheet in “Adele's Diary”, in your pack: you can read it whenever you like.", "gioc": {"nome": "Wooden animal", "desc": "A small hand-carved wooden animal, worn smooth by the caresses of little fingers.", "domanda": "Do you want to take the toy?", "si": "Yes, I take it", "no": "No, I leave it there", "presi": ["You reach through the branches, ignoring the scratches, and close your fingers around it. You put it in your pack."], "lasciati": ["You leave the toy where it is, among the leaves."], "giaPreso": "The toy from the hedges is already in your pack.", "nonVisto": "You see no toy among the hedges."}},
+          giardino_extra: {"beviDomanda": "Do you want to drink from the fountain?", "beviSi": "Yes, I drink", "beviNo": "No, not now", "beviNon": ["You draw your hand back from the water. For now it is enough to know it is there."], "leggiDomanda": "Do you want to read the sheet?", "leggiSi": "Yes, I read it", "leggiNo": "No, I put it away", "nonLetta": "You have put the sheet in “Adele's Diary”, in your pack: you can read it whenever you like.", "gioc": {"nome": SecondoPiano.T.en.marionette.lorenzo.nome, "desc": SecondoPiano.T.en.marionette.lorenzo.testo, "domanda": "Do you want to take the puppet?", "si": "Yes, I take it", "no": "No, I leave it there", "presi": ["You reach through the branches, ignoring the scratches, and draw it out gently."], "lasciati": ["You leave it where it is, among the leaves."], "giaPreso": "You have already taken the puppet that was in the hedges.", "nonVisto": "You see no puppet in the hedges."}},
           giardino_statue: {
             fisso: ["You try to approach the statues, but the hedges stand guard, so thick and impenetrable that you cannot make any headway. There is no way past them, no way to reach the figures and look at them up close."],
             azione: "You stop at a distance and sharpen your gaze on the statues, one after another, looking for any clue.",
@@ -3973,12 +3971,12 @@
           cripta_tomba: { fisso: [
             "At the foot of Rodolfo and Adele's sarcophagus, half hidden by a drape, is a tomb far smaller than the others. Too small. A single name is carved on its lid: “Lorenzo”. No date. At the foot of the grave someone has laid a little wooden horse, carved by hand. It is the only object in the whole crypt not veiled in dust."
           ] },
-          cripta_tomba_pagina: ["You lift the wooden horse. Hidden beneath the figure, folded in four, lies a page torn from a diary. The paper bears the marks of a few round drops, long since dried."],
+          cripta_tomba_impronta: ["You lift the wooden horse. Beneath it, on the stone, is the pale outline of a sheet folded in four. Someone got here before you, and took it away."],
           cripta_nicchie: {
             fisso: ["The lid of Rodolfo and Adele's sarcophagus is slightly ajar, and the slab bears no date of death."],
             azione: "You approach Rodolfo and Adele's sarcophagus, slide your fingers into the gap under the lid and inspect it carefully, looking for marks, carvings, anything hidden.",
             successo: [
-              "No smell of death rises from the gap: the sarcophagus is empty. And yet the stone is not cold in the same way: on Rodolfo's side it is warm, like a hearth recently gone out, and smells of ash; on Adele's side it is icy, veiled with frost. Beneath the frost, pressed against the stone, lies a diary page, intact as if the cold had protected it.",
+              "No smell of death rises from the gap: the sarcophagus is empty. And yet the stone is not cold in the same way: on Rodolfo's side it is warm, like a hearth recently gone out, and smells of ash; on Adele's side it is icy, veiled with frost.",
               "Neither of them was ever buried here. He became fire; she, tears."
             ],
             fallimento: ["You run your fingers along the gap under the lid, but feel only the damp cold of the stone. And yet, as you draw your hand back, you seem to feel a breath behind you."],
@@ -5201,7 +5199,7 @@
       cappella_percezione: { prova: { abilita: "Percezione", dado: 20, cd: 11 }, nessunDanno: true },
       cappella_tracce: { prova: { abilita: "Indagare", dado: 20, cd: 12 }, poi: (ok) => { if (ok || usate.ettore_tracce !== true) { usate.ettore_tracce = ok ? true : "ko"; salvaUsate(); applicaTracce(); } } }, /* trovate: Furtività CD 10; fallita: CD 14 */
       cripta_tomba: {},
-      cripta_nicchie: { prova: { abilita: "Indagare", dado: 20, cd: 12 }, poi: (ok) => { if (ok) trovaPagina(4); } },
+      cripta_nicchie: { prova: { abilita: "Indagare", dado: 20, cd: 12 } }, /* 31/12: solo atmosfera, la pagina è passata ad Atena */
       cripta_sarcofago: { prova: { abilita: "Atletica", dado: 20, cd: 12 }, riprova: true, nessunDanno: true, poi: (ok) => sarcofago(ok) },
       cripta_braciere_spento: {}, cripta_giaciglio_vuoto: {}, cripta_primo_chiuso: {},
       cappella_altare: { prova: { abilita: "Indagare", dado: 20, cd: 12 }, riprova: true, nessunDanno: true, poi: (ok) => { if (ok && usate.q3 === "accettata") prendiBlasone(); } },
@@ -5363,6 +5361,21 @@
     for (const l of ["it", "en"]) P1_TUTTI[l] = bozza(P1_TUTTI[l]); /* 22/11: 📖 primo piano */
     for (const l of ["it", "en"]) for (const id of ["pianerottolo", "anticamera_trono", "corridoio_primo"]) { TESTI[l].stanze[id] = P1_TUTTI[l][id].stanza; TESTI[l].viste[id] = P1_TUTTI[l][id].vista; }
     for (const id of ["pianerottolo", "anticamera_trono", "corridoio_primo"]) STANZE_FATTI[id] = P1_TUTTI.it[id].fatti;
+
+    /* SECONDO PIANO (31/12): testi, regole e parole riconosciute in js/secondo_piano.js; le azioni più sotto, in «SECONDO PIANO: azioni» */
+    const SP = window.SecondoPiano;
+    const SPT_TUTTI = { it: bozza(SP.T.it, ["titolo", "alt", "nome", "nota", "azione", "gia", "lascia", "fatti", "sblocco", "oggetti", "testo"]), en: bozza(SP.T.en, ["titolo", "alt", "nome", "nota", "azione", "gia", "lascia", "fatti", "sblocco", "oggetti", "testo"]) };
+    const SPT = () => SPT_TUTTI[LINGUA] || SPT_TUTTI.it;
+    for (const l of ["it", "en"]) for (const id of SP.PIANO) {
+      const S = SPT_TUTTI[l].stanze[id];
+      TESTI[l].stanze[id] = { intro: S.intro, nota: S.nota, fallbackLibera: S.libera, ritorno: S.ritorno };
+      TESTI[l].viste[id] = { titolo: S.titolo, alt: S.alt };
+    }
+    for (const id of SP.PIANO) STANZE_FATTI[id] = SPT_TUTTI.it.stanze[id].fatti;
+    for (const l of ["it", "en"]) { /* oggetti del secondo piano e marionette: nome e descrizione nella lingua del gioco */
+      Object.assign(QT[l].oggetti, SP.T[l].oggetti);
+      for (const [k, M] of Object.entries(SP.MARIONETTE)) QT[l].oggetti[M.oggetto] = { nome: SP.T[l].marionette[k].nome, testo: SP.T[l].marionette[k].testo };
+    }
 
     /* =====================================================================
        FUORI DALLA CASA, OLTRE LA CAPPELLA (27/10 sera): cappella → cimitero → foresta dei pini.
@@ -5815,6 +5828,12 @@
     const malusStatoProva = () => 0; /* 28/10: Avvelenato non toglie più 2 a prove e tiri salvezza, fa 1d4 a turno */
     const P1 = P1_TUTTI[LINGUA] || P1_TUTTI.it;
     for (const id in P1.luoghi) LUOGHI[id] = { fisso: P1.luoghi[id] }; /* primo piano */
+    { /* secondo piano: descrizioni fisse e tre nascondigli con prova (nessun danno mentale; si riprovano dopo un riposo) */
+      const prove = { tom_nascondiglio: ["Indagare", (ok) => { if (ok) apreTommaso(); }], lor_nascondiglio: ["Indagare", (ok) => { if (ok) prendiReperto("lettera_adele"); }],
+        pad_armatura: ["Furtività", (ok) => { if (ok) prendiMeta("collier_armatura"); else { usate.baratto_bloccato = true; salvaUsate(); } }] }; /* baratto_bloccato: lo leggerà il baratto di Aldo, che non è ancora nel gioco; si toglie al riposo */
+      for (const [id, L] of Object.entries(SPT().luoghi)) LUOGHI[id] = prove[id] ? { ...L, prova: { abilita: prove[id][0], dado: 20, cd: 12 }, nessunDanno: true, poi: prove[id][1] } : { ...L };
+      PROVE_DICHIARATE.camera_tommaso = { Indagare: "tom_nascondiglio" }; PROVE_DICHIARATE.camera_lorenzo = { Indagare: "lor_nascondiglio" }; PROVE_DICHIARATE.camera_padroni = { "Furtività": "pad_armatura" };
+    }
     const STANZE = {};
     for (const id in STANZE_FATTI) {
       const s = TX.stanze[id];
@@ -5911,7 +5930,7 @@
       const torna = /\b(torn\w*|esc\w*|ritorn\w*|indietro|back|return\w*|leave|exit\w*|out)\b/.test(t);
       const atrio = /atrio|atrium|entrance|foyer|\bhall\b/.test(t) && !/dining|hunting|drawing|sitting|pranzo|caccia|conversazion/.test(t);
       if (luogo === "sala_conversazione") {
-        if (/giocattol|figurin|\bomin|soldatin|\btoys?\b|figurine/.test(t)) return "giocattoli";
+        if (/giocattol|marionett|figurin|\bomin|soldatin|\btoys?\b|figurine|puppet/.test(t)) return "giocattoli";
         const pranzo = /pranzo|dining|doppio battente|double doors?/.test(t);
         if (!muovi && (ha(t, "ascolta") || /rumor|suon|silenzi|\bsent[oi]\b|noise|sound|silence/.test(t))) return "ascolto";
         if ((pranzo || /\bport\w*|\bdoors?\b|destr|\bright\b/.test(t)) && muovi && !guarda && !torna && !atrio) return "entra_pranzo";
@@ -5968,7 +5987,13 @@
         }
         if (torna || /corridoi|corridor/.test(t)) return "torna";
       }
+      if (SP.PIANO.includes(luogo)) {
+        const via = torna || (atrio && !guarda) || /\bscend\w*|\bgiu\b|\bdown\w*|\bfuori\b|\boutside\b/.test(t);
+        if (via || (luogo !== "ballatoio" && /ballatoi|corridoi|gallery|corridor/.test(t))) return "torna";
+        return SP.elemento(luogo, t);
+      }
       if (luogo === "pianerottolo") {
+        if (/ritratt|lenzuol|portrait|\bsheets?\b/.test(t)) return "sp_ritratti_scale";
         const sx = /sinistr|\bleft\b/.test(t), dx = /destr|\bright\b/.test(t), lama = /\bspad\w*|\bswords?\b|\blama\b|\bblade\b/.test(t);
         if (torna || atrio || /\bscend\w*|\bgiu\b|\bdown\w*|\bbasso\b/.test(t)) return "torna";
         if (/\btrono\b|throne|anticamer\w*|antechamber/.test(t)) return "rampa_sx";
@@ -6012,7 +6037,7 @@
         if (/fontan|vasca|\bacqua\b|fountain|basin|water/.test(t)) return /\bbev\w*|\bbere\b|sors\w*|\bdrink\w*|\bsip\w*|disset\w*/.test(t) ? "fontana_bevi" : "giardino_fontana";
         if (/statu\w*|\bdam[ae] velat\w*|statue/.test(t)) return "giardino_statue";
         if (/cancell|confin|\bmur[oa]\b|scapp\w*|fugg\w*|allontan\w*|\bgate\b|boundar\w*|\bwalls?\b|escape|flee|run away/.test(t)) return "giardino_fuga";
-        if (/giocattol\w*|animalett\w*|\btoys?\b|wooden animal/.test(t) && (ha(t, "prendi") || /\bsiep\w*|hedge/.test(t))) return "giocattolo_siepe";
+        if (/giocattol\w*|marionett\w*|animalett\w*|\btoys?\b|puppet|wooden animal/.test(t) && (ha(t, "prendi") || /\bsiep\w*|hedge/.test(t))) return "giocattolo_siepe";
         if (/\bsiep\w*|hedge\w*/.test(t)) return /indag\w*|\bfrug\w*|\bcerc\w*|rovist\w*|scost\w*|\bforz\w*|attravers\w*|search\w*|rummag\w*|investigat\w*|push through|force/.test(t) ? "giardino_siepi_indaga" : "giardino_siepi_tracce";
         if (/\balber\w*|\bros[ae]\b|\bfior\w*|foglie|\bape\b|\btrees?\b|\broses?\b|flowers?|leaves|\bbee\b/.test(t)) return "giardino_siepi";
         if (/\blun[ae]\b|cielo|stell[ae]|moons?|\bsky\b|stars?/.test(t)) return "giardino_cielo";
@@ -6535,7 +6560,7 @@
 
     /* ---------- Nomi e descrizioni degli oggetti nella lingua scelta ---------- */
     const nomeOg = (o) => { const n = (o.id === "giocattoli" ? TX.giocattoli.nome : Q.oggetti[o.id] ? Q.oggetti[o.id].nome : N("oggetti", o.nome)); return o.bonus ? `${n} (+${o.bonus})` : n; };
-    const testoOggetto = (it) => Lingua.conRisorsa(it.id === "diario_adele" ? testoDiarioAdele() : it.id === "arazzo_sx" ? TX.foglietto : it.id === "giocattoli" ? TX.giocattoli.desc : Q.oggetti[it.id] ? Q.oggetti[it.id].testo + (it.id === "diario_figlio" && usate.diario_leggibile != null ? " " + ET.fuoco.stato[usate.diario_leggibile] : "") : (Lingua.desc(it.nome) || it.testo));
+    const testoOggetto = (it) => Lingua.conRisorsa(it.id === "diario_adele" ? testoDiarioAdele() : it.id === "arazzo_sx" ? TX.foglietto : it.id === "giocattoli" ? TX.giocattoli.desc : Q.oggetti[it.id] ? Q.oggetti[it.id].testo + (it.id === "diario_figlio" && usate.diario_aperto ? " " + SPT().ui.diarioAperto : "") + (it.id === "diario_figlio" && usate.diario_leggibile != null ? " " + ET.fuoco.stato[usate.diario_leggibile] : "") : (Lingua.desc(it.nome) || it.testo));
     const maniArma = (o) => Number(o && o.mani) || 1;
     const dettaglioArma = (o) => [o && o.tipoDanno ? N("danni", o.tipoDanno) : null, o && o.mani ? U.mani(maniArma(o)) : null].filter(Boolean).join(" · ");
     const testoDanno = (o) => {
@@ -7227,7 +7252,8 @@
       }
       disegnaMissioni();
       if (accetta && id === "q2") { /* ciò che hai già trovato prima di accettare viene registrato subito */
-        const gia = [usate.q2_diario ? (LINGUA === "en" ? "the elder son's diary" : "il diario del figlio maggiore") : null, usate.giocattoli === "presi" ? (LINGUA === "en" ? "Agnese's wooden toys" : "i giocattoli di legno di Agnese") : null].filter(Boolean);
+        const gia = [usate.q2_diario ? (LINGUA === "en" ? "the elder son's diary" : "il diario del figlio maggiore") : null].filter(Boolean);
+        if (SP.trovate(usate).length) sist(SPT().ui.missione(SP.trovate(usate).length));
         if (gia.length) sist(LINGUA === "en" ? `Quest updated: you had already found ${gia.join(" and ")}.` : `Missione aggiornata: avevi già trovato ${gia.join(" e ")}.`);
       }
     }
@@ -7288,6 +7314,11 @@
           scrittura.then(() => { sist(BT.nuovaRicetta(Q.oggetti[r.id].nome)); menuGuendalina(); });
         }));
       });
+      if (SP.puoGuendalina(usate)) lista.push(voce(SPT().ui.muroG.voce, () => { /* 30/12: con cantina e blasone la via la apre lei, anche al livello 1 */
+        usate.secondo_piano = "guendalina"; salvaUsate();
+        aggiungi({ tipo: "dialogo", tuttoBox: true, chi: "Guendalina", macchina: true, righe: SPT().ui.muroG.righe });
+        scrittura.then(() => { sblocco([SPT().ui.muroSist], "cap"); menuGuendalina(); });
+      }));
       if (usate.laboratorio === "sbloccato") lista.push(voce(P.chiediLab, () => aggiungi({ tipo: "laboratorio", fuori: true })));
       lista.push(voce(P.chiediMissioni, () => {
         const ids = missioniDisponibili().filter(id => usate[id] !== "completata");
@@ -7420,6 +7451,7 @@
         righe.push(scorta > prima ? R.cucinate(scorta - prima, scorta) : R.scortaPiena());
       }
       impostaRazioni(scorta);
+      usate.pedinato = 0; usate.baratto_bloccato = false; /* 31/12: la paura del pedinamento e il malumore di Aldo passano col sonno */
       usate.cantina_ricompare = false; /* 28/10: il mastino della cantina non ricompare più */
       salvaUsate();
       disegnaVitali(); aggiornaMentali(); modificato();
@@ -7496,7 +7528,7 @@
     function peConsuma(it) { consumaFascina(it); aggiornaZaino(); aggiornaEquip(); modificato(); }
     function pergamenaDa(t) {
       const qui = peQui();
-      if (!qui.length || /scalett|ladder/.test(t)) return null;
+      if (!qui.length || /scalett|ladder/.test(t) || (luogo === "dispensa" && /marmellat|\bjam\b/.test(t))) return null; /* 31/12: dietro la marmellata c'è la marionetta di Agnese */
       return qui.find(p => p.re.test(t)) || (/\bpergamen|\bscrolls?\b/.test(t) ? qui[0] : null);
     }
     /* la prova (CD 12, niente punti mentali): se fallisce si perde solo l'indizio; poi l'enigma */
@@ -7724,6 +7756,7 @@
       if (luogo === "sala_caccia" && usate.q4 === "prova") { tendinaDialogo(); return consegnaAldo(); }
       if (luogo === "sala_caccia" && usate.q4 === "completata") { /* dopo il bronzo Aldo si lascia interrogare (prima l'udienza) */
         if (usate.cc_stato === "trofeo") return consegnaCaccia();
+        aldoApreScale();
         if (!udienzaFatta("bronzo")) return proponiUdienza();
         if (usate.fermaglio_nascosto && Number(usate.aldo_fermaglio_giorno) !== (Number(usate.giorno) || 1)) { /* 30/10: Aldo nota il fermaglio nascosto, una volta al giorno */
           usate.aldo_fermaglio_giorno = Number(usate.giorno) || 1; salvaUsate();
@@ -8176,6 +8209,7 @@
       aggiungi({ tipo: "dialogo", fuori: true, tuttoBox: true, chi: "Aldo", macchina: true, righe: usate.enea === "morto" ? X.aldoMorto : X.aldoVivo });
       scrittura.then(() => { aggiungi({ tipo: "sistema", box: "cap", fuori: true, righe: [X.argentoOttenuto] }); disegnaScheda(); disegnaMissioni(); });
       scrittura.then(() => { if (luogo === "sala_caccia") aggiungi({ tipo: "armeria", fuori: true }); });
+      scrittura.then(aldoApreScale);
       scrittura.then(() => setTimeout(() => fuoriDallaTendina(proponiUdienza), 400));
     }
     /* le cose dei suoi uomini, nei settori della foresta (dopo la rivelazione) */
@@ -9194,6 +9228,11 @@
     /* ---------- I diari di Adele e le prove di giardino, cappella e cripta ---------- */
     const PAGINE_ADELE = () => A2.pagine.length;
     const pagineTrovate = () => (Array.isArray(usate.pagine_adele) ? usate.pagine_adele : []).filter(n => n >= 1 && n <= PAGINE_ADELE()).sort((a, b) => a - b);
+    /* 31/12: chi aveva già trovato le vecchie pagine III (tomba) e IV (sarcofago) le ritroverà unite da Atena */
+    if (!usate.pagine_tre) {
+      usate.pagine_tre = true;
+      for (const k of ["pagine_adele", "pagine_non_lette"]) if (Array.isArray(usate[k])) usate[k] = usate[k].filter(n => n <= 2);
+    }
     /* la pagina n (da 1) entra nel «Diario di Adele» e viene mostrata per intero */
     function trovaPagina(n, nonLetta) {
       const prese = pagineTrovate();
@@ -9322,8 +9361,7 @@
         { testo: G.si, fn: () => {
           usate.giocattolo_siepe = "preso"; salvaUsate(); chiudiScelte();
           aggiungi({ tipo: "narra", righe: G.presi });
-          aggiungiZaino({ id: "giocattolo_siepe", nome: G.nome, tipo: "oggetto", testo: G.desc, alias: ["giocattolo", "animaletto", "toy", "wooden animal"] });
-          sist(U.zainoAgg(G.nome));
+          riponiMarionetta("lorenzo");
         } },
         { testo: G.no, fn: () => { usate.giocattolo_siepe = "lasciato"; salvaUsate(); chiudiScelte(); aggiungi({ tipo: "narra", righe: G.lasciati }); } }
       ]);
@@ -9350,9 +9388,8 @@
     }
     function tombaLorenzo() {
       const righe = [...LUOGHI.cripta_tomba.fisso];
-      if (!pagineTrovate().includes(3)) righe.push(...A2.luoghi.cripta_tomba_pagina);
+      righe.push(...A2.luoghi.cripta_tomba_impronta);
       aggiungi({ tipo: "narra", righe });
-      trovaPagina(3);
     }
     function indossaAnello() {
       if (!zaino.some(x => x.id === "anello_vespera")) return;
@@ -9436,7 +9473,7 @@
       const box = document.getElementById("missioni"); box.replaceChildren();
       const fattiDi = {
         q1: (q) => [q === "scaletta" || q === "completata" || visitata("cantina"), q === "scaletta" || q === "completata", q === "completata"],
-        q2: (q) => M.q2.obiettivi.map((_, i) => q === "completata" || (i === 1 && !!usate.q2_diario) || (i === 2 && usate.giocattoli === "presi")), /* diario (da Ettore) e giocattoli (sparsi per casa) restano in memoria anche prima di accettare la missione */
+        q2: (q) => M.q2.obiettivi.map((_, i) => q === "completata" || (i === 1 && !!usate.q2_diario) || (i === 0 && !!usate.visto_tommaso && !!usate.visto_agnese) || (i === 2 && SP.trovate(usate).length >= SP.FIDUCIA_AGNESE)), /* diario (da Ettore) e marionette (sparse per casa) restano in memoria anche prima di accettare la missione */
         q3: (q) => [q === "blasone" || q === "completata", q === "completata"],
         q4: (q) => [!!usate.portone_aperto, !!usate.ettore, q === "prova" || q === "completata", q === "completata"],
         q5: (q) => [!!usate.enea, ["caduto", "morto", "risparmiato"].includes(usate.enea), q === "prova" || q === "completata", q === "completata"], /* 22/11: Enea */
@@ -9640,6 +9677,7 @@
       const righe = riprovando ? l.ancora : (l.fisso || (await narra(COMPITI.osserva, l.fatti, ultimoTesto)) || l.fallback);
       if (righe && righe.length) aggiungi({ tipo: "narra", righe });
       if (l.prova) proponiProva(id, l);
+      else if (id === "disp_mobili") offriMarionetta("agnese");
     }
 
     /* prova fallita: si può ripetere solo dopo un riposo (tranne le prove della trama, che hanno regole proprie) */
@@ -10153,6 +10191,7 @@
       }
       if (/^(cura|conc)_/.test(ef)) { /* 30/11: sul motore nuovo; azione rapida nello scontro. Il comune cura lo stato lieve, il raro cura tutto e dà 3 turni di immunità */
         const fam = FAMIGLIA_ELISIR[statoElisir(ef)], raro = /^conc_/.test(ef), nomeFam = MotP.nomeStato(fam, 1);
+        if (!scontro && fam === "impaurito" && usate.pedinato > 0) { usate.pedinato = 0; salvaUsate(); return { ok: SPT().ui.pedinaCura }; } /* 9/11: il sale di zanna di lupo cura anche il pedinamento */
         if (!scontro || !scontro.N) return { no: BT.soloScontro(nomeFam) };
         const M = scontro.N;
         if (!raro && !MotP.ha(M.pg, fam)) return { no: BT.inutile(nomeFam) };
@@ -10265,8 +10304,7 @@
         { testo: GIOCATTOLI.si_btn, fn: () => {
           usate.giocattoli = "presi"; salvaUsate(); chiudiScelte();
           aggiungi({ tipo: "narra", righe: GIOCATTOLI.presi });
-          aggiungiZaino({ id: "giocattoli", nome: "Giocattoli di legno", tipo: "oggetto", testo: GIOCATTOLI.desc, alias: ["giocattoli", "figurine", "toys"] });
-          sist(U.zainoAgg(GIOCATTOLI.nome));
+          riponiMarionetta("rodolfo");
         } },
         { testo: GIOCATTOLI.no_btn, fn: () => { usate.giocattoli = "lasciati"; salvaUsate(); chiudiScelte(); aggiungi({ tipo: "narra", righe: GIOCATTOLI.lasciati }); } }
       ]);
@@ -10276,6 +10314,172 @@
       if (usate.giocattoli === "presi") return aggiungi({ tipo: "narra", righe: [GIOCATTOLI.giaPresi] });
       if (usate.divani === "ok" || usate.conv_indagare === "ok") return offriGiocattoli();
       aggiungi({ tipo: "narra", righe: [GIOCATTOLI.nonVisti] });
+    }
+
+    /* =====================================================================
+       SECONDO PIANO: azioni (docs/camere.md, docs/piantina.md; dati in js/secondo_piano.js)
+       ===================================================================== */
+    /* marionette: si prendono con sì o no; al ritrovamento parte il ricordo di Agnese (nessun tiro, danno o peso sulla Bilancia) */
+    function riponiMarionetta(k) {
+      const M = SP.MARIONETTE[k];
+      usate[M.stato] = M.preso; salvaUsate();
+      aggiungiZaino({ id: M.oggetto, nome: SP.T.it.marionette[k].nome, tipo: "missione", alias: ["marionetta", "puppet"] });
+      sist(U.zainoAgg(nomeOg({ id: M.oggetto })));
+      aggiungi({ tipo: "narra", box: "mis", righe: SPT().marionette[k].ricordo });
+      disegnaMissioni();
+    }
+    function offriMarionetta(k) {
+      if (SP.presa(usate, k)) return;
+      const X = SPT().marionette;
+      aggiungi({ tipo: "narra", righe: [...X[k].trova, X.ui.domanda] });
+      scelte([{ testo: X.ui.prendi, fn: () => { chiudiScelte(); riponiMarionetta(k); } },
+        { testo: X.ui.lascia, fn: () => { chiudiScelte(); aggiungi({ tipo: "narra", righe: X.ui.lasciata }); } }]);
+    }
+    function prendiReperto(id) {
+      aggiungiZaino({ id, nome: SP.T.it.oggetti[id].nome, tipo: "reperto" });
+      sist(U.zainoAgg(nomeOg({ id })));
+      aggiungi({ tipo: "narra", box: "mis", righe: ["📖 " + testoOggetto({ id })] });
+    }
+    function daiAttrezzo(nome, n) {
+      const it = zaino.find(x => x && x.nome === nome);
+      if (it) it.usi = (Number(it.usi) || 0) + n; else zaino.push({ id: nuovoId(), nome, tipo: "dotazione", usi: n });
+    }
+    /* il nascondiglio di Tommaso: disegno, 2 gessi, 1 foglio e lo scudo che varrà una volta contro il sovrano (Scontro: scudoTommaso) */
+    function apreTommaso() {
+      daiAttrezzo("Gesso", 2); daiAttrezzo("Quaderno e carboncino", 1);
+      usate.scudo_tommaso = true; salvaUsate();
+      prendiReperto("disegno_scudo");
+      sist(SPT().ui.gessi); sblocco([SPT().ui.scudo], "cap");
+    }
+    /* le due metà del disegno del collier: riunite diventano un oggetto solo (conta per le crepe del sovrano) */
+    function prendiMeta(id) {
+      usate[id] = true; salvaUsate();
+      const altra = id === "collier_vaso" ? "collier_armatura" : "collier_vaso";
+      if (!usate[altra]) return prendiReperto(id);
+      zaino = zaino.filter(x => x.id !== altra); aggiornaZaino();
+      aggiungi({ tipo: "narra", righe: SPT().ui.riunito });
+      prendiReperto("disegno_collier"); sist(SPT().ui.collierSist);
+    }
+    function parlaAgnese() {
+      const X = SPT().persone.agnese, date = Array.isArray(usate.mar_date) ? usate.mar_date : [];
+      const nuove = SP.trovate(usate).filter(k => !date.includes(k)), righe = [];
+      if (!usate.visto_agnese) { usate.visto_agnese = true; righe.push(...X.prima); }
+      nuove.forEach(k => righe.push(X.riceve[k]));
+      usate.mar_date = [...date, ...nuove]; const n = usate.mar_date.length;
+      zaino = zaino.filter(x => !nuove.some(k => SP.MARIONETTE[k].oggetto === x.id)); aggiornaZaino();
+      const fiducia = n >= SP.FIDUCIA_AGNESE && !usate.fiducia_agnese;
+      if (fiducia) { usate.fiducia_agnese = true; righe.push(...X.fiducia); }
+      if (nuove.length && n === Object.keys(SP.MARIONETTE).length) righe.push(...X.tutte);
+      else SP.mancanti(usate).forEach(k => righe.push(X.indizi[k]));
+      salvaUsate(); disegnaMissioni(); tendinaDialogo();
+      aggiungi({ tipo: "dialogo", tuttoBox: true, chi: X.nome, righe: righe.length ? righe : SPT().stanze.cameretta.libera });
+      if (fiducia) sblocco([X.sblocco], "mis");
+    }
+    /* Tommaso apre il suo diario solo quando Agnese si fida (deciso il 9/11): da lì il sarcofago del Primo dei Vespera */
+    function parlaTommaso() {
+      const X = SPT().persone.tommaso, prima = !usate.visto_tommaso;
+      usate.visto_tommaso = true;
+      const apre = !!usate.fiducia_agnese && !usate.diario_aperto && zaino.some(x => x.id === "diario_figlio");
+      if (apre) usate.diario_aperto = true;
+      salvaUsate(); disegnaMissioni(); tendinaDialogo();
+      aggiungi({ tipo: "dialogo", tuttoBox: true, chi: X.nome, righe: apre ? X.apre : usate.diario_aperto ? X.dopo : usate.fiducia_agnese ? X.senza_diario : prima ? X.prima : X.poi });
+      if (apre) sblocco([X.sblocco], "mis");
+    }
+    function azioneSecondo(id) {
+      const X = SPT();
+      if (id === "sp_agnese") return parlaAgnese();
+      if (id === "sp_tommaso") return parlaTommaso();
+      if (id === "sp_teatrino") {
+        if (SP.presa(usate, "adele")) return aggiungi({ tipo: "narra", righe: X.teatrinoGia });
+        aggiungi({ tipo: "narra", righe: X.teatrino });
+        return offriMarionetta("adele");
+      }
+      if (id === "sp_scaffali") {
+        aggiungi({ tipo: "narra", righe: LUOGHI.arc_registri.fisso });
+        return offriMarionetta("tommaso");
+      }
+      if (id === "sp_vaso") {
+        if (usate.collier_vaso) return aggiungi({ tipo: "narra", righe: X.ui.vasoGia });
+        aggiungi({ tipo: "narra", righe: X.ui.vaso });
+        return prendiMeta("collier_vaso");
+      }
+      if (id === "sp_ritratti") { /* se ne sollevano solo tre, poi basta */
+        const n = Math.min(X.ritratti.length - 1, Number(usate.ritratti_visti) || 0);
+        usate.ritratti_visti = n + 1; salvaUsate();
+        return aggiungi({ tipo: "narra", righe: [X.ritratti[n]] });
+      }
+      if (id === "sp_ritratti_scale") return aggiungi({ tipo: "narra", righe: X.ui.ritrattiScale });
+    }
+    /* Aldo toglie il muro di forza dopo Ettore ed Enea; se l'aveva già tolto Guendalina, lo dice a modo suo */
+    function aldoApreScale() {
+      if (luogo !== "sala_caccia" || usate.secondo_piano === "aldo" || !SP.guardianiGiu(usate)) return;
+      const gia = SP.aperto(usate), X = SPT().ui;
+      usate.secondo_piano = "aldo"; salvaUsate();
+      aggiungi({ tipo: "dialogo", fuori: true, tuttoBox: true, chi: "Aldo", righe: (gia ? X.muroAgia : X.muroA).map(r => r.replace("{nome}", pg.nome)) });
+      if (!gia) sblocco([X.muroSist], "cap");
+    }
+
+    /* ---------- passi al secondo piano: inseguimento, mastini fissi, pedinamento ----------
+       Lo stato cambia subito; il racconto arriva dopo la descrizione della stanza, come gli altri incontri. */
+    function tiroPassi(cd, bonus) {
+      const m = valoreAbilita("Furtività") + (bonus || 0), d = tira(20), c = cdProva(cd), ok = d + m >= c;
+      return { ok, riga: `${N("abilita", "Furtività")}: ${U.esito(d, m, d + m, c, ok)}` };
+    }
+    function passoSecondo(id, da) {
+      if (scontro || finePartita) return;
+      const X = SPT().ui, su = SP.PIANO.includes(id), dopo = (fn) => setTimeout(() => { if (luogo === id && !scontro && !finePartita) fuoriDallaTendina(fn); }, 900);
+      if (usate.pedinato > 0) { /* 9/11: 1d4 alla mente a ogni stanza, per 2 stanze o fino al riposo */
+        usate.pedinato--; const [a, b] = dannoMenteSubito(tira(4)); salvaUsate();
+        dopo(() => aggiungi({ tipo: "narra", box: "ko", righe: [X.pedinaMente(a, b)] }));
+      }
+      if (!su) return;
+      if (!SP.PIANO.includes(da)) {
+        SP.sale(usate); salvaUsate(); /* ogni salita ricomincia da lontano */
+        if (SP.inseguito(usate)) return dopo(() => aggiungi({ tipo: "narra", box: "nem", righe: X.arrivo }));
+      }
+      if (SP.inseguito(usate)) {
+        const T0 = SP.RIFUGI.includes(id) || usate.ins.d <= 0 ? null : tiroPassi(SP.CD_INSEGUIMENTO);
+        const r = SP.passo(usate, id, T0 && T0.ok); salvaUsate();
+        if (r.cosa === "rifugio") return dopo(() => aggiungi({ tipo: "narra", righe: X.rifugio }));
+        return dopo(() => {
+          aggiungi({ tipo: "narra", prova: !!T0, box: r.cosa === "silenzio" ? "ok" : "nem", ...(T0 ? { esito: T0.riga } : {}), righe: r.cosa === "silenzio" ? [pesca(X.silenzio)] : X.segnali[r.d] });
+          if (r.cosa === "preso") mastinoSecondo("inseguimento");
+        });
+      }
+      if (id !== "ballatoio" || !SP.guardianiGiu(usate)) return; /* finché dura l'inseguimento (anche in tregua) il resto è spento */
+      if (usate.mast2_ora || SP.mastinoPronto(usate, Number(usate.giorno) || 1)) {
+        const ancora = !!usate.mast2_ora; usate.mast2_ora = true; salvaUsate();
+        return dopo(() => { aggiungi({ tipo: "narra", box: "nem", righe: ancora ? X.fissoAncora : X.fisso }); mastinoSecondo("corridoio"); });
+      }
+      if (!usate.pedinato && Math.random() < SP.PROB_PEDINAMENTO) { /* la frase arriva prima della prova, come avviso */
+        const T1 = tiroPassi(SP.CD_PEDINAMENTO, fermaglioIndossato() ? 2 : 0);
+        if (!T1.ok) { usate.pedinato = SP.STANZE_PEDINATO; salvaUsate(); }
+        dopo(() => { aggiungi({ tipo: "narra", righe: X.pedina }); aggiungi({ tipo: "narra", prova: true, box: T1.ok ? "ok" : "ko", esito: T1.riga, righe: T1.ok ? X.pedinaOk : X.pedinaKo }); });
+      }
+    }
+    /* inseguimento: uno dei due mastini di Aldo, com'è nella sala da ballo; corridoio: il mastino del secondo piano (contro di lui si muore) */
+    function mastinoSecondo(ctx) {
+      if (scontro) return;
+      const X = SPT().ui, ins = ctx === "inseguimento";
+      ultimaImmagineNemico = IMG_MASTINI_ALDO[ins ? 0 : 1];
+      avviaScontro("mastino", { ctx, nome: ins ? X.nemico : X.nemico2, sotto: X.sottoIns, vittoria: ins ? X.vinto : X.vinto2, ...(ins ? {} : { motNem: "mastino_secondo_piano" }) });
+    }
+    /* preso: non uccide. Risveglio nella sala della caccia con metà della salute, e nessuna spiegazione */
+    function presoDalMastino() {
+      const X = SPT().ui;
+      chiudiScontro("perso");
+      scontro = null; ultimoNemico = null; MusicaScontro.ferma(); barraScontro();
+      pg.dannoFisico = Math.floor(pvMaxPg() / 2); SP.sale(usate); salvaUsate();
+      disegnaVitali(); stato(true, CB.attesa);
+      setTimeout(() => {
+        stato(false);
+        fuoriDallaTendina(() => vai("sala_caccia", { righe: X.perso }));
+        if (!cacciaAperta()) scelte([{ testo: X.persoEsci, fn: () => { chiudiScelte(); vai("atrio"); } }]); /* la sala non è ancora sua: si può solo uscire */
+      }, 2200);
+    }
+    function riprendiSecondo() {
+      if (luogo === "ballatoio" && usate.mast2_ora) return mastinoSecondo("corridoio");
+      if (SP.PIANO.includes(luogo) && SP.inseguito(usate) && usate.ins && usate.ins.d <= 0) mastinoSecondo("inseguimento");
     }
 
     /* ---------- Porta sinistra dell'atrio: chiusa a chiave (per ora) ----------
@@ -10643,6 +10847,7 @@
     }
 
     function vai(id, opz) {
+      const daDove = luogo;
       { const ora = Date.now(); logEv("movimento", { da: luogo, a: id, giorno: Number(usate.giorno) || 1, secondi: Math.round((ora - ingressoLuogoLog) / 1000) }); ingressoLuogoLog = ora; }
       lasciaStanza(luogo, id);
       ultimoNemico = null; disegnaNemico(); /* la scheda del nemico si chiude cambiando stanza */
@@ -10690,6 +10895,7 @@
       else aggiungi({ tipo: "narra", ...vista(id), righe: introStanza(id), nota: s.nota });
       { const v = peQui(); if (v.length) aggiungi({ tipo: "narra", righe: v.map(p => peT(p.vista)) }); } /* ciò che qui può nascondere una pergamena */
       riprendiDialoghi();
+      if (daDove !== id) passoSecondo(id, daDove); /* 31/12: inseguimento, mastini fissi e pedinamento */
       /* Aldo, la caccia, Ettore */
       if (id === "sala_ballo" && tornato) {
         if (usate.aldo_scontro === "in_corso") { aggiungi({ tipo: "narra", righe: A.aldo.ancora }); setTimeout(mastinoAldo, 600); }
@@ -10777,7 +10983,8 @@
     const ADIACENTI = {
       atrio: ["sala_conversazione", "giardino", "sala_caccia", "pianerottolo", "anticamera_trono", "corridoio_primo"],
       pianerottolo: ["atrio", "anticamera_trono", "corridoio_primo"],
-      anticamera_trono: ["pianerottolo", "atrio"], corridoio_primo: ["pianerottolo", "atrio", "sala_ballo"], sala_conversazione: ["atrio", "sala_pranzo"],
+      anticamera_trono: ["pianerottolo", "atrio"], corridoio_primo: ["pianerottolo", "atrio", "sala_ballo"],
+      ballatoio: ["corridoio_primo", ...SP.PIANO.slice(1)], ...Object.fromEntries(SP.PIANO.slice(1).map(x => [x, ["ballatoio"]])), sala_conversazione: ["atrio", "sala_pranzo"],
       sala_pranzo: ["sala_conversazione", "corridoio"], corridoio: ["sala_pranzo", "cucina", "sala_ballo"],
       cucina: ["corridoio", "dispensa", "servizio"], dispensa: ["cucina"], servizio: ["cucina", "cantina"], cantina: ["servizio"],
       sala_ballo: ["corridoio", "corridoio_primo"], giardino: ["atrio", "cappella", "cimitero", "serra"], cappella: ["giardino", "cripta", "cimitero", "pineta_est"], cripta: ["cappella"], cimitero: ["giardino", "cappella", "pineta"],
@@ -10817,6 +11024,11 @@
     function vaiVerso(t) {
       if (!ADIACENTI[luogo] || !RE_MOSSA.test(t)) return null;
       if (ha(t, "guarda") && !/\b(torn|vad|vai|entr|esc|scend|sal|go|enter|return|head|walk)/.test(t)) return null;
+      if (SP.PIANO.includes(luogo) && !/finestrat|primo piano|first floor|windowed/.test(t)) { /* le camere si riconoscono solo da quassù: «vado da Lorenzo» in cripta è un'altra cosa */
+        const n = SP.NOMI.find(([, re]) => re.test(t)), dest = n && n[0];
+        if (dest === luogo) return null;
+        if (dest) return ADIACENTI[luogo].includes(dest) ? () => vai(dest) : () => aggiungi({ tipo: "narra", righe: [A.ui.passaDa(TX.viste.ballatoio.titolo)] });
+      }
       const trovata = NOMI_STANZE.find(([, re]) => re.test(t));
       if (!trovata) return null;
       const dest = trovata[0];
@@ -10873,7 +11085,7 @@
       return () => vai(dest);
     }
     /* «torno indietro»: la stanza da cui si è arrivati */
-    const DOVE_TORNA = { serra: "giardino", pineta_est: "cappella", pineta_ovest: "serra", pianerottolo: "atrio", cantina: "servizio", dispensa: "cucina", servizio: "cucina", cucina: "corridoio", sala_ballo: "corridoio", corridoio: "sala_pranzo", sala_pranzo: "sala_conversazione", giardino: "atrio", cappella: "giardino", cimitero: "giardino", pineta: "cimitero", cripta: "cappella", sala_trofei: "sala_caccia", anticamera_trono: "pianerottolo", corridoio_primo: "pianerottolo" };
+    const DOVE_TORNA = { ballatoio: "corridoio_primo", ...Object.fromEntries(SP.PIANO.slice(1).map(x => [x, "ballatoio"])), serra: "giardino", pineta_est: "cappella", pineta_ovest: "serra", pianerottolo: "atrio", cantina: "servizio", dispensa: "cucina", servizio: "cucina", cucina: "corridoio", sala_ballo: "corridoio", corridoio: "sala_pranzo", sala_pranzo: "sala_conversazione", giardino: "atrio", cappella: "giardino", cimitero: "giardino", pineta: "cimitero", cripta: "cappella", sala_trofei: "sala_caccia", anticamera_trono: "pianerottolo", corridoio_primo: "pianerottolo" };
     let ultimoTesto = "";
     async function gestisci(testo) {
       ultimaAzioneLog = String(testo || "").slice(0, 120);
@@ -11028,6 +11240,8 @@
       if (id === "rampa?") { aggiungi({ tipo: "narra", righe: [P1.rampaDomanda] }); return scelte([{ testo: P1.rampaSx, fn: () => { chiudiScelte(); vai("anticamera_trono"); } }, { testo: P1.rampaDx, fn: () => { chiudiScelte(); vai("corridoio_primo"); } }]); }
       if (id === "mastino_respinge") { aggiungi({ tipo: "narra", box: "ko", righe: P1.respinge }); return setTimeout(() => fuoriDallaTendina(() => vai("pianerottolo")), 1800); }
       if (id === "mastino_attacco") return assaltoMastino();
+      if (id && id.startsWith("sp_")) return azioneSecondo(id);
+      if (id === "secondo_piano_chiuso" && SP.aperto(usate)) return vai("ballatoio");
       if (id === "secondo_piano_chiuso") return aggiungi({ tipo: "narra", righe: P1.secondoPiano });
       if (id === "ballo_lontano") return aggiungi({ tipo: "narra", righe: [TX.esterno.balloLontano] });
       if (id === "corr_lontano") return aggiungi({ tipo: "narra", righe: [TX.esterno.corrLontano] });
@@ -11819,7 +12033,7 @@
         opz = { ...opz, motNem: "caccia:" + PREDE[id].vuoto, testi: "vuoto", nome: PREDE[id][LINGUA === "en" ? "en" : "it"].nome, sotto: PREDE[id][LINGUA === "en" ? "en" : "it"].sotto };
         CB = testiScontro("vuoto");
       }
-      if (opz.nome) CB = { ...CB, nome: opz.nome, nomeLungo: opz.nome, ...(opz.sotto ? { sotto: opz.sotto } : {}) }; /* 22/11: i vuoti hanno ciascuno il suo nome */
+      if (opz.nome) CB = { ...CB, nome: opz.nome, nomeLungo: opz.nome, ...(opz.sotto ? { sotto: opz.sotto } : {}), ...(opz.vittoria ? { vittoria: opz.vittoria } : {}) }; /* 22/11: i vuoti hanno ciascuno il suo nome */
       const D = NEMICI[id];
       const stat = conAttrVecchi(D.statFisse ? { ...Object.fromEntries(ATTR_NEM.map(a => [a, 10])), ...D.statFisse } : Object.fromEntries(ATTR_NEM.map(a => [a, 10 + (["Vigore", "Agilità"].includes(a) ? tira(6) : 0)]))); /* ogni nemico del seminterrato è diverso; i guardiani hanno statistiche fisse */
       const potenziato = id === "mastino" && !opz.ctx && usate.mastino_potenziato; /* Intuizione fallita con Guendalina: +5% */
@@ -11833,6 +12047,10 @@
       { /* 08/11: lo scontro lo decide il motore nuovo; il gioco tiene narrazione, musica, resa, fuga, vittoria */
         if (usate.perg) usate.perg.finestra = null; /* dopo uno scontro i poteri non si cambiano più */
         scontro.N = { pg: combattentePg(), nem: opz.motNem ? MotN.crea(opz.motNem, { nome: CB.nome, ...(opz.motOpz || {}) }) : combattenteNem(id) }; /* 22/11: opz.motNem = chiave del motore (vuoti) */
+        if (usate.pedinato > 0) { /* 9/11: pedinato, allo scontro la paura diventa quella normale (2 turni); con i guardiani sparisce */
+          if (!D.boss && !["enea", "dafne"].includes(opz.ctx) && !(scontro.N.pg.immuni || []).includes("impaurito")) MotP.metti(scontro.N.pg, "impaurito", 1, { turni: 2 });
+          usate.pedinato = 0;
+        }
         if (opz.caMod) scontro.N.nem.caBase += opz.caMod;
         scontro.pv = scontro.pvMax = scontro.N.nem.pv; scontro.svelata = true;
         if (opz.agguato) { /* 22/11: prova di agguato (16/11): Percezione o Intuizione secondo l'archetipo, contro la Furtività del vuoto */
@@ -11986,7 +12204,11 @@
         aggiungi({ tipo: "narra", fuori: true, righe: A.ettore.diarioMorto });
         sist(A.sblocco.diario);
       }
-      if (idNem === "mastino") { /* bottino: i mastini lasciano sempre pelo, il collare con le larve e le ghiandole del fuoco */
+      if (ctx === "inseguimento") { usate.ins = { d: SP.DISTANZA, via: true }; salvaUsate(); } /* tregua fino alla prossima salita */
+      if (ctx === "corridoio") { usate.mast2 = (Number(usate.mast2) || 0) + 1; usate.mast2_giorno = Number(usate.giorno) || 1; usate.mast2_ora = false; salvaUsate(); }
+      const bottinoMastino = ctx !== "inseguimento" || !usate.ins_bottino; /* il mastino che insegue lascia bottino una volta sola: torna a ogni salita */
+      if (ctx === "inseguimento") usate.ins_bottino = true;
+      if (idNem === "mastino" && bottinoMastino) { /* bottino: i mastini lasciano sempre pelo, il collare con le larve e le ghiandole del fuoco */
         const pelo = tira(4), larve = tira(4), ghi = tira(2);
         aggiungiMateriale("pelo_mastino", pelo); aggiungiMateriale("larve_falena", larve); aggiungiMateriale("ghiandola_fuoco", ghi);
         aggiungi({ tipo: "sistema", box: "cap", fuori: true, righe: [Q.oggetti.bottino(pelo, larve, ghi)] });
@@ -12047,6 +12269,7 @@
     function sconfittaScontro() {
       if (window.ALLENAMENTO) return fineAllenamento(false);
       if (scontro && scontro.ctx === "aldo") return interrompiAldo();
+      if (scontro && scontro.ctx === "inseguimento") return presoDalMastino();
       if (scontro && scontro.ctx === "enea") return sconfittaEnea();
       if (scontro && scontro.ctx === "dafne") return sconfittaDafne(); /* 22/11: Dafne non ti finisce */ /* 22/11: Enea non ti finisce */
       if (scontro && scontro.ctx === "ettore") { /* Ettore non ti finisce: ti risvegli nella cappella e lui ti aspetta ancora */
@@ -12091,6 +12314,7 @@
         aggiungi({ tipo: "narra", box: "mia", righe: [F.ok] });
         chiudiScontro("fuggito");
         scontro = null; MusicaScontro.ferma(); barraScontro(); disegnaVitali(); stato(false);
+        if (SP.PIANO.includes(luogo) && usate.ins && usate.ins.d <= 0) { usate.ins.d = SP.DISTANZA - 1; salvaUsate(); } /* seminato, ma non lontano */
         const dove = usate.luogo_prec && usate.luogo_prec !== luogo ? usate.luogo_prec : null;
         if (dove) setTimeout(() => fuoriDallaTendina(() => vai(dove)), 900);
         return;
@@ -12419,6 +12643,7 @@
       if (window.ALLENAMENTO) introAllenamento();
       if (luogo === "cantina" && usate.cantina_cane === "apparso") avviaScontro("mastino"); /* partita salvata durante lo scontro: si ricomincia */
       if (luogo === "sala_ballo" && usate.aldo_scontro === "in_corso") setTimeout(mastinoAldo, 600); /* scontro con i mastini di Aldo */
+      riprendiSecondo(); /* 31/12: scontro lasciato a metà al secondo piano */
       if (luogo === "cripta") entraCripta();
       if (luogo === "cimitero") entraCimitero(); /* 22/11: Enea */
       if (luogo === "sala_caccia" && usate.q5 === "prova") setTimeout(() => fuoriDallaTendina(consegnaArgento), 900);

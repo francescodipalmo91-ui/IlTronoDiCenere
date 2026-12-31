@@ -108,9 +108,10 @@ Priorità alle abilità più povere di prove: **Acrobazia** (nessuna), **Atletic
 4. Codice: prima le 9 generiche e la scheda pergamene, poi le esclusive, poi le proibite con il sovrano.
    - **Fatte nel codice (29/12):** 9 poteri, 8 prove con enigma (gesso e quaderno compresi), scheda pergamene, cambio al riposo, *Colpo del cantiniere* da Corvino, aiuti nei diari (`js/pergamene.js`, `tests/pergamene.test.js`, `tests/pergamene.browser.js`).
    - **Fatte nel codice (30/12):** 7 esclusive di classe su 8 (poteri, prove con due abilità a scelta, etichetta di classe nel luogo, scelta dello stato e dell'offerta in combattimento). Le trova chiunque, le equipaggia solo la classe dell'autore.
-   - **Manca *Mondo capovolto*:** è nell'Archivio, che non è ancora nel gioco; si decide con la piantina della casa.
+   - **Fatta nel codice (31/12):** *Non gioco più!*, nella cameretta con Agnese.
+   - **Manca *Mondo capovolto*:** l'Archivio c'è dal 31/12, il potere e la prova no.
    - **Scelte di codice sulle esclusive, da confermare:** tipo di danno: Innesto veleno, Specchio psichico, le due del Monaco sangue, le due del Guerriero quello dell'arma; la Copia dello Specchio nasce solo se l'attacco va a segno; «utilità» di *Il bosco si risveglia* = Pelle di micelio, Radice inchiodante, Corteccia viva, e i 3 turni comprendono il primo (come *Raffica*); *Ultimo voto* non offre la salute se ti porterebbe a 0.
-   - **Restano:** la cameretta con Agnese (quindi *Non gioco più!* non si trova ancora); il baratto di Aldo (in facile la pergamena persa resta «reclamata» e non si recupera); la pergamena rovinata dell'allieva e quelle illeggibili sulla rastrelliera; il regalo di Aldo quando Corvino non può darti il *Colpo*; il cambio prima del sovrano. Gli agguati danno per primi i diari di Ginevra, Ruggero e Ugo; gli aiuti nei diari delle cacce arrivano solo facendo quelle cacce.
+   - **Restano:** *Nascondino* di Agnese; le proibite di biblioteca e ballatoio (le stanze ci sono dal 31/12); il baratto di Aldo (in facile la pergamena persa resta «reclamata» e non si recupera); la pergamena rovinata dell'allieva e quelle illeggibili sulla rastrelliera; il regalo di Aldo quando Corvino non può darti il *Colpo*; il cambio prima del sovrano. Gli agguati danno per primi i diari di Ginevra, Ruggero e Ugo; gli aiuti nei diari delle cacce arrivano solo facendo quelle cacce.
    - **Scelte di codice, da confermare:** scelta sbagliata = 1 punto mentale; il gesso si usa da solo al primo errore e la scelta sbagliata sparisce; gli incantatori colpiscono con il focus come nei poteri di classe.
 5. Misure: per prime *Il bosco si risveglia* sul Legno e *Crepa nella cenere*. Le statistiche dei boss sono da ritarare (`codice_11_dicembre.md`, sez. 3): leggere le percentuali come confronti.
 
@@ -194,9 +195,9 @@ Rivelate dal figlio maggiore dopo la sua fiducia; conseguenze in sez. 5.
 | scontro (armatura) | **Brace benedetta** | Attacco di fuoco sacro +2 dadi | Pianerottolo dell'armatura | Sapienza: la preghiera sulla vetrata | tre candele, accendere quella nominata |
 | scontro (armatura) | **Crepa nella cenere** | 3 turni: sovrano −2 CA e ignori le resistenze fisiche | Sala da ballo, lampadario caduto | Percezione: dove la cenere cade diversa | tre lastre del pavimento |
 | giornaliero (forma vera) | **Il taglio del padre** | Attacco tagliente +4 dadi | Biblioteca | Indagare: il libro consumato | tre segnalibri |
-| giornaliero (forma vera) | **Sangue del suo sangue** | Attacco di sangue +3 dadi, Sanguinante | Ala Est | Intuizione: cosa il figlio non dice | tre ritratti |
+| giornaliero (forma vera) | **Sangue del suo sangue** | Attacco di sangue +3 dadi, Sanguinante | Ballatoio dei ritratti | Intuizione: cosa il figlio non dice | tre ritratti |
 
-Biblioteca e Ala Est (secondo piano) non sono ancora nel gioco: quelle due restano in attesa. L'obiettivo del 50% sul sovrano si misura sempre senza proibite.
+Biblioteca (secondo piano) e ballatoio non sono ancora nel gioco: quelle due restano in attesa (l'Ala Est è stata tolta dalla piantina; spostamento sul ballatoio confermato il 31/12). L'obiettivo del 50% sul sovrano si misura sempre senza proibite.
 
 ### Agnese, Ysolde, armeria
 - **Nascondino** (Agnese, per scontro, **4 giocattoli**, senza prova): il prossimo attacco del nemico tira 2d20 e tiene il peggiore; il tuo attacco successivo ha +1 dado.

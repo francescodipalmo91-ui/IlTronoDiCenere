@@ -50,18 +50,18 @@ Esempi: trovata la prima lacrima, Guendalina può raccontare del collier e delle
 
 ## 5. Come il giocatore scopre la verità
 
-- **Diari di Adele:** quattro pagine in ordine cronologico, legate ai gradi: I e II al bronzo e all'argento, III all'oro, IV al platino con Atena e l'ultima lacrima. Danno il **perché**: è proprio ciò che il re non sa (sezione 1). **Nessun danno mentale alla lettura** (DECISO il 27 novembre, come i flashback). La III («Sono stata io») vale solo per l'incendio. La IV (📖 da riscrivere): Adele *vede* la rabbia di Rodolfo farsi catena e trono, non un atto che lui compie né vuole; lucidità e ambiguità sul controllo del suo potere.
+- **Diari di Adele:** tre pagine in ordine cronologico, legate ai gradi: I bronzo, II argento, III platino (DECISO il 31 dicembre: le vecchie III e IV sono unite; la custodisce Atena, che l'ha trovata e ha scelto di tenerla). Danno il **perché**: è proprio ciò che il re non sa (sezione 1). **Nessun danno mentale alla lettura** (DECISO il 27 novembre, come i flashback). La prima metà della III («Sono stata io») vale solo per l'incendio. La seconda metà («Non so più che giorno sia», 📖 riscritta il 31/12): Adele *vede* la rabbia di Rodolfo farsi catena e trono, non un atto che lui compie né vuole; lucidità e ambiguità sul controllo del suo potere.
 - **Flashback dagli oggetti (DECISO il 27 novembre):** i due set sono le due metà della vita di Rodolfo. **Set di carne** (mantello, guanti, elmo, mano libera, corazza): il re buono, vittorie in difesa della terra e della casa, giustizia severa ma onesta, famiglia. **Set di cenere** (medaglione, anello, spada, corno, corona): il declino fino al completamento della maledizione, ricordi confusi e violenti (solo nello stile del testo). Un ricordo per oggetto, 80-100 parole; tabella e regole in `storia_retaggio_e_set.md`, sezione 12; testi provvisori in `visioni_e_ricordi.md`. In più i tre ricordi delle lacrime (sezione 3).
 - **Flashback e diari: senza danno mentale e senza distorsione (DECISO il 9 novembre per i flashback, esteso ai diari il 27 novembre).** Il dubbio sulla verità resta affidato ai diari e alle parole dei personaggi.
-- **Il diario di platino:** arriva con Atena e l'ultima lacrima, **prima** della scelta finale. Il giocatore decide informato, ma resta un'ambiguità: Adele riuscirà davvero a controllare il proprio potere? Lei dice di sì e i segnali sono ambigui (lo zaffiro gela, la stanza si raffredda). Il giocatore deve fidarsi della sua parola. Atena concentra lacrima 3, corona e diario IV: è il punto più alto della storia (confermato il 27 novembre).
-- **Testi:** i 13 ricordi (set e lacrime) sono scritti in forma provvisoria in `visioni_e_ricordi.md`; la pagina IV dei diari va riscritta; i diari dei vuoti sono in `diari_vuoti.md`.
+- **Il diario di platino:** arriva con Atena e l'ultima lacrima, **prima** della scelta finale. Il giocatore decide informato, ma resta un'ambiguità: Adele riuscirà davvero a controllare il proprio potere? Lei dice di sì e i segnali sono ambigui (lo zaffiro gela, la stanza si raffredda). Il giocatore deve fidarsi della sua parola. Atena concentra lacrima 3, corona e pagina III: è il punto più alto della storia (confermato il 27 novembre).
+- **Testi:** i 13 ricordi (set e lacrime) sono scritti in forma provvisoria in `visioni_e_ricordi.md`; i diari dei vuoti sono in `diari_vuoti.md`.
 
 ## 6. La scena della scelta e i tre finali
 
 **Nomi dei finali (da usare sempre, senza lettere):** *Il pranzo in giardino* (positivo), *Il Guardiano di Cenere* (negativo A), *Il Trono di Cenere* (negativo B). Nei vecchi documenti «finale B» indicava a volte Adele e a volte il Trono: è ambiguo, non usarlo.
 
 ### La scena della scelta (DECISO il 27 novembre)
-- **Sequenza:** Atena → terza lacrima (ricordo del pranzo) → diario IV → **scena della scelta** → scena di preparazione sulla soglia del re (`riscrittura_meccaniche.md`, 8e) → scontro → epilogo.
+- **Sequenza:** Atena → terza lacrima (ricordo del pranzo) → pagina III → **scena della scelta** → scena di preparazione sulla soglia del re (`riscrittura_meccaniche.md`, 8e) → scontro → epilogo.
 - **Scena a tre nella stanza di Adele** (⚠ stanza del secondo piano, da verificare con la mappa): il giocatore sale con la lacrima, trova Adele incatenata, Aldo arriva sulla porta (controlla ingressi e uscite) e chiede la lacrima.
 - **Quattro azioni:** dare la lacrima **ad Adele**; darla **ad Aldo** (guardando Adele incatenata); **tenerla e uscire**; **«Non riesco a decidere»**: Aldo risponde «Allora resti», prende la lacrima e si arriva al Guardiano di Cenere (non decidere è decidere, e il testo deve farlo capire).
 - **Prima della scelta** Aldo e Adele hanno una battuta che cambia con la Bilancia (il tono, non il finale). Se la scelta va **contro il polo in testa** (6b), nominano due o tre azioni vere del giocatore dal suo registro («Hai lasciato vivere Ettore e la dai a lui?»). Se non c'è un polo in testa, la scena tace e la scelta è libera.
@@ -107,7 +107,7 @@ Sostituisce la Bilancia a due poli del 9 novembre (umanità/empatia contro osses
 ## Aperti (27 novembre)
 
 - **Bilancia:** soglia di 3 punti da misurare; premio extra di Aldo (accettare: Obbedienza o Avidità?); testi delle occasioni nuove (luoghi dei morti, premio extra).
-- **Da scrivere:** la scena a tre della scelta (battute di Aldo e Adele, le righe del confronto con il passato, la quarta azione), i tre nuclei degli epiloghi e i 20 moduli, la pagina IV dei diari riscritta.
+- **Da scrivere:** la scena a tre della scelta (battute di Aldo e Adele, le righe del confronto con il passato, la quarta azione), i tre nuclei degli epiloghi e i 20 moduli.
 - **Da verificare:** la stanza di Adele sulla mappa del secondo piano; se il «dono di nozze» della pagina I dei diari è la catena del collier (gemma per figlio).
 - Dialogo di Guendalina sul collier, che si sblocca alla prima lacrima (`storia_personaggi.md`, Aperti).
 - Perché Guendalina nascose la catena di notte, e da chi (S5); il perché di Aldo (S5).

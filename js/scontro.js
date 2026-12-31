@@ -210,6 +210,11 @@
       const x = Math.min(1, n); n -= x; ev.odore = x;
     }
     if (o && o.ignoraRes && mod.res === "res" && ev) ev.ignoraRes = true;
+    /* 31/12: lo scudo di Tommaso (b.scudoTommaso, solo contro il sovrano): una riserva a parte, così non occupa il posto dello scudo di PF */
+    if (dif.scudoTommaso > 0 && n > 0) {
+      const a = Math.min(dif.scudoTommaso, n); dif.scudoTommaso -= a; n -= a;
+      E.push({ k: "assorbe", scudo: "Lo scudo di Tommaso", n: a, resta: dif.scudoTommaso });
+    }
     /* scudo di PF (Legno): assorbe prima della salute; il danno assorbito non conta come danno subito */
     const sc = P.scudoAttivo(dif), ass = P.assorbi(dif, n);
     if (ass) { n -= ass; if (ev) { ev.assorbito = ass; ev.scudo = sc.nome; } E.push({ k: "assorbe", scudo: sc.nome, n: ass, resta: P.scudoAttivo(dif) ? dif.scudoPF.pf : 0 }); }
